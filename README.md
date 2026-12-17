@@ -6,10 +6,11 @@ Mixmaster 玩家自製的**非官方**輔助網站：寵物圖鑑、地圖資訊
 **作者：蘿生門（lolicon）**
 
 > **免責聲明**
-> 本站為玩家自製的非官方網站，與遊戲的開發商、營運商無任何關聯，亦未獲其認可或背書。
-> Mixmaster 及其相關名稱、圖片、資料之著作權與商標權，均屬各自權利人所有；本站僅供資訊查詢與攻略輔助之用。
+> 本站為玩家自製的非官方 Wiki，與遊戲開發商及營運商無關。
+> Mixmaster 及相關名稱、圖片、資料的著作權與商標權，均屬各自權利人所有。
+> 本站僅供資訊查詢與攻略輔助，不涉及任何商業營利。若有疑慮，請透過 GitHub Issues 聯絡。
 >
-> *This is an unofficial, fan-made website. It is not affiliated with, endorsed by, or connected to the game's developer, publisher, or operator. Mixmaster and all related names, images, and data are the property of their respective owners and are used here for informational and guide purposes only.*
+> *This is an unofficial, fan-made wiki and is not affiliated with the game's developer or operator. Mixmaster and all related names, images, and data are the property of their respective owners. This site is for informational and guide purposes only and is non-commercial. For any concerns, please contact us via GitHub Issues.*
 
 ---
 
@@ -49,7 +50,7 @@ Mixmaster 玩家自製的**非官方**輔助網站：寵物圖鑑、地圖資訊
 
 - 寵物、地圖、道具等遊戲資料與圖片，其權利屬於遊戲的權利人，本站只是整理方便查詢。
 - 網頁中的遊戲資料已加密後放入倉庫（`data/app-data.*.bin`），瀏覽時在你的瀏覽器中解密。
-  這只能避免資料被直接複製或搜尋引擎收錄，**並不是**真正的保密機制，也**不代表**取得使用授權。
+  這只是避免資料被直接複製或被搜尋引擎收錄，並不是真正的保密機制。
 - 若權利人要求下架或修改，請透過下方聯絡方式告知，本站將儘速處理。
 
 ## 第三方套件與授權
@@ -82,6 +83,6 @@ Author: 蘿生門 (lolicon)
 An unofficial, fan-made companion site for Mixmaster: monster list, map list, MixTree, Hench Maker, Craft Tracker, and GP Calculator, in Traditional Chinese, Simplified Chinese, English, and Japanese.
 
 - **No account, no server.** Your data stays in your browser. Use *Save File* (`.json`) to back up and restore; *Save as PDF* is for reading only and cannot restore data.
-- **Official game data** (names, images) is not translated and remains the property of its owners. The data shipped with this site is encrypted only to discourage bulk copying; this is not real secrecy and does not imply permission.
+- **Official game data** (names, images) is not translated and remains the property of its owners. The data shipped with this site is encrypted only to discourage bulk copying; this is not real secrecy.
 - **License:** the site's own code is all-rights-reserved (see [LICENSE](LICENSE)): free to use the website, but no copying, modification, redistribution, or commercial use without written permission.
-- **Not affiliated with** the game's developer, publisher, or operator. Takedown requests are welcome and will be handled promptly; please open an [Issue](../../issues) in this repository.
+- **Unofficial and non-commercial.** Not affiliated with the game's developer or operator. Takedown requests are welcome and will be handled promptly; please open an [Issue](../../issues) in this repository.
