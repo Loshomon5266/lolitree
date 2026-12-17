@@ -1,0 +1,530 @@
+/* =========================================================
+   HUD 科技儀表板主題與動效
+   蓋在 index.css 之上；拿掉 index.html 的 hud.css、hud.js 引用即回到舊外觀。
+   注意：不在容器上用 transform／filter（會影響下拉清單與固定定位）；按鈕位移用 translate／scale 屬性
+   ========================================================= */
+:root {
+  --hud-cyan: #22d3ee;
+  --hud-cyan-soft: rgba(34, 211, 238, 0.55);
+  --hud-violet: #a78bfa;
+  --hud-line: rgba(34, 211, 238, 0.18);
+  --hud-line-strong: rgba(34, 211, 238, 0.42);
+  --hud-radius: 4px;
+  --hud-fast: 140ms;
+  --hud-base: 220ms;
+  --hud-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 面板四角的角框標記（8 段短線） */
+  --hud-corners:
+    linear-gradient(var(--hud-cyan), var(--hud-cyan)) left top / 16px 2px no-repeat,
+    linear-gradient(var(--hud-cyan), var(--hud-cyan)) left top / 2px 16px no-repeat,
+    linear-gradient(var(--hud-cyan), var(--hud-cyan)) right top / 16px 2px no-repeat,
+    linear-gradient(var(--hud-cyan), var(--hud-cyan)) right top / 2px 16px no-repeat,
+    linear-gradient(var(--hud-violet), var(--hud-violet)) left bottom / 16px 2px no-repeat,
+    linear-gradient(var(--hud-violet), var(--hud-violet)) left bottom / 2px 16px no-repeat,
+    linear-gradient(var(--hud-violet), var(--hud-violet)) right bottom / 16px 2px no-repeat,
+    linear-gradient(var(--hud-violet), var(--hud-violet)) right bottom / 2px 16px no-repeat;
+}
+
+/* ===== 面板 ===== */
+.app-header, .tab-navigation, .fusion-top-bar, .fusion-tabs-bar, .materials-panel, .pet-detail-embedded {
+  background:
+    var(--hud-corners),
+    linear-gradient(180deg, rgba(34, 211, 238, 0.055), transparent 46px),
+    var(--bg-secondary);
+  border: 1px solid var(--hud-line);
+  border-radius: var(--hud-radius);
+}
+.tree-canvas-wrapper {
+  background:
+    var(--hud-corners),
+    linear-gradient(rgba(34, 211, 238, 0.10) 1px, transparent 1px) 0 0 / 140px 140px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.10) 1px, transparent 1px) 0 0 / 140px 140px,
+    linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 35%, #0d2038 0%, #050a13 100%);
+  border: 1px solid var(--hud-line);
+  border-radius: var(--hud-radius);
+}
+.sub-window .tree-viewport {
+  background:
+    linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 35%, #0d2038 0%, #050a13 100%);
+}
+.pm-work-wrapper { border: 1px solid var(--hud-line); border-radius: var(--hud-radius); background: var(--hud-corners), rgba(6, 12, 22, 0.9); }
+
+/* ===== 標題 ===== */
+.view-header h2, .fusion-header-title h2, .materials-panel-header h3, .export-modal-header h4, .detail-modal-header h4 {
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+.materials-panel-header {
+  background: linear-gradient(90deg, var(--hud-cyan-soft), rgba(167, 139, 250, 0.35), transparent) left bottom / 100% 1px no-repeat;
+  padding-bottom: 8px;
+}
+
+/* ===== 導覽 ===== */
+.nav-btn {
+  border-radius: var(--hud-radius);
+  transition: color var(--hud-base) var(--hud-ease), background-color var(--hud-base) var(--hud-ease),
+    border-color var(--hud-base) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease), translate var(--hud-fast) var(--hud-ease);
+}
+.nav-btn:hover { translate: 0 -1px; box-shadow: inset 0 -2px 0 var(--hud-line-strong); }
+.nav-btn.active {
+  box-shadow: inset 0 -2px 0 var(--hud-cyan), 0 0 18px rgba(34, 211, 238, 0.28), inset 0 0 14px rgba(34, 211, 238, 0.14);
+}
+.nav-btn i { filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.5)); }
+
+/* ===== 按鈕 ===== */
+.canvas-btn, .btn-export, .action-btn, .secondary-btn, .page-btn, .race-tab, .add-tab-btn, .depth-btn,
+.btn-formula-action, .stat-tab-btn, .tip-toggle, .modal-close-btn {
+  border-radius: var(--hud-radius);
+  transition: color var(--hud-fast) var(--hud-ease), background-color var(--hud-fast) var(--hud-ease),
+    border-color var(--hud-fast) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease),
+    translate var(--hud-fast) var(--hud-ease), scale var(--hud-fast) var(--hud-ease);
+}
+.tip-toggle { border-radius: 50%; }
+.canvas-btn:hover:not(:disabled), .btn-export:hover:not(:disabled), .action-btn:hover:not(:disabled),
+.secondary-btn:hover:not(:disabled), .page-btn:hover:not(:disabled), .race-tab:hover, .add-tab-btn:hover, .tip-toggle:hover {
+  translate: 0 -1px;
+  box-shadow: 0 0 0 1px var(--hud-line-strong), 0 0 16px rgba(34, 211, 238, 0.32);
+}
+.canvas-btn:active:not(:disabled), .btn-export:active:not(:disabled), .action-btn:active:not(:disabled),
+.secondary-btn:active:not(:disabled), .page-btn:active:not(:disabled), .race-tab:active, .add-tab-btn:active,
+.depth-btn:active, .tip-toggle:active { scale: 0.95; translate: 0 0; }
+button:disabled { cursor: default; }
+
+/* ===== 輸入框 ===== */
+.monsters-search-box, .fusion-search-add, .mode-select-dropdown, .pm-level-input, .sublist-search, .pm-qty-input {
+  border-radius: var(--hud-radius);
+  transition: border-color var(--hud-base) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease);
+}
+.monsters-search-box:focus-within, .fusion-search-add:focus-within, .pm-level-input:focus, .sublist-search:focus, .pm-qty-input:focus {
+  border-color: var(--hud-cyan);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18), 0 0 18px rgba(34, 211, 238, 0.25);
+}
+:where(button, select, [tabindex]):focus-visible, :where(input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--hud-cyan);
+  outline-offset: 2px;
+}
+
+/* ===== 頁籤 ===== */
+.tree-tab {
+  border-radius: var(--hud-radius) var(--hud-radius) 0 0;
+  transition: background-color var(--hud-base) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease), border-color var(--hud-base) var(--hud-ease);
+}
+.tree-tab:hover { border-color: var(--hud-line-strong); }
+.tree-tab.active { box-shadow: inset 0 -2px 0 var(--hud-cyan), 0 0 14px rgba(34, 211, 238, 0.28); }
+
+/* ===== 圖鑑／地圖卡片 ===== */
+.monster-card {
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(103, 232, 249, 0.14) 50%, transparent 60%) 120% 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, rgba(34, 211, 238, 0.07), transparent 60%),
+    var(--bg-secondary);
+  border: 1px solid var(--hud-line);
+  border-radius: var(--hud-radius);
+  transition: background-position 600ms var(--hud-ease), border-color var(--hud-base) var(--hud-ease),
+    box-shadow var(--hud-base) var(--hud-ease), translate var(--hud-base) var(--hud-ease), transform var(--hud-base) var(--hud-ease);
+}
+.monster-card:hover {
+  background-position: -20% 0, 0 0;
+  border-color: var(--hud-cyan);
+  box-shadow: 0 0 0 1px var(--hud-line-strong), 0 10px 26px rgba(34, 211, 238, 0.22);
+}
+.monster-card-img { transition: scale var(--hud-base) var(--hud-ease), filter var(--hud-base) var(--hud-ease); }
+.monster-card:hover .monster-card-img { scale: 1.1; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6)); }
+.btn-card-add-tree {
+  background: rgba(7, 18, 31, 0.9);
+  color: #7dd3fc;
+  border: 1px solid var(--hud-line-strong);
+  border-radius: var(--hud-radius);
+  transition: background-color var(--hud-fast) var(--hud-ease), color var(--hud-fast) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease);
+}
+.btn-card-add-tree:hover { background: var(--hud-cyan); color: #04121c; box-shadow: 0 0 14px rgba(34, 211, 238, 0.6); }
+.btn-card-add-gp { transition: box-shadow var(--hud-base) var(--hud-ease), scale var(--hud-fast) var(--hud-ease); }
+.btn-card-add-gp:hover { box-shadow: 0 0 12px rgba(250, 204, 21, 0.7); scale: 1.1; }
+
+/* ===== 清單列 ===== */
+.material-item-row, .pm-mat-row, .pm-row, .gp-row, .gp-cost-row, .gp-book-row, .tree-ctx-item, .formula-option-row {
+  transition: background-color var(--hud-fast) var(--hud-ease), box-shadow var(--hud-fast) var(--hud-ease);
+}
+.material-item-row:hover, .pm-mat-row:hover, .tree-ctx-item:hover {
+  box-shadow: inset 2px 0 0 var(--hud-cyan);
+}
+.material-item-count, .pm-mat-count { font-variant-numeric: tabular-nums; }
+
+/* ===== 做寵神器步驟卡 ===== */
+.pm-step { border-radius: var(--hud-radius); transition: border-color var(--hud-base) var(--hud-ease), box-shadow var(--hud-base) var(--hud-ease); }
+.pm-step:hover { box-shadow: inset 3px 0 0 var(--hud-cyan), 0 0 18px rgba(34, 211, 238, 0.2); }
+.pm-layer-title { letter-spacing: 2px; }
+
+/* ===== 合成樹節點 ===== */
+.tree-node-circle:not(.pm-mat-circle):not(.dropable):hover {
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.35), 0 0 18px rgba(34, 211, 238, 0.75);
+}
+.tree-info-tag, .tree-depth-control, .tree-locate-nav { border-radius: var(--hud-radius); border-color: var(--hud-line); }
+
+/* ===== 彈窗、下拉、右鍵選單、浮動視窗 ===== */
+.export-modal-dialog, .detail-modal-dialog, .formula-modal-dialog {
+  border: 1px solid var(--hud-line-strong);
+  border-radius: var(--hud-radius);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 0 48px rgba(34, 211, 238, 0.22), 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-overlay:not(.hidden) { animation: hud-fade var(--hud-base) var(--hud-ease) backwards; }
+/* 彈窗關閉也有動畫：display 延後切換（關閉中不擋點擊） */
+.modal-overlay { transition: opacity 220ms ease-in, display 220ms allow-discrete; }
+.modal-overlay.hidden { opacity: 0; pointer-events: none; }
+.modal-overlay.hidden * { pointer-events: none !important; }
+.modal-overlay.hidden > * { animation: hud-sink 220ms ease-in forwards; }
+.modal-overlay:not(.hidden) > * { animation: hud-rise 280ms var(--hud-ease) backwards; }
+.search-dropdown:not(.hidden), .tree-ctx-menu, .pm-alert-panel:not(.hidden) { animation: hud-drop 180ms var(--hud-ease) backwards; }
+.search-dropdown, .tree-ctx-menu, .pm-alert-panel { border-radius: var(--hud-radius); border: 1px solid var(--hud-line-strong); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 211, 238, 0.16); }
+.sub-window { border-radius: var(--hud-radius); box-shadow: 0 0 0 1px var(--hud-line), 0 0 40px rgba(34, 211, 238, 0.25), 0 24px 60px rgba(0, 0, 0, 0.6); }
+
+@keyframes hud-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hud-rise { from { opacity: 0; translate: 0 14px; scale: 0.97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes hud-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+
+@keyframes hud-sink { to { opacity: 0; translate: 0 10px; scale: 0.96; } }
+
+/* =========================================================
+   階段 2：翻頁、彈窗、抽屜、浮動視窗
+   data-motion 由 hud.js 設定：full＝全開、lite＝精簡（只保留上面的淡入）、off＝關閉
+   翻頁與浮動視窗只用 translate／opacity／clip-path（不縮放，避免影響畫布量測）
+   ========================================================= */
+
+/* ----- 滑動指示塊 ----- */
+.hud-ink-host { position: relative; }
+.hud-ink-host > button { position: relative; z-index: 1; }
+.hud-ink {
+  position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; z-index: 0;
+  border-radius: var(--hud-radius);
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.10), rgba(34, 211, 238, 0.28));
+  box-shadow: inset 0 -2px 0 var(--hud-cyan), 0 0 22px rgba(34, 211, 238, 0.45);
+  transition: translate 360ms var(--hud-ease), width 360ms var(--hud-ease), height 360ms var(--hud-ease);
+}
+.tab-navigation .nav-btn.active { box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.14); }
+
+/* ----- 翻頁（精簡：淡入；全開：由 hud.js 做掃描描繪） ----- */
+.tab-view.active { animation: hud-fade 200ms var(--hud-ease) backwards; }
+html[data-motion="full"] .tab-view.active { animation: none; }
+
+/* 掃描線：hud-scanner 是被掃描區域的外框，裡面的 i 是移動的亮線與網格光帶 */
+.hud-scanner { position: fixed; overflow: hidden; pointer-events: none; z-index: 1100; }
+.hud-scanner > i {
+  position: absolute; display: block;
+  background-color: transparent;
+}
+.hud-scanner > i::before, .hud-scanner > i::after { content: ''; position: absolute; }
+.hud-scanner > i::after { background: #cffafe; box-shadow: 0 0 10px 2px #22d3ee, 0 0 28px 8px rgba(34, 211, 238, 0.55); }
+.hud-scanner > i::before {
+  --grid: repeating-linear-gradient(0deg, rgba(103, 232, 249, 0.28) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgba(103, 232, 249, 0.28) 0 1px, transparent 1px 9px);
+}
+/* 左→右：亮線在右緣，光帶拖在左邊 */
+.hud-scanner-ltr > i, .hud-scanner-rtl > i { top: 0; left: 0; width: 0; height: 100%; }
+.hud-scanner-ltr > i::after, .hud-scanner-rtl > i::after { top: 0; bottom: 0; left: -1px; width: 3px; }
+.hud-scanner-ltr > i::before, .hud-scanner-rtl > i::before { top: 0; bottom: 0; width: 150px; background: var(--grid); }
+.hud-scanner-ltr > i::before { right: 0; -webkit-mask: linear-gradient(90deg, transparent, #000); }
+.hud-scanner-rtl > i::before { left: 0; -webkit-mask: linear-gradient(270deg, transparent, #000); }
+/* 由內向外（加入合成樹）：覆蓋整個畫面的擴散圓環 */
+.hud-scanner-radial { inset: 0; }
+.hud-scanner-radial > i {
+  border-radius: 50%; box-sizing: border-box; border: 3px solid #cffafe;
+  box-shadow: 0 0 14px 3px #22d3ee, 0 0 48px 14px rgba(34, 211, 238, 0.5), inset 0 0 70px 24px rgba(34, 211, 238, 0.45);
+}
+.hud-scanner-radial > i::after { display: none; }
+.hud-scanner-radial > i::before {
+  inset: 0; border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(103, 232, 249, 0.35) 0 1px, transparent 1px 22px),
+    repeating-conic-gradient(rgba(103, 232, 249, 0.35) 0 0.25deg, transparent 0.25deg 10deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 55%, #000);
+}
+/* 上→下 */
+.hud-scanner-ttb > i { top: 0; left: 0; width: 100%; height: 0; }
+.hud-scanner-ttb > i::after { left: 0; right: 0; top: -1px; height: 3px; }
+.hud-scanner-ttb > i::before { left: 0; right: 0; bottom: 0; height: 130px; background: var(--grid); -webkit-mask: linear-gradient(180deg, transparent, #000); }
+
+/* 合成樹頁籤切換 */
+html[data-motion="full"] .tree-tab.hud-tab-in { animation: hud-tab 460ms var(--hud-ease); }
+@keyframes hud-tab {
+  0% { box-shadow: inset 0 -2px 0 var(--hud-cyan), 0 0 0 0 rgba(34, 211, 238, 0.9); filter: brightness(2); }
+  100% { box-shadow: inset 0 -2px 0 var(--hud-cyan), 0 0 14px 6px rgba(34, 211, 238, 0); filter: brightness(1); }
+}
+
+/* ----- 彈窗：全息展開＋邊框流光 ----- */
+html[data-motion="full"] .modal-overlay:not(.hidden) > * { animation: hud-holo 460ms var(--hud-ease) backwards; }
+@keyframes hud-holo {
+  0% { opacity: 0; clip-path: inset(49.5% 35% 49.5% 35%); translate: var(--hud-dx, 0px) var(--hud-dy, 0px); filter: brightness(3); }
+  38% { opacity: 1; clip-path: inset(49.5% -2% 49.5% -2%); filter: brightness(2.4); }
+  100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px); translate: 0 0; filter: brightness(1); }
+}
+html[data-motion="full"] .modal-overlay.hidden > * { animation: hud-holo-out 220ms ease-in forwards; }
+@keyframes hud-holo-out {
+  from { clip-path: inset(0 0 0 0); filter: brightness(1); }
+  to { clip-path: inset(49.5% 20% 49.5% 20%); filter: brightness(2.6); }
+}
+@property --hud-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+html[data-motion="full"] .modal-overlay > * { position: relative; }
+html[data-motion="full"] .modal-overlay > *::after {
+  content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; padding: 2px; border-radius: inherit;
+  background: conic-gradient(from var(--hud-angle), transparent 0 70%, var(--hud-cyan) 85%, var(--hud-violet) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: hud-beam 3.2s linear infinite;
+}
+@keyframes hud-beam { to { --hud-angle: 360deg; } }
+
+/* ----- 背景星點、聚光燈 ----- */
+#hud-stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.hud-spot { position: relative; }
+.hud-spot::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(103, 232, 249, 0.22), transparent 70%);
+}
+html[data-motion="full"] .monster-card { transition-property: border-color, box-shadow, transform, background-position; transition-duration: 120ms; }
+
+/* ----- 提示訊息進度條、儲存處理中 ----- */
+.data-sync-toast { overflow: hidden; }
+.data-sync-toast.show::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, var(--hud-cyan), var(--hud-violet));
+  transform-origin: left; animation: hud-countdown 3.5s linear forwards; }
+@keyframes hud-countdown { from { scale: 1 1; } to { scale: 0 1; } }
+.hud-busy { position: fixed; right: 20px; bottom: 20px; z-index: 1300; padding: 12px 22px; overflow: hidden; pointer-events: none;
+  background: #07101d; border: 1px solid var(--hud-line-strong); border-radius: var(--hud-radius); color: #67e8f9; box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+  opacity: 0; visibility: hidden; transition: opacity 200ms, visibility 200ms; }
+.hud-busy.show { opacity: 1; visibility: visible; }
+.hud-busy.show::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: var(--hud-cyan); animation: hud-busy 900ms ease-in-out infinite; }
+@keyframes hud-busy { from { translate: -100% 0; } to { translate: 250% 0; } }
+
+/* ----- 開機畫面 ----- */
+.hud-boot { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 45%, #0c2036, #03060c 75%); transition: opacity 250ms ease-in; }
+.hud-boot.out { opacity: 0; pointer-events: none; }
+.hud-boot-core { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.hud-boot-core > i:not(.bi) { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+.hud-boot-core > i:nth-child(1) { inset: 0; border-top-color: var(--hud-cyan); border-bottom-color: var(--hud-cyan); animation: hud-spin 1.1s linear infinite; }
+.hud-boot-core > i:nth-child(2) { inset: 16px; border-left-color: var(--hud-violet); border-right-color: var(--hud-violet); animation: hud-spin 0.8s linear infinite reverse; }
+.hud-boot-core > i:nth-child(3) { inset: 32px; border: 1px dashed var(--hud-line-strong); animation: hud-spin 3s linear infinite; }
+.hud-boot-core .bi { font-size: 2.6rem; color: #a5f3fc; text-shadow: 0 0 18px var(--hud-cyan); }
+.hud-boot-title { font-family: 'Orbitron', 'Microsoft JhengHei', sans-serif; font-weight: 800; letter-spacing: 6px; color: #cffafe; text-shadow: 0 0 16px var(--hud-cyan); font-size: 1.2rem; text-align: center; }
+.hud-boot-bar { width: 320px; height: 3px; background: rgba(34, 211, 238, 0.15); overflow: hidden; }
+.hud-boot-bar b { display: block; height: 100%; background: linear-gradient(90deg, var(--hud-cyan), var(--hud-violet)); transform-origin: left; animation: hud-load 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.hud-boot-hint { font-size: 0.75rem; color: #64748b; letter-spacing: 2px; }
+@keyframes hud-spin { to { rotate: 360deg; } }
+@keyframes hud-load { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* ----- 合成樹：特效圖層、能量流動、路線高亮 ----- */
+.hud-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.hud-fx * { pointer-events: none; }
+.hud-ghost { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+.hud-ring { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; border: 2px solid; }
+.hud-ring.done { border-color: #4ade80; box-shadow: 0 0 14px #22c55e, inset 0 0 14px rgba(34, 197, 94, 0.7); }
+.hud-ring.find { border-color: #fde047; box-shadow: 0 0 14px #facc15, inset 0 0 12px rgba(250, 204, 21, 0.5); }
+.hud-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #86efac; box-shadow: 0 0 8px #22c55e; }
+.hud-flow { fill: none; stroke: #67e8f9; stroke-width: 2.5; stroke-dasharray: 3 29; stroke-linecap: round; pointer-events: none; opacity: 0.85;
+  animation: hud-flow 1.4s steps(28) infinite; } /* 每秒 20 格：高更新率螢幕上省 CPU */
+.app-header::before { animation-timing-function: steps(120); } /* 標題列掃描光（定義在 index.css），同樣限每秒 20 格 */
+@keyframes hud-flow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+.tree-content path.hud-lit { stroke: #22d3ee; stroke-width: 4; filter: drop-shadow(0 0 5px #22d3ee); }
+.tree-node-element.hud-lit .tree-node-circle { box-shadow: 0 0 0 3px #22d3ee, 0 0 18px 4px rgba(34, 211, 238, 0.7); }
+.tree-node-element.hud-lit .tree-node-label { text-shadow: 0 0 8px #22d3ee; }
+html[data-motion="off"] .hud-flow { display: none; }
+
+/* ----- 浮動子樹視窗 ----- */
+.sub-window { transition: opacity 220ms var(--hud-ease), translate 220ms var(--hud-ease), display 220ms allow-discrete; }
+.sub-window.hidden { opacity: 0; translate: 0 22px; pointer-events: none; }
+.sub-window.hidden * { pointer-events: none !important; }
+@starting-style { .sub-window:not(.hidden) { opacity: 0; translate: 0 22px; } }
+/* 全開：六角晶格展開由 motion.js 播放，視窗本身不位移 */
+html[data-motion="full"] .sub-window.hidden { translate: none; }
+@starting-style { html[data-motion="full"] .sub-window:not(.hidden) { opacity: 1; translate: none; } }
+
+
+/* ----- 關閉動效（定位閃爍提示 .flash 保留） ----- */
+html[data-motion="off"] *:not(.flash), html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation: none !important; transition: none !important;
+}
+
+/* 系統開啟「減少動態效果」時，關掉動畫與位移 */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.flash), *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ===== 版面重整：左側導覽欄、合併頂部、畫布放大、右欄可收合 ===== */
+:root { --hud-chrome: 84px; } /* 畫面高度扣掉：上下留白 10＋10、標題列 54、間距 10 */
+.app-container {
+  max-width: none; padding: 10px; gap: 10px;
+  display: grid; grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: 54px 1fr;
+}
+.app-container > .app-header { grid-area: 1 / 2; height: 54px; padding: 0 16px; }
+.app-container > .main-content { grid-area: 2 / 2; min-width: 0; }
+.app-container > .tab-navigation {
+  grid-area: 1 / 1 / span 2; position: sticky; top: 10px; align-self: start; height: calc(100vh - 20px);
+  flex-direction: column; gap: 8px; padding: 8px 5px;
+}
+.tab-navigation .nav-btn { flex: none; flex-direction: column; gap: 5px; padding: 12px 0; font-size: 0.75rem; letter-spacing: 0; white-space: nowrap; }
+.tab-navigation .nav-btn i { font-size: 1.35rem; line-height: 1; }
+.tab-navigation .nav-btn:hover { translate: 2px 0; box-shadow: inset 2px 0 0 var(--hud-line-strong); }
+.tab-navigation .nav-btn.active:hover { translate: none; box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.14); }
+.tab-navigation .hud-ink { box-shadow: inset 3px 0 0 var(--hud-cyan), 0 0 18px rgba(34, 211, 238, 0.28); background: linear-gradient(90deg, rgba(34, 211, 238, 0.28), rgba(34, 211, 238, 0.08)); }
+
+.logo-icon { font-size: 1.6rem; }
+.glow-text { font-size: 1.25rem; }
+.header-btn { flex-direction: row; gap: 6px; }
+.header-btn .tip-toggle { width: 34px; height: 34px; }
+
+/* 圖鑑與地圖維持原本的最大寬度；合成樹、做寵神器、GP 用滿整個視窗 */
+#view-monsters, #view-maps { width: 100%; max-width: 1450px; margin: 0 auto; }
+#view-fusion, #view-pet-maker, #view-gp { height: calc(100vh - var(--hud-chrome)); }
+
+/* 合成樹：搜尋新增與頁籤併成一列（頁面名稱已在導覽欄） */
+#view-fusion.active { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+#view-fusion > .fusion-top-bar { padding: 6px 8px; }
+#view-fusion .fusion-header-title { display: none; }
+#view-fusion .fusion-search-add { width: 290px; }
+#view-fusion .fusion-tabs-bar { min-width: 0; }
+#view-fusion .fusion-tabs-scroll { min-width: 0; }
+#view-fusion .fusion-workspace { grid-column: 1 / -1; gap: 6px; }
+
+/* 右欄收合鈕 */
+.hud-side-toggle {
+  flex: 0 0 16px; padding: 0; cursor: pointer; display: grid; place-items: center;
+  background: rgba(34, 211, 238, 0.06); border: 1px solid var(--hud-line); border-radius: var(--hud-radius); color: #67e8f9; font-size: 0.75rem;
+}
+.hud-side-toggle:hover { background: rgba(34, 211, 238, 0.2); border-color: var(--hud-line-strong); }
+.hud-side-closed > .materials-panel { display: none; }
+/* 工具列留一點右邊空間 */
+#view-fusion .canvas-controls { flex-wrap: wrap; max-width: calc(100% - 48px); }
+/* 窄視窗：右側面板縮窄，把寬度還給主要作業區 */
+@media (max-width: 1200px) {
+  #view-fusion .materials-panel { width: 300px; }
+  .pm-workspace { gap: 8px; }
+  #pm-level-panel { width: 270px; }
+  #pm-material-panel { width: 220px; }
+  #gp-book-panel { width: 340px; }
+}
+#pm-material-panel h3 { white-space: nowrap; }
+
+/* ===== 操作性：專注模式、小地圖、資訊卡 ===== */
+.hud-corner { position: absolute; left: 10px; bottom: 18px; z-index: 12; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.hud-corner > * { pointer-events: auto; }
+.hud-corner-buttons { display: flex; gap: 6px; }
+.hud-corner-buttons .canvas-btn.off { opacity: 0.5; }
+.hud-minimap { display: block; width: 200px; height: 130px; cursor: crosshair; touch-action: none;
+  background: rgba(4, 10, 20, 0.88); border: 1px solid var(--hud-line-strong); border-radius: var(--hud-radius); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+.hud-minimap[hidden] { display: none; }
+
+.hud-focus-exit { position: fixed; right: 16px; top: 10px; z-index: 600; display: none; padding: 7px 14px; cursor: pointer;
+  background: rgba(7, 16, 29, 0.9); color: #67e8f9; border: 1px solid var(--hud-line-strong); border-radius: var(--hud-radius); font-size: 0.8rem; }
+.hud-focus .hud-focus-exit { display: block; }
+.hud-focus .app-container { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; padding: 6px; gap: 0; }
+.hud-focus .app-container > :is(.app-header, .tab-navigation) { display: none; }
+.hud-focus .app-container > .main-content { grid-area: 1 / 1; }
+.hud-focus #view-fusion.active { height: calc(100vh - 12px); min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.hud-focus #view-fusion > :is(.fusion-top-bar, .fusion-tabs-bar) { display: none; }
+.hud-focus #view-fusion .fusion-workspace > :is(.materials-panel, .hud-side-toggle) { display: none; }
+
+.hud-card { position: fixed; z-index: 850; width: 260px; padding: 10px 12px; pointer-events: none; font-size: 0.8rem; color: var(--text-main);
+  background: rgba(7, 16, 29, 0.97); border: 1px solid var(--hud-line-strong); border-radius: var(--hud-radius); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(34, 211, 238, 0.2); }
+.hud-card[hidden] { display: none; }
+.hud-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.hud-card-head img { width: 44px; height: 44px; object-fit: contain; }
+.hud-card-head b { display: block; font-size: 0.92rem; color: #a5f3fc; }
+.hud-card-head small { display: block; color: #a5b4fc; }
+.hud-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+.hud-card dt { color: var(--text-muted); white-space: nowrap; }
+.hud-card dd small { display: block; width: 100%; color: var(--text-muted); font-size: 0.75rem; }
+.hud-card-need { color: #fbbf24; }
+.hud-card-need.warn { color: #f87171; }
+.hud-card-pet { display: inline-flex; align-items: center; gap: 4px; margin: 0 2px 2px 0; vertical-align: middle; }
+.hud-card-pet img { width: 26px; height: 26px; object-fit: contain; }
+.hud-card-plus { margin: 0 4px; color: var(--text-muted); vertical-align: middle; }
+.hud-card p { margin-top: 8px; color: var(--text-muted); font-size: 0.75rem; }
+html[data-motion="full"] .hud-card { animation: hud-fade 140ms var(--hud-ease); }
+
+/* ===== 製作追蹤動效（hud.js；都是疊在上面的裝飾，不攔截滑鼠） ===== */
+.track-fx { position: fixed; z-index: 900; pointer-events: none; }
+.track-stars { z-index: 902; }
+.track-stars i, :is(.track-row, .pm-step) .pm-done-btn:not(.undo)::before, :is(.track-row, .pm-step) .pm-done-btn:not(.undo)::after {
+  position: absolute; background: linear-gradient(135deg, #fef9c3, #facc15 55%, #f59e0b);
+  clip-path: polygon(50% 0, 61% 36%, 98% 36%, 68% 58%, 79% 94%, 50% 72%, 21% 94%, 32% 58%, 2% 36%, 39% 36%);
+}
+/* 滑鼠移到打勾鈕上：兩顆小星星輕輕閃 */
+:is(.track-row, .pm-step) .pm-done-btn { position: relative; }
+:is(.track-row, .pm-step) .pm-done-btn:not(.undo)::before, :is(.track-row, .pm-step) .pm-done-btn:not(.undo)::after { content: ''; width: 11px; height: 11px; right: -5px; top: -5px; opacity: 0; scale: 0; }
+:is(.track-row, .pm-step) .pm-done-btn:not(.undo)::after { width: 8px; height: 8px; right: auto; left: -4px; top: 27px; }
+html[data-motion="full"] :is(.track-row, .pm-step) .pm-done-btn:not(.undo):hover::before { animation: hud-twinkle 1.1s ease-in-out infinite; }
+html[data-motion="full"] :is(.track-row, .pm-step) .pm-done-btn:not(.undo):hover::after { animation: hud-twinkle 1.1s ease-in-out 0.4s infinite; }
+@keyframes hud-twinkle { 0%, 100% { opacity: 0; scale: 0; rotate: 0deg; } 50% { opacity: 1; scale: 1; rotate: 40deg; } }
+.track-shards > div { position: absolute; inset: 0; }
+/* 做寵神器的公式列（窄的時候按鈕在下一行） */
+.track-shards.wrap .pm-step { flex-wrap: wrap; gap: 8px; padding: 10px; }
+.track-shards.wrap .pm-step-side { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: flex-end; gap: 12px; }
+.track-shards :is(.track-row, .pm-step) { height: 100%; border-color: transparent; background: linear-gradient(120deg, rgba(34, 211, 238, 0.28), rgba(167, 139, 250, 0.2) 45%, rgba(34, 211, 238, 0.3)), #0b1626; }
+.track-ghost { overflow: hidden; }
+.track-frame svg { overflow: visible; display: block; filter: drop-shadow(0 0 6px #22d3ee) drop-shadow(0 0 14px rgba(34, 211, 238, 0.7)); }
+.track-frame path { fill: none; }
+.track-frame .trail { stroke: rgba(34, 211, 238, 0.75); stroke-width: 2; stroke-dasharray: 100 200; }
+.track-frame .head { stroke: #f0fdff; stroke-width: 4; stroke-dasharray: 12 200; }
+.track-fire { inset: 0; z-index: 901; }
+.track-glitch-def { position: absolute; width: 0; height: 0; }
+.track-holo { overflow: hidden; background: repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.13) 0 1px, transparent 1px 4px), rgba(34, 211, 238, 0.05); }
+.track-holo i { position: absolute; left: 0; right: 0; top: -70px; height: 70px; background: linear-gradient(180deg, transparent, rgba(103, 232, 249, 0.3)); animation: hud-holo-sweep 800ms linear both; }
+@keyframes hud-holo-sweep { to { top: 100%; } }
+
+/* ===== 浮塊：條列的選項，滑鼠指到就浮起來並放大一點 =====
+   從下緣往上長，滑鼠停在邊緣也不會一直閃；放大的量比清單左右的留白小，不會跑出橫向捲軸 */
+html:not([data-motion="off"]) :is(.map-index-row, .material-item-row, .formula-option-row, .fav-saved-item, .search-dropdown-item, .tree-ctx-item, .restore-item, .pm-alert-item,
+  .pm-step, .pm-row, .pm-mat-row, .gp-row, .gp-cost-row, .gp-book-row, .gp-cmp-card, .sm-row, .track-row, .track-line, .nl-item) {
+  --lift: 1.016;
+  transform-origin: 50% 100%;
+  transition: scale 190ms var(--hud-ease), box-shadow 190ms var(--hud-ease), background-color var(--hud-fast) var(--hud-ease), border-color var(--hud-fast) var(--hud-ease);
+}
+html:not([data-motion="off"]) :is(.map-index-row, .pm-step, .track-row) { --lift: 1.009; } /* 很寬的列 */
+html:not([data-motion="off"]) :is(.map-index-row, .material-item-row, .formula-option-row, .fav-saved-item, .search-dropdown-item, .tree-ctx-item:not(.disabled), .restore-item:not(:disabled), .pm-alert-item,
+  .pm-step, .pm-row, .pm-mat-row, .gp-row, .gp-cost-row, .gp-book-row, .gp-cmp-card, .sm-row, .track-row, .track-line:not(:disabled), .nl-item:not(.swiping)):hover {
+  position: relative; z-index: 1; scale: var(--lift);
+  box-shadow: inset 2px 0 0 var(--hud-cyan), 0 1px 0 rgba(165, 243, 252, 0.35), 0 7px 16px rgba(0, 0, 0, 0.55), 0 0 16px rgba(34, 211, 238, 0.3);
+}
+/* 沒有底色的列：浮起來時給實心底，才看得出是一塊 */
+html:not([data-motion="off"]) :is(.pm-row, .pm-mat-row, .gp-row, .gp-cost-row, .gp-book-row, .sm-row, .track-row, .track-line:not(:disabled), .pm-alert-item, .search-dropdown-item, .tree-ctx-item:not(.disabled), .restore-item:not(:disabled)):hover {
+  background-image: linear-gradient(180deg, rgba(34, 211, 238, 0.16), rgba(34, 211, 238, 0.07)); border-radius: 7px;
+}
+/* 選項上的寵物圖跟著輕輕漂浮 */
+html[data-motion="full"] :is(.map-index-row, .material-item-row, .formula-option-row, .fav-saved-item, .search-dropdown-item, .pm-mat-row, .gp-row, .gp-book-row, .gp-cmp-head, .sm-row, .track-line:not(:disabled)):hover img { animation: hud-bob 900ms steps(15) infinite alternate; }
+@keyframes hud-bob { from { translate: 0 1px; } to { translate: 0 -2px; } }
+.ord-dragging .track-line { scale: none !important; box-shadow: none !important; }
+/* 留給浮塊放大的空間 */
+.sm-list { padding: 0 6px; }
+:is(.pm-pet-list, .gp-list, #pm-nav .subnav-panel > .pm-pet-list) { padding-inline: 4px; margin-inline: -4px; } /* 往外擴，內容寬度不變 */
+:is(#track-rows, #track-side) { padding-inline: 5px; margin-inline: -5px; }
+.search-dropdown { padding: 4px 6px; }
+:is(.sm-list, .nl-body, #track-rows, #track-side, .subnav-body, .pm-work-list, .pm-pet-list, .gp-list, .search-dropdown, .pm-alert-panel, .restore-menu) { overflow-x: hidden; }
+
+/* ===== 場景動效（motion.js；只在「全開」播放，不攔截滑鼠） ===== */
+.motion-stage { position: fixed; pointer-events: none; }
+/* 便利貼灰飛煙滅：裡層的漸層遮罩由右往左退，外層濾鏡把邊緣咬成火邊 */
+.note-burn { position: fixed; z-index: 3065; pointer-events: none; color: var(--text-main); filter: url(#note-burn); }
+.note-burn > div { position: absolute; inset: 0; mask: linear-gradient(90deg, #000 45%, transparent 60%) 0 0 / 300% 100% no-repeat; }
+.note-burn .nl-item { background: #10203a; }
+.note-burn * { pointer-events: none; animation: none !important; transition: none !important; }
+/* GP 牆壁暗門：整面牆繞中間的直軸轉 180 度，轉開時看得到後面的暗室 */
+#gp-cost-panel { position: relative; }
+.gp-door { position: absolute; z-index: 6; overflow: hidden; pointer-events: none; border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(34, 211, 238, 0.2), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.6) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.4) 0 2px, transparent 2px 68px),
+    #050b14; }
+.gp-door * { pointer-events: none; }
+.gp-door-wall, .gp-door-face, .gp-door-shade, .gp-door-frame { position: absolute; inset: 0; }
+.gp-door-wall { transform-style: preserve-3d; }
+.gp-door-face { overflow: hidden; backface-visibility: hidden; background: #0b1626; transform: translateZ(calc(var(--thick) / 2)); }
+.gp-door-face.back { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
+.gp-door-shade { background: #16304c; box-shadow: inset 0 0 0 1px #67e8f9; } /* 轉到側面時蓋上的石面色，轉正時透明 */
+.gp-door-edge { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--thick) / 2); width: var(--thick);
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 34px), linear-gradient(90deg, #22d3ee 0 1px, #33465f 1px calc(100% - 1px), #22d3ee calc(100% - 1px)); }
+.gp-door-edge.left { left: calc(var(--thick) / -2); transform: rotateY(-90deg); }
+.gp-door-edge.right { left: calc(100% - var(--thick) / 2); transform: rotateY(90deg); }
+.gp-door-frame { border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.7), inset 0 0 26px 4px rgba(0, 0, 0, 0.75), inset 0 0 14px rgba(34, 211, 238, 0.35); }

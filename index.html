@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loli Tree ~~ Mixmaster wiki</title>
+  <link rel="stylesheet" href="index.css?v=29c900b081">
+  <!-- Google Fonts: Outfit & Noto Sans TC -->
+  <!-- 字型與圖示放在程式內（npm 套件），不從網路載入；中文使用系統字型（微軟正黑體） -->
+  <link rel="stylesheet" href="vendor/@fontsource/orbitron/600.css">
+  <link rel="stylesheet" href="vendor/@fontsource/orbitron/800.css">
+  <link rel="stylesheet" href="vendor/@fontsource/outfit/300.css">
+  <link rel="stylesheet" href="vendor/@fontsource/outfit/400.css">
+  <link rel="stylesheet" href="vendor/@fontsource/outfit/600.css">
+  <link rel="stylesheet" href="vendor/@fontsource/outfit/800.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+  <!-- HUD 主題（蓋在 index.css 之上，須放在最後） -->
+  <link rel="stylesheet" href="hud.css?v=29c900b081">
+  <link rel="stylesheet" href="web.css?v=29c900b081">
+</head>
+<body>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- 1. 主標題 Header -->
+    <header class="app-header">
+      <div class="logo-wrapper">
+        <i class="bi bi-controller logo-icon"></i>
+        <h1 class="glow-text">Loli Tree ~~ Mixmaster wiki</h1>
+      </div>
+      <div class="header-status">
+        <!-- 語言切換 -->
+        <div class="header-btn lang-switch"><select id="lang-select" aria-label="Language"></select></div>
+        <!-- 便利貼：全程式都能用的筆記（notes.js）；拖到合成樹畫布上就貼在樹上 -->
+        <div class="header-btn">
+          <button id="btn-note" class="tip-toggle" title="新增便利貼：隨處可貼的筆記；拖到合成樹上會跟著寵物移動。按右鍵：便利貼清單（拖標題列移動，拖到左右邊緣可停靠）" data-i18n-title="header.note.tip"><i class="bi bi-sticky"></i></button>
+          <span data-i18n="header.note">便利貼</span>
+        </div>
+        <!-- 合成資料存取：點開後選擇儲存或開啟（web-bridge.js） -->
+        <div class="header-btn">
+          <button id="btn-data-io" class="tip-toggle" title="合成資料存取：儲存或開啟合成樹存檔" data-i18n-title="header.dataio.tip"><i class="bi bi-floppy"></i></button>
+          <span data-i18n="header.dataio">合成資料存取</span>
+        </div>
+        <div class="web-hidden-io" hidden aria-hidden="true">
+        <!-- 開啟存檔：讀回 .json 存檔 -->
+        <div class="header-btn">
+          <button id="btn-open-file" class="tip-toggle" title="開啟存檔：讀回「儲存」存的 .json 存檔" data-i18n-title="header.open.tip"><i class="bi bi-folder2-open"></i></button>
+          <span data-i18n="header.open">開啟</span>
+        </div>
+        <!-- 儲存檔案：存成 .json 存檔（還原用）或另存為 PDF（只供閱讀） -->
+        <div class="header-btn">
+          <button id="btn-save-file" class="tip-toggle" title="儲存檔案" data-i18n-title="header.save.tip"><i class="bi bi-floppy"></i></button>
+          <span data-i18n="header.save">儲存</span>
+        </div>
+        </div>
+        <!-- 使用者設定檔：匯出／匯入設定（web-bridge.js） -->
+        <div class="header-btn">
+          <button id="btn-settings-io" class="tip-toggle" title="使用者設定檔" data-i18n-title="header.settings.tip"><i class="bi bi-gear"></i></button>
+          <span data-i18n="header.settings">使用者設定檔</span>
+        </div>
+        <!-- 動效強度：全開／精簡／關閉（hud.js） -->
+        <div class="header-btn">
+          <button id="btn-motion" class="tip-toggle" title="動效強度" data-i18n-title="header.motion.tip"><i class="bi bi-stars"></i></button>
+          <span id="motion-label" data-i18n="motion.full">全開</span>
+        </div>
+        <!-- 使用說明：平常只顯示圖示，點擊後在各區域旁顯示說明對話框（不擋操作） -->
+        <div class="header-btn">
+          <button id="btn-tips" class="tip-toggle" title="使用說明" data-i18n-title="header.tips.tip"><i class="bi bi-lightbulb"></i></button>
+          <span>Tip</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tab Bar -->
+    <nav class="tab-navigation">
+      <button class="nav-btn active" data-tab="monsters" data-nav-key="nav.monsters">
+        <i class="bi bi-book"></i>
+        <span data-i18n="nav.monsters">寵物圖鑑</span>
+      </button>
+      <button class="nav-btn" data-tab="maps" data-nav-key="nav.maps">
+        <i class="bi bi-map"></i>
+        <span data-i18n="nav.maps">地圖資訊</span>
+      </button>
+      <button class="nav-btn" data-tab="fusion" data-nav-key="nav.fusion">
+        <i class="bi bi-diagram-3"></i>
+        <span data-i18n="nav.fusion">寵物合成樹</span>
+      </button>
+      <button class="nav-btn" data-tab="pet-maker" data-nav-key="nav.petmaker">
+        <i class="bi bi-hammer"></i>
+        <span data-i18n="nav.petmaker">做寵神器</span>
+      </button>
+      <button class="nav-btn" data-tab="tracker" data-nav-key="nav.tracker">
+        <i class="bi bi-clipboard-check"></i>
+        <span data-i18n="nav.tracker">製作追蹤</span>
+      </button>
+      <button class="nav-btn" data-tab="gp" data-nav-key="nav.gp">
+        <i class="bi bi-coin"></i>
+        <span data-i18n="nav.gp">GP 計算器</span>
+      </button>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="main-content">
+      
+      <!-- ================= 功能1: 寵物圖鑑 View ================= -->
+      <div id="view-monsters" class="tab-view active">
+        
+        <!-- Grid View (圖鑑列表) -->
+        <div id="monster-grid-container">
+          <div class="view-header monsters-view-header">
+            <div class="monsters-header-left">
+              <h2 data-i18n="nav.monsters">寵物圖鑑</h2>
+            </div>
+            <div class="monsters-header-right">
+              <div class="search-box monsters-search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="monster-search" placeholder="搜尋寵物名稱或 ID..." data-i18n-ph="dex.search.ph">
+              </div>
+            </div>
+          </div>
+
+          <!-- Race Filter GIF Tabs -->
+          <div class="race-filter-bar">
+            <button class="race-tab active" data-race="all">
+              <span class="race-tab-label" data-i18n="dex.race.all">全部</span>
+            </button>
+            <button class="race-tab" data-race="dragon">
+              <img src="database/photo/class/dragon.gif" class="race-gif" alt="dragon">
+              <span class="race-tab-label" data-i18n="race.dragon">龍</span>
+            </button>
+            <button class="race-tab" data-race="devil">
+              <img src="database/photo/class/devil.gif" class="race-gif" alt="devil">
+              <span class="race-tab-label" data-i18n="race.devil">惡魔</span>
+            </button>
+            <button class="race-tab" data-race="animal">
+              <img src="database/photo/class/animal.gif" class="race-gif" alt="animal">
+              <span class="race-tab-label" data-i18n="race.animal">獸</span>
+            </button>
+            <button class="race-tab" data-race="bird">
+              <img src="database/photo/class/bird.gif" class="race-gif" alt="bird">
+              <span class="race-tab-label" data-i18n="race.bird">鳥</span>
+            </button>
+            <button class="race-tab" data-race="insect">
+              <img src="database/photo/class/insect.gif" class="race-gif" alt="insect">
+              <span class="race-tab-label" data-i18n="race.insect">蟲</span>
+            </button>
+            <button class="race-tab" data-race="plant">
+              <img src="database/photo/class/plant.gif" class="race-gif" alt="plant">
+              <span class="race-tab-label" data-i18n="race.plant">植物</span>
+            </button>
+            <button class="race-tab" data-race="mystery">
+              <img src="database/photo/class/mystery.gif" class="race-gif" alt="mystery">
+              <span class="race-tab-label" data-i18n="race.mystery">神秘</span>
+            </button>
+            <button class="race-tab" data-race="metal">
+              <img src="database/photo/class/metal.gif" class="race-gif" alt="metal">
+              <span class="race-tab-label" data-i18n="race.metal">機械</span>
+            </button>
+          </div>
+
+          <!-- Monsters Grid (4x8 = 32 per page) -->
+          <div class="monsters-grid" id="monsters-list-container">
+            <!-- Dynamically filled by renderer.js -->
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar" id="monsters-pagination">
+            <!-- Dynamically filled by renderer.js -->
+          </div>
+        </div>
+
+        <!-- Embedded Details View -->
+        <div id="monster-detail-embedded" class="pet-detail-embedded hidden">
+          <div class="detail-header-row">
+            <button id="btn-detail-back-history" class="action-btn secondary-btn hidden">
+              &lt;&lt; <span data-i18n="dex.detail.prev">返回</span>
+            </button>
+            <button id="btn-detail-back" class="action-btn secondary-btn">
+              <i class="bi bi-arrow-left"></i> <span data-i18n="dex.detail.back">返回列表</span>
+            </button>
+          </div>
+          <div class="embedded-detail-content" id="embedded-detail-body">
+            <!-- Dynamically generated detailed view -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 功能2: 寵物合成樹 View ================= -->
+      <div id="view-fusion" class="tab-view">
+        <div class="fusion-top-bar">
+          <div class="fusion-header-title">
+            <h2><i class="bi bi-diagram-3-fill"></i> <span data-i18n="fusion.071">寵物合成樹工作區</span></h2>
+          </div>
+          <div class="fusion-search-add">
+            <i class="bi bi-plus-lg"></i>
+            <input type="text" id="fusion-add-search" placeholder="搜尋寵物並新增合成樹頁籤..." data-i18n-ph="fusion.072">
+            <div id="fusion-search-dropdown" class="search-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <!-- Synthesis Tree Page Tabs Bar (分頁功能) -->
+        <div class="fusion-tabs-bar" id="fusion-tabs-bar">
+          <div class="fusion-tabs-scroll" id="fusion-tabs-list">
+            <!-- Dynamically populated tree tabs (1, 2, 3...) -->
+          </div>
+        </div>
+
+        <!-- Main Workspace Split Container (Tree on Left, Materials on Right) -->
+        <div class="fusion-workspace">
+          
+          <!-- Left Tree Workspace -->
+          <div class="tree-canvas-wrapper" id="tree-canvas-wrapper">
+            <!-- Toolbar for Canvas Controls -->
+            <div class="canvas-controls">
+              <button class="canvas-btn" id="btn-tree-reset-view" title="重置視角" data-i18n-title="fusion.075">
+                <i class="bi bi-aspect-ratio"></i> <span data-i18n="fusion.075">重置視角</span>
+              </button>
+
+              <!-- 層數選擇鍵 (- 數字 +) -->
+              <div class="tree-depth-control" title="展開方式：依層數，或依寵物初等（主副寵的初等都 ≥ 設定值才展開，不會出現低於設定值的寵物）" data-i18n-title="fusion.076">
+                <select id="tree-expand-mode" class="expand-mode-select" title="展開方式" data-i18n-title="fusion.077">
+                  <option value="depth" data-i18n="fusion.078">層數</option>
+                  <option value="level" data-i18n="fusion.mode.level">等級</option>
+                </select>
+                <span id="expand-by-depth" class="expand-group">
+                  <button class="depth-btn" id="btn-depth-dec" title="減少層數" data-i18n-title="fusion.079">-</button>
+                  <input type="number" id="input-tree-depth" min="1" max="13" value="4" class="depth-input" title="輸入層數（1～13）後按 Enter" data-i18n-title="fusion.080">
+                  <button class="depth-btn" id="btn-depth-inc" title="增加層數" data-i18n-title="fusion.081">+</button>
+                </span>
+                <span id="expand-by-level" class="expand-group hidden">
+                  <span data-i18n="fusion.083">初等 ≥</span> <input type="number" id="input-tree-min-level" min="1" max="999" value="100" class="depth-input level-input" title="主副寵的初等都達到這個等級才展開；輸入後按 Enter" data-i18n-title="fusion.082">
+                </span>
+              </div>
+
+              <span class="tree-info-tag" id="tree-active-info" data-i18n="fusion.015">當前目標: 無</span>
+
+              <!-- 搜尋寵物位置與數量（比照材料清單的搜尋） -->
+              <div class="locate-search" title="搜尋寵物：顯示數量，點選後逐一定位（右下角切換第幾個）" data-i18n-title="fusion.084">
+                <i class="bi bi-search"></i>
+                <input type="search" id="tree-locate-search-input" placeholder="搜尋寵物位置..." autocomplete="off" data-i18n-ph="fusion.085">
+                <div class="locate-search-dropdown hidden" id="tree-locate-search-dropdown"></div>
+              </div>
+
+              <button class="canvas-btn" id="btn-find-pending" title="由左至右逐一定位還沒完成的公式（含子合成樹）" data-i18n-title="fusion.086">
+                <i class="bi bi-hourglass-split"></i> <span data-i18n="tip.045">找未完成</span>
+              </button>
+              <input type="file" id="tree-import-file-input" accept=".json,.csv,.pdf" class="hidden">
+              <button class="canvas-btn" id="btn-formula-favorites" title="常用公式／常用路線：設定之後新增合成樹的預設公式，以及停在最後一層時額外展開的路線" data-i18n-title="fusion.087">
+                <i class="bi bi-star"></i> <span data-i18n="tip.048">常用公式</span>
+              </button>
+              <button class="canvas-btn" id="btn-sub-manager" title="子樹管理器：把樹拆成多棵子樹，集中切換與批次修改" data-i18n-title="fusion.088">
+                <i class="bi bi-folder2"></i> <span data-i18n="fusion.048">子樹管理器</span>
+              </button>
+            </div>
+
+            <!-- Viewport & Scalable Canvas -->
+            <!-- 材料定位：第幾個 / 總數（由左至右） -->
+            <div class="tree-locate-nav hidden" id="tree-locate-nav">
+              <button class="canvas-btn" id="btn-locate-prev" title="上一個（左）" data-i18n-title="fusion.089">&lsaquo;</button>
+              <span id="tree-locate-info"></span>
+              <button class="canvas-btn" id="btn-locate-next" title="下一個（右）" data-i18n-title="fusion.090">&rsaquo;</button>
+              <button class="canvas-btn" id="btn-locate-close" title="關閉定位" data-i18n-title="fusion.091">&times;</button>
+            </div>
+
+            <div class="tree-viewport" id="tree-viewport">
+              <div class="tree-content" id="tree-content">
+                <!-- SVG layer for curved lines -->
+                <svg id="tree-svg-layer" class="tree-svg-layer"></svg>
+                <!-- HTML layer for tree nodes -->
+                <div id="tree-nodes-container" class="tree-nodes-container"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 子樹管理器（submgr.js）：左邊清單，右邊是選中子樹的畫布 -->
+          <div class="sub-window no-sub hidden" id="sub-window">
+            <div class="sub-window-title" id="subwin-titlebar">
+              <span class="sm-title"><i class="bi bi-folder2"></i> <span data-i18n="fusion.048">子樹管理器</span> <b id="sm-root"></b> <small id="sm-summary"></small></span>
+              <button class="canvas-btn" id="subwin-minimize" title="收起管理器" data-i18n-title="sub.061">—</button>
+            </div>
+            <div class="sm-toolbar">
+              <button class="canvas-btn" id="sm-pick" title="到右邊的寵物一覽勾選寵物，一次生成多棵子樹" data-i18n-title="sub.081"><i class="bi bi-check2-square"></i> <span data-i18n="sub.082">選擇寵物</span></button>
+              <button class="canvas-btn" id="sm-toggle-list" title="收起／打開左邊的清單" data-i18n-title="sub.062"><i class="bi bi-layout-sidebar"></i></button>
+              <button class="canvas-btn" id="sm-prev" title="上一棵（清單上按 ↑）" data-i18n-title="sub.063"><i class="bi bi-chevron-up"></i></button>
+              <button class="canvas-btn" id="sm-next" title="下一棵（清單上按 ↓）" data-i18n-title="sub.064"><i class="bi bi-chevron-down"></i></button>
+              <button class="canvas-btn" id="sm-next-pending" title="下一棵還沒完成的子樹" data-i18n-title="sub.083"><i class="bi bi-skip-forward"></i> <span data-i18n="track.056">下一棵未完成</span></button>
+              <button class="canvas-btn" id="sm-undo" title="復原上一步" disabled data-i18n-title="track.059"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="note.023">復原</span></button>
+            </div>
+            <div class="sm-main">
+            <div class="sm-side" id="sm-side">
+              <input type="search" class="sublist-search" id="sm-search" placeholder="搜尋寵物或上層..." autocomplete="off" data-i18n-ph="sub.065">
+              <div class="sm-filters">
+                <select id="sm-filter" title="只看哪些" data-i18n-title="sub.066"><option value="all" data-i18n="dex.race.all">全部</option><option value="todo" data-i18n="track.055">未完成</option><option value="done" data-i18n="track.032">完成</option><option value="wait" data-i18n="sub.084">待生成</option></select>
+                <select id="sm-sort" title="排序" data-i18n-title="sub.067"><option value="pos" data-i18n="sub.070">依層數</option><option value="level" data-i18n="sub.071">初等高到低</option><option value="more" data-i18n="sub.072">剩餘多到少</option><option value="less" data-i18n="sub.073">剩餘少到多</option><option value="name" data-i18n="sub.074">依名稱</option></select>
+                <button class="canvas-btn" id="sm-fold" title="資料夾全部收合／展開" data-i18n-title="sub.085"><i class="bi bi-arrows-collapse"></i></button>
+              </div>
+              <div class="sm-list" id="sm-list" tabindex="0" aria-label="子樹清單" data-i18n-aria="sub.068"></div>
+              <div class="sm-batch hidden" id="sm-batch">
+                <div class="sm-batch-head"><span id="sm-sel-info"></span><button class="sm-link" id="sm-sel-clear" data-i18n="sub.086">取消選取</button></div>
+                <div class="sm-batch-expand">
+                  <select id="sm-exp-mode" title="展開方式" data-i18n-title="fusion.077"><option value="depth" data-i18n="fusion.078">層數</option><option value="level" data-i18n="fusion.083">初等 ≥</option></select>
+                  <input type="number" id="sm-exp-value" min="1" max="999" value="4" class="depth-input" title="層數 1～13，初等 1～999" data-i18n-title="sub.087">
+                  <button class="canvas-btn" id="sm-exp-apply" title="選取的每一棵各自套用這個展開方式" data-i18n-title="sub.088" data-i18n="sub.089">套用展開</button>
+                </div>
+                <div class="sm-batch-acts">
+                  <button class="canvas-btn" id="sm-act-formula" data-i18n="pm.100">換公式</button>
+                  <button class="canvas-btn" id="sm-act-gen" data-i18n="sub.012">生成</button>
+                  <button class="canvas-btn" id="sm-act-close" data-i18n="motion.off">關閉</button>
+                  <button class="canvas-btn" id="sm-act-remove" data-i18n="sub.053">移出清單</button>
+                </div>
+              </div>
+            </div>
+            <div class="sm-split" id="sm-split" title="拖曳調整清單寬度" data-i18n-title="sub.069"></div>
+            <div class="sm-right">
+            <div class="sm-empty" id="sm-empty" data-i18n="sub.090">從左邊點一棵子樹，或按「選擇寵物」生成</div>
+            <div class="sub-window-controls">
+              <span class="sm-sub-title" id="subwin-title"></span>
+              <button class="canvas-btn" id="subwin-btn-tree-reset-view" title="重置視角" data-i18n-title="fusion.075"><i class="bi bi-aspect-ratio"></i></button>
+              <div class="tree-depth-control" title="展開方式" data-i18n-title="fusion.077">
+                <select id="subwin-tree-expand-mode" class="expand-mode-select"><option value="depth" data-i18n="fusion.078">層數</option><option value="level" data-i18n="fusion.mode.level">等級</option></select>
+                <span id="subwin-expand-by-depth" class="expand-group">
+                  <button class="depth-btn" id="subwin-btn-depth-dec" title="減少層數" data-i18n-title="fusion.079">-</button>
+                  <input type="number" id="subwin-input-tree-depth" min="1" max="13" value="4" class="depth-input" title="輸入層數（1～13）後按 Enter" data-i18n-title="fusion.080">
+                  <button class="depth-btn" id="subwin-btn-depth-inc" title="增加層數" data-i18n-title="fusion.081">+</button>
+                </span>
+                <span id="subwin-expand-by-level" class="expand-group hidden">
+                  <span data-i18n="fusion.083">初等 ≥</span> <input type="number" id="subwin-input-tree-min-level" min="1" max="999" value="100" class="depth-input level-input" title="輸入後按 Enter" data-i18n-title="sub.091">
+                </span>
+              </div>
+              <div class="locate-search" title="搜尋寵物位置" data-i18n-title="tip.043">
+                <i class="bi bi-search"></i>
+                <input type="search" id="subwin-tree-locate-search-input" placeholder="搜尋寵物位置..." autocomplete="off" data-i18n-ph="fusion.085">
+                <div class="locate-search-dropdown hidden" id="subwin-tree-locate-search-dropdown"></div>
+              </div>
+              <button class="canvas-btn" id="subwin-btn-find-pending" title="由左至右定位這棵子樹還沒完成的公式" data-i18n-title="sub.092"><i class="bi bi-hourglass-split"></i></button>
+              <span class="tree-info-tag" id="subwin-tree-active-info"></span>
+            </div>
+            <div class="sub-window-body">
+              <div class="tree-locate-nav hidden" id="subwin-tree-locate-nav">
+                <button class="canvas-btn" id="subwin-btn-locate-prev">&lsaquo;</button>
+                <span id="subwin-tree-locate-info"></span>
+                <button class="canvas-btn" id="subwin-btn-locate-next">&rsaquo;</button>
+                <button class="canvas-btn" id="subwin-btn-locate-close">&times;</button>
+              </div>
+              <div class="tree-viewport" id="subwin-tree-viewport">
+                <div class="tree-content" id="subwin-tree-content">
+                  <svg id="subwin-tree-svg-layer" class="tree-svg-layer"></svg>
+                  <div id="subwin-tree-nodes-container" class="tree-nodes-container"></div>
+                </div>
+              </div>
+            </div>
+            </div>
+            </div>
+          </div>
+
+          <!-- Right Material Summary Panel (條列清單與分頁圈選) -->
+          <div class="materials-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-list-check"></i> <span data-i18n="fusion.092">合成樹寵物一覽</span></h3>
+              <button id="btn-overview-goto-done" class="btn-export" title="到達最下方的已完成區" data-i18n-title="fusion.093"><i class="bi bi-check2-all"></i> <span data-i18n="pdf.012">已完成</span></button>
+            </div>
+
+            <!-- Tab Selection Checkboxes (分頁圈選) -->
+            <div class="materials-tab-selector-wrapper">
+              <label class="section-label" data-i18n="fusion.094">分頁跳轉：</label>
+              <div class="materials-tab-checkboxes" id="materials-tab-checkboxes">
+                <!-- Checkboxes generated dynamically -->
+              </div>
+            </div>
+
+            <!-- List Mode Option (合併清單 vs 個別清單) -->
+            <div class="materials-mode-wrapper">
+              <label class="section-label" for="materials-mode-select" data-i18n="fusion.095">清單顯示方式：</label>
+              <select id="materials-mode-select" class="mode-select-dropdown">
+                <option value="merged" data-i18n="fusion.096">合併清單（所有分頁逐格列出）</option>
+                <option value="individual" data-i18n="fusion.097">個別清單（跟著目前分頁）</option>
+              </select>
+            </div>
+
+            <!-- 選擇寵物生成子樹（子樹管理器按「選擇寵物」時出現） -->
+            <div class="sub-pick-bar hidden" id="sub-pick-bar">
+              <div class="sub-pick-info" id="sub-pick-info"></div>
+              <div class="sub-pick-tip" data-i18n="fusion.098">左鍵單選；右鍵點兩格，中間的全部選取</div>
+              <label><input type="checkbox" id="sub-pick-bottom"> <span data-i18n="fusion.099">只限最下層的位置</span></label>
+              <div class="sub-pick-acts">
+                <button class="canvas-btn" id="sub-pick-all" data-i18n="fusion.100">全選</button>
+                <button class="canvas-btn" id="sub-pick-clear" data-i18n="track.053">清除</button>
+                <button class="canvas-btn" id="sub-pick-cancel" data-i18n="fusion.101">結束</button>
+                <button class="canvas-btn sub-pick-go" id="sub-pick-go" data-i18n="sub.012">生成</button>
+              </div>
+            </div>
+
+            <!-- Material Summary List Output -->
+            <div class="materials-list-container" id="materials-list-container">
+              <!-- Dynamically updated material counts -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= 功能3: 地圖資訊 View ================= -->
+      <div id="view-maps" class="tab-view">
+
+        <!-- Grid View (地圖列表) -->
+        <div id="map-grid-container">
+          <div class="view-header monsters-view-header">
+            <div class="monsters-header-left">
+              <h2 data-i18n="nav.maps">地圖資訊</h2>
+            </div>
+            <div class="monsters-header-right">
+              <div class="map-view-switch" id="map-view-switch">
+                <button class="active" data-view="maps"><i class="bi bi-map"></i> <span data-i18n="map.view.maps">地圖</span></button>
+                <button data-view="items"><i class="bi bi-gem"></i> <span data-i18n="map.view.items">掉落物</span></button>
+                <button data-view="npcs"><i class="bi bi-person-badge"></i> NPC</button>
+              </div>
+              <select id="map-search-scope" class="map-search-scope" title="搜尋範圍" data-i18n-title="map.scope.title">
+                <option value="all" data-i18n="dex.race.all">全部</option>
+                <option value="map" data-i18n="map.view.maps">地圖</option>
+                <option value="monster" data-i18n="map.scope.monster">怪物</option>
+                <option value="drop" data-i18n="map.view.items">掉落物</option>
+                <option value="npc">NPC</option>
+              </select>
+              <div class="search-box monsters-search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="map-search" placeholder="搜尋地圖、怪物、掉落物、NPC（可用別名）…" data-i18n-ph="map.search.ph.maps">
+              </div>
+            </div>
+          </div>
+
+          <div class="monsters-grid" id="maps-list-container">
+            <!-- Dynamically filled by renderer.js -->
+          </div>
+
+          <div class="pagination-bar" id="maps-pagination">
+            <!-- Dynamically filled by renderer.js -->
+          </div>
+        </div>
+
+        <!-- Embedded Map Details View -->
+        <div id="map-detail-embedded" class="pet-detail-embedded hidden">
+          <div class="detail-header-row">
+            <button id="btn-map-detail-back" class="action-btn secondary-btn">
+              <i class="bi bi-arrow-left"></i> <span data-i18n="dex.detail.back">返回列表</span>
+            </button>
+          </div>
+          <div class="embedded-detail-content" id="map-detail-body">
+            <!-- Dynamically generated map detail -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 功能4: 做寵神器 View ================= -->
+      <div id="view-pet-maker" class="tab-view">
+        <div class="fusion-workspace pm-workspace">
+          <!-- 左區：標題與工具、頁籤、作業區（合成步驟清單） -->
+          <div class="pm-left-col">
+            <div class="fusion-top-bar pm-top-bar">
+              <div class="fusion-header-title">
+                <h2><i class="bi bi-hammer"></i> <span data-i18n="nav.petmaker">做寵神器</span></h2>
+              </div>
+              <div class="pm-top-actions">
+                <!-- 搜尋寵物位置與數量（比照材料清單的搜尋） -->
+                <div class="locate-search" title="搜尋寵物：顯示數量，點選後逐一定位（右下角切換第幾個）" data-i18n-title="fusion.084">
+                <i class="bi bi-search"></i>
+                <input type="search" id="pm-locate-search-input" placeholder="搜尋寵物位置..." autocomplete="off" data-i18n-ph="fusion.085">
+                <div class="locate-search-dropdown hidden" id="pm-locate-search-dropdown"></div>
+              </div>
+                <span class="tree-info-tag" id="petmaker-target-info" data-i18n="pm.039">目標: 無</span>
+                <label class="pm-target-qty" title="要做幾隻目標寵物：所有公式、材料的數量一起乘，已完成的保留。輸入後按 Enter" data-i18n-title="pm.120">× <input type="number" id="pm-target-qty" min="1" max="999" value="1"> <span data-i18n="track.031">隻</span></label>
+                <!-- 推薦等級：從目前的目標往上找整棵樹無紅字的等級（不自動套用） -->
+                <div class="pm-alert-wrap">
+                  <button id="btn-pm-recommend" class="btn-export" title="從目前的目標往上找整棵樹沒有紅字的目標等級（只看紅字；手動等級保留）" data-i18n-title="pm.121">
+                    <i class="bi bi-magic"></i> <span data-i18n="pm.098">推薦等級</span>
+                  </button>
+                  <div id="pm-recommend-panel" class="pm-alert-panel hidden"></div>
+                </div>
+                <!-- 警示：列出黃字（需練等、上限藥水）與紅字（合不出需求），點擊跳到等級需求表該寵物的等級欄 -->
+                <div class="pm-alert-wrap">
+                  <button id="btn-petmaker-alerts" class="btn-export pm-alert-btn" title="列出需要注意的寵物：紅字跳到等級欄手動調整；練等提醒跳到左區的寵物" data-i18n-title="pm.122">
+                    <i class="bi bi-exclamation-triangle"></i> <span data-i18n="tip.152">警示</span> <span id="petmaker-alert-count">0</span>
+                  </button>
+                  <div id="petmaker-alert-panel" class="pm-alert-panel hidden"></div>
+                </div>
+                <button id="btn-pm-goto-done" class="btn-export" title="到達左區最下方的已完成區" data-i18n-title="pm.123"><i class="bi bi-check2-all"></i> <span data-i18n="pdf.012">已完成</span></button>
+                <label class="pm-train-max" title="練等後可到達的最高等級：需求等級在這以下時，合不出剛好的等級可先合成較低等級再練等；超過的只能剛好合出。輸入後按 Enter 套用" data-i18n-title="pm.124">
+                  <span data-i18n="tip.154">練等上限</span> <input type="number" id="pm-train-max" min="1" max="999" value="170">
+                </label>
+              </div>
+            </div>
+
+            <!-- 做寵神器頁籤（每個頁籤一隻目標寵物） -->
+            <div class="fusion-tabs-bar">
+              <div class="fusion-tabs-scroll" id="petmaker-tabs-list"></div>
+            </div>
+
+            <div class="tree-canvas-wrapper pm-work-wrapper">
+              <div class="pm-work-list" id="petmaker-work-list"></div>
+              <!-- 寵物定位：第幾個 / 總數（由上而下） -->
+              <div class="tree-locate-nav hidden" id="petmaker-locate-nav">
+                <button class="canvas-btn" id="btn-pm-locate-prev" title="上一個" data-i18n-title="pm.125">&lsaquo;</button>
+                <span id="petmaker-locate-info"></span>
+                <button class="canvas-btn" id="btn-pm-locate-next" title="下一個" data-i18n-title="pm.126">&rsaquo;</button>
+                <button class="canvas-btn" id="btn-pm-locate-close" title="關閉定位" data-i18n-title="fusion.091">&times;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中區：等級需求表（依層數列出寵物，等級可編輯） -->
+          <div class="materials-panel" id="pm-level-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-list-ol"></i> <span data-i18n="pm.114">等級需求表</span></h3>
+            </div>
+            <!-- 搜尋寵物名稱（只篩選等級需求表） -->
+            <div class="monsters-search-box pm-side-search">
+              <i class="bi bi-search"></i>
+              <input type="search" id="petmaker-pet-search" placeholder="搜尋寵物名稱..." data-i18n-ph="pm.117">
+            </div>
+            <div class="pm-pet-list" id="petmaker-pet-list"></div>
+          </div>
+
+          <!-- 右區：材料清單（合成樹最下層的主副寵整合） -->
+          <div class="materials-panel" id="pm-material-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-box-seam"></i> <span data-i18n="pm.115">材料清單</span></h3>
+              <span class="pm-mat-total" id="petmaker-mat-total"></span>
+              <button id="btn-pm-mat-goto-done" class="btn-export pm-goto-done-btn" title="到達材料清單最下方的已完成區" data-i18n-title="pm.127"><i class="bi bi-check2-all"></i></button>
+            </div>
+            <div class="map-view-switch pm-mat-scope" id="pm-mat-scope">
+              <button class="active" data-scope="current" title="目前頁籤的材料（含它的子合成樹）" data-i18n-title="pm.128" data-i18n="pm.129">當前頁籤</button>
+              <button data-scope="all" title="所有做寵頁籤的材料合計" data-i18n-title="pm.130" data-i18n="pm.131">所有頁籤</button>
+            </div>
+            <!-- 搜尋寵物名稱（只篩選材料清單） -->
+            <div class="monsters-search-box pm-side-search">
+              <i class="bi bi-search"></i>
+              <input type="search" id="petmaker-mat-search" placeholder="搜尋寵物名稱..." data-i18n-ph="pm.117">
+            </div>
+            <div class="pm-pet-list pm-mat-list" id="petmaker-mat-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 製作追蹤 View（左：這批要合的每一隻；右：接下來、全部、材料；tracker.js） ================= -->
+      <div id="view-tracker" class="tab-view">
+        <div class="materials-panel track-top">
+          <label class="track-scope-label"><span data-i18n="track.064">追蹤</span> <select id="track-scope" class="mode-select-dropdown" title="選一棵合成樹，或所有合成樹一起排" data-i18n-title="track.063"></select></label>
+          <button id="btn-track-subs" class="btn-export hidden" title="子樹追蹤管理器：一棵一棵看子樹做到哪裡" data-i18n-title="track.065"><i class="bi bi-folder2"></i> <span data-i18n="tip.128">子樹追蹤</span> <b id="track-sub-count"></b></button>
+          <div class="track-progress"><div class="track-bar"><i id="track-bar"></i></div><span id="track-progress"></span></div>
+          <button id="btn-track-undo" class="btn-export" title="取消上一次按的「合好」或「清除進度」" data-i18n-title="track.057"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="track.059">復原上一步</span></button>
+          <button id="btn-track-reset" class="btn-export track-reset" title="把目前追蹤的合成樹全部的完成標記與勾選清掉，回到還沒開始做（可用「復原上一步」救回）" data-i18n-title="track.066"><i class="bi bi-eraser"></i> <span data-i18n="tip.131">清除進度</span></button>
+        </div>
+        <div class="pm-empty hidden" id="track-empty">
+          <i class="bi bi-clipboard-check" style="font-size: 3rem;"></i>
+          <h3 style="margin-top: 10px;" data-i18n="track.067">還沒有要製作的寵物</h3>
+          <p style="font-size: 0.88rem; margin-top: 6px;" data-i18n="track.068">先到「寵物合成樹」建立一棵合成樹，這裡就會告訴你先合哪一隻。</p>
+        </div>
+        <div class="track-main" id="track-main">
+          <div class="materials-panel" id="track-now">
+            <div id="track-now-head"></div>
+            <div id="track-rows"></div>
+          </div>
+          <div class="materials-panel" id="track-side-panel">
+            <div class="map-view-switch pm-mat-scope" id="track-side-tabs">
+              <button data-side="next" title="其他現在就能合的公式，點一下改做那個" data-i18n-title="track.069" data-i18n="tip.141">接下來可以做</button>
+              <button data-side="todo" title="每一層還剩什麼" data-i18n-title="track.070" data-i18n="tip.146">還要做什麼</button>
+              <button data-side="mat" title="還要準備的寵物與合成道具" data-i18n-title="track.071" data-i18n="tip.148">還缺的材料</button>
+            </div>
+            <div id="track-side"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 功能5: GP 計算器（左區清單、中區售價與成本、右區價格表） ================= -->
+      <div id="view-gp" class="tab-view">
+        <!-- 頁籤：每棵主樹一個（自動帶入材料清單），另可建空白清單（gp.js） -->
+        <div class="fusion-tabs-bar" id="gp-tabs-bar">
+          <div class="fusion-tabs-scroll" id="gp-tabs-list"></div>
+          <button id="btn-gp-new" class="add-tab-btn" title="建一個自己加寵物的空白清單" data-i18n-title="gp.060"><i class="bi bi-plus-square-dotted"></i> <span data-i18n="tip.100">空白清單</span></button>
+        </div>
+        <div class="fusion-workspace gp-workspace">
+          <!-- 左區：計算清單（右上角顯示總成本） -->
+          <div class="materials-panel" id="gp-list-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-coin"></i> <span data-i18n="gp.061">GP 計算清單</span></h3>
+              <span class="gp-list-total" id="gp-total"></span>
+            </div>
+            <div class="fusion-search-add gp-search">
+              <i class="bi bi-plus-lg"></i>
+              <input type="text" id="gp-add-search" placeholder="搜尋寵物並加入清單..." autocomplete="off" data-i18n-ph="gp.062">
+              <div id="gp-search-dropdown" class="search-dropdown hidden"></div>
+            </div>
+            <div class="gp-toolbar">
+              <button id="btn-gp-clear" class="btn-export"><i class="bi bi-trash"></i> <span data-i18n="gp.034">清空</span></button>
+              <button id="btn-gp-book-all" class="btn-export gp-book-all" title="把清單中所有寵物加入右區價格表（已有售價的不變）" data-i18n-title="gp.063"><i class="bi bi-currency-dollar"></i> <span data-i18n="tip.107">一鍵加入價格表</span></button>
+            </div>
+            <div class="gp-display-opts">
+              <label><input type="checkbox" id="gp-opt-kk"> <span data-i18n="tip.109">KK 顯示</span></label>
+              <label title="金額 1KKK 以上時以 Coin 顯示（1 Coin = 1KKK GP）" data-i18n-title="gp.064"><input type="checkbox" id="gp-opt-coin"> <img src="https://joyplegames.com/_gamedata/mixmaster/data/img/spr/item_icon/111317.webp?v=1" class="gp-coin-icon" alt=""> <span data-i18n="tip.111">Coin 顯示</span></label>
+            </div>
+            <div class="pm-pet-list gp-list" id="gp-list"></div>
+          </div>
+
+          <!-- 中區：售價與成本（依左區清單自動帶入價格表的售價） -->
+          <div class="materials-panel" id="gp-cost-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-calculator"></i> <span data-i18n="gp.065">售價與成本</span></h3>
+            </div>
+            <div class="map-view-switch pm-mat-scope" id="gp-cost-mode">
+              <button type="button" class="active" data-mode="cost" title="這個清單每隻寵物的售價與成本" data-i18n-title="gp.066" data-i18n="gp.067">清單成本</button>
+              <button type="button" data-mode="compare" title="同一隻寵物的每組公式各要花多少" data-i18n-title="gp.068" data-i18n="tip.116">公式比對</button>
+            </div>
+            <div class="gp-page" id="gp-cost-page">
+              <div class="gp-cost-head"><span data-i18n="pdf.028">寵物</span><span data-i18n="gp.069">單價</span><span data-i18n="pm.049">數量</span><span data-i18n="gp.070">成本</span></div>
+              <div class="pm-pet-list gp-list" id="gp-cost-list"></div>
+            </div>
+            <div class="gp-page hidden" id="gp-cmp-page">
+              <div class="gp-cmp-bar">
+                <select id="gp-cmp-pet" class="mode-select-dropdown" title="比對哪一隻寵物的公式" data-i18n-title="gp.071"></select>
+                <select id="gp-cmp-depth" class="mode-select-dropdown" title="每組公式往下展開幾層，用最下層的材料算成本" data-i18n-title="gp.072"></select>
+              </div>
+              <div class="fusion-search-add gp-search">
+                <i class="bi bi-search"></i>
+                <input type="text" id="gp-cmp-search" placeholder="比對其他寵物..." autocomplete="off" data-i18n-ph="gp.073">
+                <div id="gp-cmp-dropdown" class="search-dropdown hidden"></div>
+              </div>
+              <div class="gp-cmp-note" id="gp-cmp-note"></div>
+              <div class="pm-pet-list gp-list" id="gp-cmp-list"></div>
+            </div>
+          </div>
+
+          <!-- 右區：價格表（程式記住的所有寵物售價） -->
+          <div class="materials-panel" id="gp-book-panel">
+            <div class="materials-panel-header">
+              <h3><i class="bi bi-journal-text"></i> <span data-i18n="tip.118">價格表</span></h3>
+              <span class="pm-mat-total" id="gp-book-count"></span>
+              <button type="button" class="btn-export" id="btn-gp-unset" aria-pressed="false" title="列出還沒設定售價的寵物，直接在清單上填價格" data-i18n-title="gp.074"><i class="bi bi-question-circle"></i> <span data-i18n="gp.019">查未設定</span></button>
+            </div>
+            <div class="gp-unset-bar hidden" id="gp-unset-bar">
+              <div class="gp-unset-scope" id="gp-unset-scope">
+                <button type="button" data-scope="list" title="左區清單與價格表中還沒填價格的" data-i18n-title="gp.075"><span data-i18n="gp.076">清單用到的</span> <b>0</b></button>
+                <button type="button" data-scope="all" title="全部寵物中還沒填價格的" data-i18n-title="gp.077"><span data-i18n="gp.078">全部寵物</span> <b>0</b></button>
+              </div>
+              <input type="search" id="gp-unset-search" placeholder="搜尋未設定的寵物：名稱、別名或等級" autocomplete="off" data-i18n-ph="gp.079">
+            </div>
+            <div class="fusion-search-add gp-search" id="gp-book-search-box">
+              <i class="bi bi-plus-lg"></i>
+              <input type="text" id="gp-book-search" placeholder="搜尋寵物並加入價格表..." autocomplete="off" data-i18n-ph="gp.080">
+              <div id="gp-book-dropdown" class="search-dropdown hidden"></div>
+            </div>
+            <div class="export-note gp-note">
+              <i class="bi bi-info-circle"></i> <span><span data-i18n="gp.081">單位 GP：1K＝1,000、1KK＝1,000,000、1KKK＝1 Coin。可輸入 1500000、1.5kk、300k、2coin，按 Enter 或離開欄位後記住。</span><b>Tab</b> <span data-i18n="gp.082">切換 K／KK／KKK、</span><b>↑↓</b> <span data-i18n="gp.083">切換欄位</span></span>
+            </div>
+            <div class="pm-pet-list gp-list" id="gp-book-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="site-disclaimer" data-i18n="com.disclaimer">本站為玩家自製的非官方網站，與遊戲的開發商、營運商無任何關聯，亦未獲其認可或背書。Mixmaster 及其相關名稱、圖片、資料之著作權與商標權，均屬各自權利人所有；本站僅供資訊查詢與攻略輔助之用。</footer>
+
+  </div>
+
+  <!-- ================= FORMULA SELECTION MODAL (參照圖片2) ================= -->
+  <div id="formula-modal-overlay" class="modal-overlay hidden">
+    <div class="formula-modal-dialog">
+      <div class="formula-modal-header">
+        <h4 id="formula-modal-title">Pet Name</h4>
+        <button id="btn-close-formula-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="formula-modal-body" id="formula-modal-options">
+        <!-- Radio formula options filled dynamically -->
+      </div>
+      <div class="formula-modal-footer">
+        <button id="btn-formula-apply" class="btn-formula-action">Apply</button>
+        <button id="btn-formula-apply-all" class="btn-formula-action">Apply ALL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 常用公式（選寵物 → 勾選預設公式；套用到之後新增的合成樹） ================= -->
+  <div id="favorite-modal-overlay" class="modal-overlay hidden">
+    <div class="export-modal-dialog fav-modal-dialog">
+      <div class="export-modal-header">
+        <h4><i class="bi bi-star"></i> <span data-i18n="fusion.102">常用公式／常用路線</span></h4>
+        <button id="btn-close-favorite" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="export-modal-body">
+        <div class="export-note">
+          <i class="bi bi-info-circle"></i> <span><span data-i18n="fusion.103">搜尋寵物後：點公式＝設為</span><b data-i18n="tip.048">常用公式</b><span data-i18n="fusion.104">（符合展開條件時預設使用這組）；按「常用路線」＝設為</span><b data-i18n="fusion.064">常用路線</b><span data-i18n="fusion.105">（照展開條件展開後，這隻寵物若停在最後一層，用這組公式額外展開）。兩者都只套用到之後新增的合成樹（已開啟的頁籤不受影響）</span></span>
+        </div>
+        <div class="fusion-search-add fav-search">
+          <i class="bi bi-search"></i>
+          <input type="text" id="fav-search-input" placeholder="搜尋寵物，列出它的合成公式..." autocomplete="off" data-i18n-ph="fusion.106">
+          <div id="fav-search-dropdown" class="search-dropdown hidden"></div>
+        </div>
+        <div id="fav-formula-list" class="fav-formula-list"></div>
+        <div class="fav-saved-cols">
+          <div class="form-group">
+            <label><i class="bi bi-star"></i> <span data-i18n="fusion.107">已設定的常用公式：</span></label>
+            <div id="fav-saved-list" class="fav-saved-list"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="bi bi-signpost-split"></i> <span data-i18n="fusion.108">已設定的常用路線：</span></label>
+            <div id="route-saved-list" class="fav-saved-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 儲存檔案（選擇頁籤與格式；內容依做寵神器） ================= -->
+  <div id="petmaker-export-overlay" class="modal-overlay hidden">
+    <div class="export-modal-dialog">
+      <div class="export-modal-header">
+        <h4><i class="bi bi-floppy"></i> <span data-i18n="save.dialog.title">儲存檔案</span></h4>
+        <button id="btn-close-petmaker-export" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="export-modal-body">
+        <div class="form-group">
+          <label data-i18n="save.pick.tabs">選擇要匯出的頁籤：</label>
+          <div id="petmaker-export-tabs" class="materials-tab-checkboxes"></div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="save.pick.name">檔案名稱：</label>
+          <div class="export-name-row">
+            <input type="text" id="petmaker-export-name" class="export-name-input" maxlength="150" autocomplete="off" title="可自行修改；不可使用 \ / : * ? &quot; &lt; &gt; |" data-i18n-title="file.010">
+            <span id="petmaker-export-ext" class="export-name-ext">.pdf</span>
+          </div>
+        </div>
+        <div class="export-note">
+          <i class="bi bi-braces"></i> <span data-i18n="save.note.json" data-i18n-bold>儲存檔案（.json）：用來還原資料。合成樹與做寵神器的全部進度都在裡面，之後用「開啟存檔」讀回。</span>
+        </div>
+        <div class="export-note">
+          <i class="bi bi-file-earmark-pdf"></i> <span data-i18n="save.note.pdf" data-i18n-bold>另存為 PDF：僅供保存與閱讀合成樹資料（封面、目錄、材料清單、合成公式、成本表），無法用來還原；請在列印視窗選「另存為 PDF」。</span>
+        </div>
+        <!-- 匯出位置：顯示實際路徑，可自訂（設定會保留） -->
+        <div class="export-note output-dir-row">
+          <i class="bi bi-folder2"></i> <span data-i18n="file.011">匯出位置：</span><code class="output-dir-text">…</code>
+          <button class="output-dir-change" title="選擇其他資料夾" data-i18n-title="file.012" data-i18n="file.013">變更</button>
+          <button class="output-dir-reset hidden" title="恢復為程式所在資料夾的 output" data-i18n-title="file.014" data-i18n="file.015">恢復預設</button>
+        </div>
+      </div>
+      <div class="export-modal-footer">
+        <button id="btn-petmaker-export-cancel" class="action-btn secondary-btn"><span data-i18n="save.btn.cancel">取消</span></button>
+        <button id="btn-petmaker-export-pdf" class="action-btn secondary-btn" data-format="pdf"><i class="bi bi-file-earmark-pdf"></i> <span data-i18n="save.btn.pdf">另存為 PDF</span></button>
+        <button id="btn-petmaker-export-confirm" class="action-btn" data-format="json"><i class="bi bi-floppy"></i> <span data-i18n="save.btn.json">儲存檔案（.json）</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DETAIL MODAL (寵物 / 地圖詳情彈窗) ================= -->
+  <div id="detail-modal-overlay" class="modal-overlay hidden">
+    <div class="detail-modal-dialog">
+      <div class="detail-modal-header">
+        <button id="btn-detail-modal-back" class="action-btn secondary-btn hidden">&lt;&lt; <span data-i18n="dex.detail.prev">返回</span></button>
+        <h4 id="detail-modal-title"></h4>
+        <button id="btn-close-detail-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="detail-modal-body" id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= 訊息／確認對話框（取代 alert、confirm） ================= -->
+  <div id="app-dialog-overlay" class="modal-overlay hidden">
+    <div class="export-modal-dialog app-dialog">
+      <div class="export-modal-body">
+        <div id="app-dialog-message" class="app-dialog-message"></div>
+      </div>
+      <div class="export-modal-footer">
+        <button id="btn-app-dialog-cancel" class="action-btn secondary-btn hidden" data-i18n="save.btn.cancel">取消</button>
+        <button id="btn-app-dialog-ok" class="action-btn" data-i18n="com.001">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load logic -->
+  <script src="i18n.js?v=29c900b081"></script>
+  <script src="web-bridge.js?v=29c900b081"></script>
+  <script src="renderer.js?v=29c900b081"></script>
+  <script src="submgr.js?v=29c900b081"></script>
+  <script src="subnav.js?v=29c900b081"></script>
+  <script src="gp.js?v=29c900b081"></script>
+  <script src="tracker.js?v=29c900b081"></script>
+  <script src="notes.js?v=29c900b081"></script>
+  <!-- HUD 動效層（須在 renderer.js 之後） -->
+  <script src="hud.js?v=29c900b081"></script>
+  <script src="motion.js?v=29c900b081"></script>
+  <script src="i18n-refresh.js?v=29c900b081"></script>
+</body>
+</html>

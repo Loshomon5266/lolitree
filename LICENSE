@@ -1,0 +1,92 @@
+Loli Tree ~~ Mixmaster wiki（網頁版）— 使用條款 / Terms of Use
+Copyright (c) 2026 蘿生門 (lolicon). All rights reserved.
+
+本檔案為「原始碼可見、保留所有權利」的條款，不是開源授權。
+This is a source-available, all-rights-reserved notice. It is NOT an open-source license.
+
+────────────────────────────────────────
+繁體中文
+────────────────────────────────────────
+
+1. 適用範圍
+   本條款僅適用於本倉庫中由作者自行撰寫的內容：網頁程式碼、介面設計、建置工具、說明文字與翻譯（以下稱「本站程式」）。
+
+2. 遊戲內容不在授權範圍內
+   Mixmaster 的名稱、寵物、地圖、道具、NPC、圖片、資料等遊戲內容，其著作權、商標權與其他權利屬於各自的權利人。
+   本條款不授予、也無權授予任何人使用這些內容的權利。本站為玩家自製的非官方網站，與遊戲的開發商、營運商無任何關聯，亦未獲其認可或背書。
+
+3. 允許的事
+   任何人都可以：
+   (a) 瀏覽並使用本站（網站本身），供個人、非商業的資訊查詢與攻略輔助之用；
+   (b) 在 GitHub 上依 GitHub 服務條款檢視、fork 本倉庫（僅限該平台功能所必需）。
+
+4. 不允許的事
+   未經作者事先書面同意，任何人不得：
+   (a) 複製、修改、改作、反編譯、轉載或重新發布本站程式的全部或一部分；
+   (b) 將本站程式用於其他網站、應用程式、產品或服務，或架設鏡像、複製站；
+   (c) 將本站程式用於商業用途，包含販售、收費、放置廣告或以其牟利；
+   (d) 移除或修改本站的版權聲明、免責聲明或來源標示；
+   (e) 以可能誤導他人的方式，暗示本站為官方網站或與官方有關；
+   (f) 利用本站程式進行任何破壞、濫用或違反法律、遊戲服務條款的行為。
+
+5. 例外
+   如需上述不允許的用途，請先透過倉庫的 Issues 聯絡作者並取得書面同意。
+
+6. 無擔保
+   本站程式依「現狀」提供，不附任何明示或默示的擔保，包含但不限於適售性、特定用途適用性與不侵權。
+   作者不對因使用或無法使用本站所造成的任何損害（包含資料遺失、計算錯誤）負責。請自行以「儲存檔案」備份你的資料。
+
+7. 終止與下架
+   違反本條款者，使用權利自動終止。權利人或作者對任何內容提出下架要求時，作者將儘速處理。
+
+8. 條款變更
+   作者得隨時修改本條款；修改後的條款自公布於本倉庫時起適用於之後的使用。
+
+────────────────────────────────────────
+English
+────────────────────────────────────────
+
+1. Scope
+   These terms apply only to material written by the author in this repository: the website code, interface design, build tools, help text, and translations (the "Site Code").
+
+2. Game content is not covered
+   Mixmaster's names, monsters, maps, items, NPCs, images, data and other game content are owned by their respective rights holders.
+   These terms do not grant, and cannot grant, any right to use that content. This is an unofficial, fan-made website. It is not affiliated with, endorsed by, or connected to the game's developer, publisher, or operator.
+
+3. What you may do
+   Anyone may:
+   (a) view and use the website itself for personal, non-commercial reference and guide purposes;
+   (b) view and fork this repository on GitHub as permitted by the GitHub Terms of Service, and only to the extent required by that platform's features.
+
+4. What you may not do
+   Without the author's prior written permission, you may not:
+   (a) copy, modify, adapt, decompile, republish, or redistribute all or part of the Site Code;
+   (b) use the Site Code in any other website, application, product, or service, or host a mirror or clone;
+   (c) use the Site Code commercially, including selling it, charging for it, placing ads on it, or otherwise profiting from it;
+   (d) remove or alter the copyright notice, disclaimer, or attribution;
+   (e) suggest in a misleading way that this site is official or connected to the game's operator;
+   (f) use the Site Code for any abusive, harmful, or unlawful purpose, or in violation of the game's terms of service.
+
+5. Exceptions
+   To request any use not allowed above, contact the author through this repository's Issues and obtain written permission first.
+
+6. No warranty
+   THE SITE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+   The author is not liable for any damage arising from the use of, or inability to use, the site, including data loss or calculation errors. Please back up your data with "Save File".
+
+7. Termination and takedown
+   Your rights under these terms end automatically if you breach them. The author will promptly handle any takedown request from a rights holder.
+
+8. Changes
+   The author may change these terms at any time; changed terms apply to later use from the time they are published in this repository.
+
+────────────────────────────────────────
+第三方元件 / Third-party components
+────────────────────────────────────────
+本倉庫內含的第三方元件仍依其各自的授權條款使用，不受上述限制影響：
+Third-party components included in this repository remain under their own licenses and are not restricted by the terms above:
+
+- html2canvas (MIT) — lib/html2canvas.min.js
+- jsPDF (MIT) — lib/jspdf.umd.min.js
+- Bootstrap Icons (MIT) — vendor/bootstrap-icons
+- Orbitron, Outfit via Fontsource (SIL Open Font License 1.1) — vendor/@fontsource
