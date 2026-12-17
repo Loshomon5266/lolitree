@@ -4508,7 +4508,9 @@ function importMixTreeData(data) {
   });
   const firstPm = restored.map(r => r.synth && pmTabOfSynth(r.synth.id)).find(Boolean);
   if (firstPm) petMakerActiveId = firstPm.id;
+  treeCenterTab = activeTabId; // 匯入後的視角：畫完這棵樹就置中並縮到完整可見
   renderSynthesisTabs();
+  renderActiveSynthesisTree();
   renderMaterialSummary();
 }
 

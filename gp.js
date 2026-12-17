@@ -30,11 +30,12 @@ function gpLoadTab() {
     const root = synth ? pmTabOfSynth(synthRootOf(synth).id) : act;
     const pm = pms.includes(root) ? root : pms[0];
     gpTabs.active = pm ? `pm:${pm.id}` : gpTabs.custom.length ? gpTabs.custom[0].id : null;
-    if (!gpTabs.active) gpTabs.active = gpNewCustom().id;
-  }
+  } // 沒有任何樹也沒有自建清單時不再自動建空白頁籤（active 為 null；加入寵物時才建）
+
   [...gpTabs.edits.keys()].forEach(id => { if (!gpPmOf(id)) gpTabs.edits.delete(id); });
   const custom = gpCustomOf(gpTabs.active);
   if (custom) { gpList = custom.list; return; }
+  if (!gpTabs.active) { gpList = []; return; }
   const edits = new Map(gpTabs.edits.get(gpTabs.active) || []);
   gpList = gpAutoItems(gpPmOf(gpTabs.active)).map(it => {
     const e = edits.get(it.key);
@@ -52,6 +53,7 @@ function gpNewCustom() {
 
 // 設定某隻寵物的數量（0＝移除）：自動頁籤記成調整，自訂頁籤直接改清單
 function gpSetQty(name, key, qty) {
+  if (!gpTabs.active && qty > 0) gpTabs.active = gpNewCustom().id; // 還沒有任何頁籤：加入寵物時才建
   const custom = gpCustomOf(gpTabs.active);
   if (custom) {
     const at = custom.list.findIndex(x => x.key === key);
