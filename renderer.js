@@ -1702,6 +1702,24 @@ function findTreeNodePaths(petName) {
 
 
 function locateTreePet(petName) {
+  // 先在整個子合成樹群組（主樹＋所有子樹）裡找：跟上方「搜尋寵物位置」一樣，所有位置都找得到，可用 ‹ › 逐個切換；
+  // 再按一次同一隻寵物會跳到下一個位置
+  const act = synthTabById(activeTabId);
+  if (act) {
+    const scopeId = synthRootOf(act).id;
+    const all = synthScopeNodes(scopeId).filter(h => !(h.tabId === scopeId && h.path === '0')); // 目標寵物本身不算
+    let name = petName, hits = all.filter(h => h.name === name);
+    if (!hits.length) { // 一覽裡強化寵物 (A)/(B) 合併顯示成基底名稱
+      const alt = all.find(h => petMaterialName(h.name) === petName);
+      if (alt) { name = alt.name; hits = all.filter(h => h.name === name); }
+    }
+    if (hits.length) {
+      const again = groupLocate && !groupLocate.pending && groupLocate.petName === name && groupLocate.scopeId === scopeId && treeLocate && treeLocate.group;
+      groupLocate = { petName: name, scopeId, hits, index: again ? (groupLocate.index + 1) % hits.length : 0 };
+      showGroupHit();
+      return;
+    }
+  }
   // 主畫布找不到時：先看開著的浮動視窗，再切換到第一個有此寵物的頁籤（子樹會開浮動視窗）
   if (!findTreeNodePaths(petName).length) {
     if (subWin.visible && inSubWinCanvas(() => locateInCanvas(petName))) return;
