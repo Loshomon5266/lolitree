@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'n8BQIM8HPfPRqkV6H4vSYYN6GoxgQnKGPoiP4ZiHGpY=';
-  const APP_DATA_FILE = 'data/app-data.a9ab942b1e.bin';
+  const APP_DATA_KEY = 'QrSwpksKRPMa4dEoqgkSeVo47Ws65OelY5wMrYxiYBI=';
+  const APP_DATA_FILE = 'data/app-data.e23f367e01.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -339,6 +339,19 @@ const STORE_VALIDATORS = {
   }
   setupDataIO();
 
+  // 標題的看板娘：放大卡片搬到 body（標題列有 overflow／backdrop-filter，會把 fixed 的卡片裁掉），滑過或聚焦時顯示
+  function setupHelpya() {
+    const logo = document.querySelector('.helpya-logo'), pop = document.querySelector('.helpya-pop');
+    if (!logo || !pop) return;
+    document.body.appendChild(pop);
+    const show = (on) => pop.classList.toggle('on', on);
+    logo.addEventListener('mouseenter', () => show(true));
+    logo.addEventListener('mouseleave', () => show(false));
+    logo.addEventListener('focus', () => show(true));
+    logo.addEventListener('blur', () => show(false));
+  }
+  setupHelpya();
+
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const el = document.createElement('script');
@@ -348,8 +361,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=a9ab942b1e');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=a9ab942b1e');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=e23f367e01');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=e23f367e01');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
