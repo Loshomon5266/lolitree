@@ -13,6 +13,10 @@
   box-shadow: 0 0 40px rgba(34, 211, 238, 0.35), 0 18px 60px rgba(0, 0, 0, 0.6); color: #e0fbff; }
 .web-busy-anim { display: flex; align-items: center; justify-content: center; min-height: 96px; margin-bottom: 10px; }
 .web-busy-anim img, .web-busy-anim video { max-width: 260px; max-height: 200px; width: auto; height: auto; object-fit: contain; }
+/* 讀條／完成影片（直式、白底）：放在白色圓角框裡，兩段影片疊在同一個位置切換 */
+.web-busy-anim.video { position: relative; width: 150px; height: 266px; margin: 0 auto 10px; border-radius: 14px; overflow: hidden; background: #fefefe; box-shadow: 0 0 22px rgba(34, 211, 238, 0.25); }
+.web-busy-anim.video video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.web-busy-anim.video video.off { display: none; }
 .web-busy-anim.spinner::before { content: ''; width: 64px; height: 64px; border-radius: 50%; border: 5px solid rgba(34, 211, 238, 0.2); border-top-color: #22d3ee; border-right-color: #a78bfa;
   animation: web-busy-spin 900ms linear infinite; }
 .web-busy.done .web-busy-anim.spinner::before { animation: none; border-color: #34d399; }

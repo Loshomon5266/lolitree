@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'ef1D/9jk8FB8i7+0HjQXf8rfl5Xh6gmTbGHpVYBWEyY=';
-  const APP_DATA_FILE = 'data/app-data.dd877990e8.bin';
+  const APP_DATA_KEY = 'AxKYwWGH6xRKm2ddBP5qgUyudYTANuCl5Wf5iVXiYSo=';
+  const APP_DATA_FILE = 'data/app-data.9a97ffcbcd.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -120,8 +120,15 @@ const STORE_VALIDATORS = {
   // ---------- 處理中畫面（儲存、匯出 PDF、匯入匯出設定都會用）----------
   // 置中的大型提示：動畫放在 assets/saving.*（沒有檔案就用內建的轉圈）；至少顯示 1 秒，結束時閃一下「完成」
   const WebBusy = (() => {
-    const ANIM = '';
+    const ANIM = '';        // 舊版的單一動畫（圖片或影片），沒有放讀條影片時才用
+    const LOOP = 'assets/saving-loop.mp4?v=9a97ffcbcd';        // 讀條動畫（影片，循環播放）
+    const DONE = 'assets/saving-done.mp4?v=9a97ffcbcd';        // 完成動畫（影片，播一次）
+    const LOOP_RATE = 1.75;                // 讀條動畫的播放速度（1＝原速；原版偏慢所以加快）
+    const DONE_RATE = 1.25;                // 完成動畫的播放速度
+    const DONE_MAX_MS = 2500;              // 完成動畫最多等這麼久
     const MIN_MS = 1000, DONE_MS = 550;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let loopV = null, doneV = null;
     let root, titleEl, subEl, barEl, animEl;
     const t = (k, p) => (window.I18N ? window.I18N.t(k, p) : k);
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -137,7 +144,19 @@ const STORE_VALIDATORS = {
       titleEl = root.querySelector('.web-busy-title');
       subEl = root.querySelector('.web-busy-sub');
       barEl = root.querySelector('.web-busy-bar i');
-      if (/\.(mp4|webm)(\?|$)/i.test(ANIM)) {
+      const makeVideo = (src, loop, rate) => {
+        const v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.loop = loop; v.preload = 'auto'; v.defaultPlaybackRate = rate; v.playbackRate = rate;
+        v.addEventListener('loadedmetadata', () => { v.playbackRate = rate; });
+        v.src = src;
+        animEl.appendChild(v);
+        return v;
+      };
+      if (LOOP) {
+        animEl.classList.add('video');
+        loopV = makeVideo(LOOP, true, LOOP_RATE);
+        if (DONE) { doneV = makeVideo(DONE, false, DONE_RATE); doneV.classList.add('off'); }
+      } else if (/\.(mp4|webm)(\?|$)/i.test(ANIM)) {
         const v = document.createElement('video');
         v.src = ANIM; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
         animEl.appendChild(v);
@@ -158,6 +177,12 @@ const STORE_VALIDATORS = {
       root.classList.add('indet');
       barEl.style.width = '';
       root.classList.add('show');
+      if (loopV) {
+        loopV.classList.remove('off');
+        if (doneV) { doneV.classList.add('off'); doneV.pause(); }
+        try { loopV.currentTime = 0; } catch (e) { /* 還沒載入完：從頭開始播就好 */ }
+        if (!reduce) loopV.play().catch(() => {});
+      }
       await wait(30); // 讓畫面先畫出來，再開始做事
       const progress = (cur, total) => {
         if (!total) return;
@@ -179,7 +204,17 @@ const STORE_VALIDATORS = {
           subEl.textContent = '';
           titleEl.textContent = t('busy.done');
           root.classList.add('done');
-          await wait(DONE_MS);
+          if (doneV && !reduce && doneV.readyState >= 2) {
+            // 換成完成動畫，播完（或最久 DONE_MAX_MS）再收起來
+            loopV.pause();
+            loopV.classList.add('off');
+            doneV.classList.remove('off');
+            try { doneV.currentTime = 0; } catch (e) { /* 忽略 */ }
+            const ended = new Promise(r => doneV.addEventListener('ended', r, { once: true }));
+            doneV.play().catch(() => {});
+            await Promise.race([ended, wait(DONE_MAX_MS)]);
+            await wait(150);
+          } else await wait(DONE_MS);
         }
         root.classList.remove('show');
       }
@@ -348,8 +383,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=dd877990e8');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=dd877990e8');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=9a97ffcbcd');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=9a97ffcbcd');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
