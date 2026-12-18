@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'AxKYwWGH6xRKm2ddBP5qgUyudYTANuCl5Wf5iVXiYSo=';
-  const APP_DATA_FILE = 'data/app-data.9a97ffcbcd.bin';
+  const APP_DATA_KEY = 'PtHvQj745Q2z3JoN89o+pTystJEIhf82Sd/PIRPvcmI=';
+  const APP_DATA_FILE = 'data/app-data.eb1b7abdab.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -118,18 +118,19 @@ const STORE_VALIDATORS = {
     });
   }
   // ---------- 處理中畫面（儲存、匯出 PDF、匯入匯出設定都會用）----------
-  // 置中的大型提示：動畫放在 assets/saving.*（沒有檔案就用內建的轉圈）；至少顯示 1 秒，結束時閃一下「完成」
+  // 置中的大型提示。讀條＝循環動圖；做完後同一張卡片換成完成動圖，接著出現的「成功」訊息視窗會直接接手這張卡片
+  // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
+  // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const ANIM = '';        // 舊版的單一動畫（圖片或影片），沒有放讀條影片時才用
-    const LOOP = 'assets/saving-loop.mp4?v=9a97ffcbcd';        // 讀條動畫（影片，循環播放）
-    const DONE = 'assets/saving-done.mp4?v=9a97ffcbcd';        // 完成動畫（影片，播一次）
-    const LOOP_RATE = 1.75;                // 讀條動畫的播放速度（1＝原速；原版偏慢所以加快）
-    const DONE_RATE = 1.25;                // 完成動畫的播放速度
-    const DONE_MAX_MS = 2500;              // 完成動畫最多等這麼久
+    const LOOP = 'assets/saving-loop.webp?v=eb1b7abdab';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=eb1b7abdab';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
+    const DONE_ANIM_MS = 1750;        // 完成動圖的長度（52 格 × 33ms）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let loopV = null, doneV = null;
-    let root, titleEl, subEl, barEl, animEl;
+    let root, titleEl, subEl, barEl, animEl, okBtn, cancelBtn, preDone = null;
+    let state = 'idle';   // idle／busy（處理中）／done（做完，等著看有沒有結果訊息）／message（顯示結果訊息）
+    let closeTimer = 0, dropKey = null, focusBefore = null;
     const t = (k, p) => (window.I18N ? window.I18N.t(k, p) : k);
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     function build() {
@@ -138,51 +139,59 @@ const STORE_VALIDATORS = {
       root.className = 'web-busy';
       root.setAttribute('role', 'status');
       root.setAttribute('aria-live', 'polite');
-      root.innerHTML = '<div class="web-busy-card"><div class="web-busy-anim"></div><div class="web-busy-title"></div><div class="web-busy-sub"></div><div class="web-busy-bar"><i></i></div><div class="web-busy-hint"></div></div>';
+      root.innerHTML = '<div class="web-busy-card"><div class="web-busy-anim"></div><div class="web-busy-title"></div><div class="web-busy-sub"></div><div class="web-busy-bar"><i></i></div><div class="web-busy-hint"></div><div class="web-busy-actions"><button type="button" class="action-btn secondary-btn web-busy-cancel"></button><button type="button" class="action-btn web-busy-ok"></button></div></div>';
       document.body.appendChild(root);
       animEl = root.querySelector('.web-busy-anim');
       titleEl = root.querySelector('.web-busy-title');
       subEl = root.querySelector('.web-busy-sub');
       barEl = root.querySelector('.web-busy-bar i');
-      const makeVideo = (src, loop, rate) => {
+      okBtn = root.querySelector('.web-busy-ok');
+      cancelBtn = root.querySelector('.web-busy-cancel');
+      if (DONE) { preDone = new Image(); preDone.src = DONE; } // 先載入，換成完成動圖時不會頓一下
+    }
+    function setAnim(kind) {
+      animEl.innerHTML = '';
+      animEl.className = 'web-busy-anim';
+      const src = kind === 'done' ? DONE : (LOOP || ANIM);
+      if (!src) { animEl.classList.add('spinner'); return; }
+      if (/\.(mp4|webm)(\?|$)/i.test(src)) {
         const v = document.createElement('video');
-        v.muted = true; v.playsInline = true; v.loop = loop; v.preload = 'auto'; v.defaultPlaybackRate = rate; v.playbackRate = rate;
-        v.addEventListener('loadedmetadata', () => { v.playbackRate = rate; });
-        v.src = src;
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
         animEl.appendChild(v);
-        return v;
-      };
-      if (LOOP) {
-        animEl.classList.add('video');
-        loopV = makeVideo(LOOP, true, LOOP_RATE);
-        if (DONE) { doneV = makeVideo(DONE, false, DONE_RATE); doneV.classList.add('off'); }
-      } else if (/\.(mp4|webm)(\?|$)/i.test(ANIM)) {
-        const v = document.createElement('video');
-        v.src = ANIM; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
-        animEl.appendChild(v);
-      } else if (ANIM) {
-        const img = document.createElement('img');
-        img.src = ANIM; img.alt = '';
-        img.onerror = () => { img.remove(); animEl.classList.add('spinner'); };
-        animEl.appendChild(img);
-      } else animEl.classList.add('spinner');
+        return;
+      }
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.onerror = () => { img.remove(); animEl.classList.add('spinner'); };
+      img.src = src;
+      animEl.appendChild(img);
+      animEl.classList.add('anim');
+    }
+    function hide() {
+      clearTimeout(closeTimer);
+      if (dropKey) { document.removeEventListener('keydown', dropKey, true); dropKey = null; }
+      state = 'idle';
+      if (root) root.classList.remove('show');
+      document.documentElement.classList.remove('web-busying');
+      if (focusBefore && focusBefore.isConnected && typeof focusBefore.focus === 'function') focusBefore.focus(); // 畫面被隱藏時焦點會掉，結束後還給原本的欄位
+      focusBefore = null;
     }
     async function run(titleKey, fn) {
       build();
+      hide();
+      focusBefore = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+      document.documentElement.classList.add('web-busying');
+      state = 'busy';
       const t0 = performance.now();
+      root.classList.remove('done', 'msg');
+      root.classList.add('indet');
       titleEl.textContent = t(titleKey);
       subEl.textContent = '';
       root.querySelector('.web-busy-hint').textContent = t('busy.hint');
-      root.classList.remove('done');
-      root.classList.add('indet');
       barEl.style.width = '';
+      setAnim('loop');
       root.classList.add('show');
-      if (loopV) {
-        loopV.classList.remove('off');
-        if (doneV) { doneV.classList.add('off'); doneV.pause(); }
-        try { loopV.currentTime = 0; } catch (e) { /* 還沒載入完：從頭開始播就好 */ }
-        if (!reduce) loopV.play().catch(() => {});
-      }
       await wait(30); // 讓畫面先畫出來，再開始做事
       const progress = (cur, total) => {
         if (!total) return;
@@ -194,32 +203,66 @@ const STORE_VALIDATORS = {
       try {
         const result = await fn(progress);
         ok = true;
-        return result;
-      } finally {
         const rest = MIN_MS - (performance.now() - t0);
         if (rest > 0) await wait(rest);
-        if (ok) {
-          root.classList.remove('indet');
-          barEl.style.width = '100%';
-          subEl.textContent = '';
-          titleEl.textContent = t('busy.done');
-          root.classList.add('done');
-          if (doneV && !reduce && doneV.readyState >= 2) {
-            // 換成完成動畫，播完（或最久 DONE_MAX_MS）再收起來
-            loopV.pause();
-            loopV.classList.add('off');
-            doneV.classList.remove('off');
-            try { doneV.currentTime = 0; } catch (e) { /* 忽略 */ }
-            const ended = new Promise(r => doneV.addEventListener('ended', r, { once: true }));
-            doneV.play().catch(() => {});
-            await Promise.race([ended, wait(DONE_MAX_MS)]);
-            await wait(150);
-          } else await wait(DONE_MS);
+        // 做完：同一張卡片換成完成動圖。接著若有訊息視窗（showAppDialog），會由 adopt 接手；沒人接手就播完收起
+        state = 'done';
+        root.classList.remove('indet');
+        barEl.style.width = '100%';
+        subEl.textContent = '';
+        titleEl.textContent = t('busy.done');
+        root.classList.add('done');
+        const anim = DONE && !reduce;
+        if (anim) setAnim('done');
+        closeTimer = setTimeout(hide, anim ? DONE_ANIM_MS + 150 : DONE_MS);
+        return result;
+      } finally {
+        if (!ok) {
+          const rest = MIN_MS - (performance.now() - t0);
+          if (rest > 0) await wait(rest);
+          hide();
         }
-        root.classList.remove('show');
       }
     }
-    return { run };
+    // 讓 showAppDialog 的訊息直接顯示在這張卡片上（只在剛做完、卡片還開著時接手）；回傳 Promise 同 showAppDialog，不能接手就回傳 null
+    function adopt(message, opts) {
+      if (state !== 'done') return null;
+      clearTimeout(closeTimer);
+      state = 'message';
+      const { confirm = false, okText = '確定' } = opts || {};
+      const text = String(message == null ? '' : message);
+      const nl = text.indexOf('\n');
+      // 多行訊息：第一行當標題、其餘當內文；單行訊息：標題維持「✓ 完成」，訊息放內文
+      if (nl < 0) subEl.textContent = text.replace(/^✓\s*/, '');
+      else { titleEl.textContent = text.slice(0, nl); subEl.textContent = text.slice(nl + 1).replace(/^\s+/, ''); }
+      okBtn.textContent = okText;
+      const dlgCancel = document.getElementById('btn-app-dialog-cancel');
+      cancelBtn.textContent = (dlgCancel && dlgCancel.textContent.trim()) || '取消';
+      cancelBtn.classList.toggle('hidden', !confirm);
+      root.classList.add('msg');
+      return new Promise(resolve => {
+        const prevFocus = document.activeElement;
+        const close = (r) => {
+          hide();
+          okBtn.onclick = cancelBtn.onclick = null;
+          if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') prevFocus.focus();
+          resolve(r);
+        };
+        okBtn.onclick = () => close(true);
+        cancelBtn.onclick = () => close(false);
+        dropKey = (e) => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          close(e.key === 'Enter' && document.activeElement !== cancelBtn);
+        };
+        document.addEventListener('keydown', dropKey, true);
+        setTimeout(() => okBtn.focus(), 0);
+      });
+    }
+    // 頁面閒下來時先建好卡片、載入動圖，第一次儲存才不會頓
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => build(), { timeout: 4000 });
+    return { run, adopt };
   })();
   window.WebBusy = WebBusy;
 
@@ -383,8 +426,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=9a97ffcbcd');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=9a97ffcbcd');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=eb1b7abdab');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=eb1b7abdab');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;

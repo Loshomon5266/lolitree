@@ -6,17 +6,25 @@
 
 /* 處理中畫面（儲存、匯出 PDF、匯入匯出設定）：置中的大型提示；舊的右下角小提示不再顯示 */
 .hud-busy { display: none !important; }
-.web-busy { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(2, 8, 16, 0.72); backdrop-filter: blur(3px);
-  opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 180ms; }
+.web-busy { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(2, 8, 16, 0.94);
+  opacity: 0; visibility: hidden; transition: opacity 140ms, visibility 140ms; }
 .web-busy.show { opacity: 1; visibility: visible; }
+/* 處理中：底下的畫面幾乎被蓋住了，不再繪製（寵物圖鑑有上千張動圖，持續重繪會讓動畫卡頓；也不用模糊特效） */
+.web-busying .app-container { visibility: hidden; }
 .web-busy-card { min-width: 300px; max-width: min(92vw, 460px); padding: 26px 34px 22px; text-align: center; background: #07101d; border: 1px solid rgba(34, 211, 238, 0.55); border-radius: 14px;
   box-shadow: 0 0 40px rgba(34, 211, 238, 0.35), 0 18px 60px rgba(0, 0, 0, 0.6); color: #e0fbff; }
 .web-busy-anim { display: flex; align-items: center; justify-content: center; min-height: 96px; margin-bottom: 10px; }
 .web-busy-anim img, .web-busy-anim video { max-width: 260px; max-height: 200px; width: auto; height: auto; object-fit: contain; }
-/* 讀條／完成影片（直式、白底）：放在白色圓角框裡，兩段影片疊在同一個位置切換 */
-.web-busy-anim.video { position: relative; width: 150px; height: 266px; margin: 0 auto 10px; border-radius: 14px; overflow: hidden; background: #fefefe; box-shadow: 0 0 22px rgba(34, 211, 238, 0.25); }
-.web-busy-anim.video video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
-.web-busy-anim.video video.off { display: none; }
+/* 讀條／完成動圖（直式、透明背景）：兩段動圖在同一個位置切換 */
+.web-busy-anim.anim { width: 150px; height: 266px; margin: 0 auto 6px; }
+.web-busy-anim.anim img { max-width: none; max-height: none; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.22)); }
+/* 做完後，成功訊息直接顯示在這張卡片上（隱藏進度條，顯示訊息與按鈕） */
+.web-busy.msg .web-busy-bar, .web-busy.msg .web-busy-hint { display: none; }
+.web-busy.msg .web-busy-sub { white-space: pre-wrap; text-align: left; margin-top: 10px; font-size: 0.92rem; line-height: 1.65; color: #e0fbff; max-width: 400px; overflow-wrap: anywhere; }
+.web-busy.msg .web-busy-title { font-size: 1.2rem; }
+.web-busy-actions { display: none; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.web-busy.msg .web-busy-actions { display: flex; }
+.web-busy-actions .hidden { display: none; }
 .web-busy-anim.spinner::before { content: ''; width: 64px; height: 64px; border-radius: 50%; border: 5px solid rgba(34, 211, 238, 0.2); border-top-color: #22d3ee; border-right-color: #a78bfa;
   animation: web-busy-spin 900ms linear infinite; }
 .web-busy.done .web-busy-anim.spinner::before { animation: none; border-color: #34d399; }

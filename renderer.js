@@ -454,6 +454,8 @@ function petIdFromUrl(url) {
 // Electron 在內建對話框關閉後，視窗常拿不回鍵盤焦點，導致所有輸入框無法輸入，所以改用畫面內的對話框。
 // 回傳 Promise：確認對話框按「確定」為 true，其餘為 false；關閉後把焦點還給原本的輸入框
 function showAppDialog(message, { confirm = false, okText = I18N.t('com.001') } = {}) {
+  const adopted = window.WebBusy && window.WebBusy.adopt ? window.WebBusy.adopt(message, { confirm, okText }) : null;
+  if (adopted) return adopted;
   return new Promise(resolve => {
     const overlay = document.getElementById('app-dialog-overlay');
     document.getElementById('app-dialog-message').textContent = message;
