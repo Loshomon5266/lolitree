@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'PtHvQj745Q2z3JoN89o+pTystJEIhf82Sd/PIRPvcmI=';
-  const APP_DATA_FILE = 'data/app-data.eb1b7abdab.bin';
+  const APP_DATA_KEY = 'e7KCf2lLgMSij9rdC0jNpo6eCDj6YqgBg/5mz6Yu/Rk=';
+  const APP_DATA_FILE = 'data/app-data.3b20933443.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -122,13 +122,13 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=eb1b7abdab';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=eb1b7abdab';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=3b20933443';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=3b20933443';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1750;        // 完成動圖的長度（52 格 × 33ms）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let root, titleEl, subEl, barEl, animEl, okBtn, cancelBtn, preDone = null;
+    let root, titleEl, subEl, barEl, animEl, okBtn, cancelBtn, doneBlob = null, doneUrl = '';
     let state = 'idle';   // idle／busy（處理中）／done（做完，等著看有沒有結果訊息）／message（顯示結果訊息）
     let closeTimer = 0, dropKey = null, focusBefore = null;
     const t = (k, p) => (window.I18N ? window.I18N.t(k, p) : k);
@@ -147,12 +147,16 @@ const STORE_VALIDATORS = {
       barEl = root.querySelector('.web-busy-bar i');
       okBtn = root.querySelector('.web-busy-ok');
       cancelBtn = root.querySelector('.web-busy-cancel');
-      if (DONE) { preDone = new Image(); preDone.src = DONE; } // 先載入，換成完成動圖時不會頓一下
+      // 完成動圖只播一次：瀏覽器對「播完的同一個圖片資源」再放一次會直接停在最後一格，
+      // 所以先下載成 Blob，每次用新的 blob 網址（等於全新的圖片）才會每次都從頭播；順便預先載入，不會頓一下
+      if (DONE) fetch(DONE).then(r => r.blob()).then(b => { doneBlob = b; }).catch(() => {});
     }
     function setAnim(kind) {
       animEl.innerHTML = '';
       animEl.className = 'web-busy-anim';
-      const src = kind === 'done' ? DONE : (LOOP || ANIM);
+      if (doneUrl) { URL.revokeObjectURL(doneUrl); doneUrl = ''; }
+      let src = kind === 'done' ? DONE : (LOOP || ANIM);
+      if (kind === 'done' && DONE) src = doneBlob ? (doneUrl = URL.createObjectURL(doneBlob)) : DONE + (DONE.includes('?') ? '&' : '?') + 'r=' + Date.now();
       if (!src) { animEl.classList.add('spinner'); return; }
       if (/\.(mp4|webm)(\?|$)/i.test(src)) {
         const v = document.createElement('video');
@@ -426,8 +430,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=eb1b7abdab');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=eb1b7abdab');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=3b20933443');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=3b20933443');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
