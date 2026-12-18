@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = '2BXnP2glrVxyQUYPYl2YVJjFVZAdxa5MBgqEIj+V58s=';
-  const APP_DATA_FILE = 'data/app-data.ff31733728.bin';
+  const APP_DATA_KEY = 'NoO89+4xW3ugVN8mpO3RArCG5w2DxBANHhKV/2H5QWA=';
+  const APP_DATA_FILE = 'data/app-data.9b69abfeb2.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -361,8 +361,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=ff31733728');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=ff31733728');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=9b69abfeb2');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=9b69abfeb2');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
