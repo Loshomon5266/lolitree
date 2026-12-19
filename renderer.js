@@ -986,13 +986,13 @@ function renderMonsterDetailInto(container, m, onPetClick) {
   const usedHtml = detailSectionHtml(m.used_to_create && m.used_to_create.length ? I18N.t('dex.sec.used.n', { count: m.used_to_create.length }) : I18N.t('dex.sec.used'),
     (m.used_to_create && m.used_to_create.length)
       ? `<div class="detail-used-list">${m.used_to_create.map(item =>
-          `<div style="margin: 4px 8px;">${petCell(item.name, item.img, item.ref_id, 32)}</div>`).join('')}</div>`
+          `<div style="margin: 4px 8px;">${petCell(item.name, item.img, item.ref_id, 56)}</div>`).join('')}</div>`
       : detailEmptyHtml());
 
   // 5. MIX 配方
   const mixSide = (ing) => `
     <div style="text-align: center;">
-      ${petCell(ing.name, ing.img, ing.ref_id, 36)}
+      ${petCell(ing.name, ing.img, ing.ref_id, 64)}
       ${ing.mix_item_name
         ? `<div class="detail-mix-item" title="${escapeHtml(ing.mix_item_desc)}">${ing.mix_item_icon ? `<img src="${ing.mix_item_icon}" class="detail-icon" onerror="this.style.display='none'">` : ''}${escapeHtml([ing.mix_item_grade, ing.mix_item_name].filter(Boolean).join(' '))}</div>`
         : ''}
@@ -1025,8 +1025,8 @@ function renderMonsterDetailInto(container, m, onPetClick) {
 
   container.innerHTML = `
     <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-      <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; text-align: center; width: 180px; align-self: flex-start;">
-        <img src="${m.img}" alt="${escapeHtml(petDisplayName(m.name))}" onerror="this.src='database/photo/class/${m.race_name}.gif'" style="width: 100px; height: 100px; object-fit: contain;"><br>
+      <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; text-align: center; width: 280px; align-self: flex-start;">
+        <img src="${m.img}" alt="${escapeHtml(petDisplayName(m.name))}" onerror="this.src='database/photo/class/${m.race_name}.gif'" style="width: 200px; height: 200px; object-fit: contain;"><br>
         <h3 style="margin-top: 10px; color: #60a5fa;">${escapeHtml(petDisplayName(m.name))}</h3>
         <div class="detail-alias-box">
           <div class="detail-alias-list">${petAliasesOf(m.name).map(a => `<span class="detail-alias-chip">${escapeHtml(a)}<button class="detail-alias-del" data-alias="${escapeHtml(a)}" title="${escapeHtml(I18N.t('dex.alias.del.tip'))}">&times;</button></span>`).join('')}</div>
@@ -3610,8 +3610,8 @@ function renderMapDetailInto(container, mp) {
 
   container.innerHTML = `
     <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-      <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; text-align: center; width: 220px; align-self: flex-start;">
-        ${mp.img ? `<img src="${mp.img}" alt="${escapeHtml(mp.name)}" onerror="this.style.display='none'" style="width: 190px; max-height: 190px; object-fit: contain; border-radius: 8px;">` : ''}
+      <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; text-align: center; width: 300px; align-self: flex-start;">
+        ${mp.img ? `<img src="${mp.img}" alt="${escapeHtml(mp.name)}" onerror="this.style.display='none'" style="width: 100%; max-height: 280px; object-fit: contain; border-radius: 8px;">` : ''}
         <h3 style="margin-top: 10px; color: #60a5fa;">${escapeHtml(mp.name)}</h3>
         ${aliasEditorHtml(mapAliasesOf(mp), I18N.t('map.alias.ph.map'))}
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${I18N.t('map.id', { id: mp.id ?? '-' })}</p>

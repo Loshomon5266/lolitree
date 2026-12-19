@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'q9Hjmu+QfFwQdMjIWCw4pp3EeZuQY3jr3aEYuzozxGI=';
-  const APP_DATA_FILE = 'data/app-data.092a6a6be2.bin';
+  const APP_DATA_KEY = 'ISZyKWMrfMd2GvWZ1KIiR73Po8lsP7ulOXCwZ4gOTMg=';
+  const APP_DATA_FILE = 'data/app-data.a3478c865c.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -122,8 +122,8 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=092a6a6be2';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=092a6a6be2';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=a3478c865c';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=a3478c865c';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1260;        // 完成動圖的長度（38 格 × 33ms，已去掉第二次跳躍）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
@@ -269,6 +269,156 @@ const STORE_VALIDATORS = {
     return { run, adopt };
   })();
   window.WebBusy = WebBusy;
+
+  // ---------- 圖片放大：滑鼠停在資訊頁的圖片上 → 放大預覽框；再按 + → 可縮放的浮動視窗（SVG 畫布） ----------
+  (() => {
+    const SEL = '.pet-detail-embedded img, .detail-modal-body img';
+    const SKIP = '.detail-alias-box *, .zoom-win *, .zoom-preview *';
+    const tr = (k, zh) => { const v = window.I18N ? window.I18N.t(k) : k; return v === k ? zh : v; };
+    let hover = null, pv = null, mouse = { x: 0, y: 0 }, topZ = 3150, cascade = 0;
+    const usable = (el) => el && el.tagName === 'IMG' && el.matches(SEL) && !el.matches(SKIP) && el.complete && el.naturalWidth > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+    const sprite = (el) => Math.max(el.naturalWidth, el.naturalHeight) <= 220; // 小圖（寵物、物品圖示）放大時保持像素銳利
+
+    function preview() {
+      if (pv) return pv;
+      pv = document.createElement('div');
+      pv.className = 'zoom-preview';
+      pv.innerHTML = '<img alt=""><div class="zoom-preview-hint"></div>';
+      document.body.appendChild(pv);
+      return pv;
+    }
+    function placePreview() {
+      if (!pv || !pv.classList.contains('show')) return;
+      const r = pv.getBoundingClientRect(), pad = 18;
+      let x = mouse.x + pad, y = mouse.y + pad;
+      if (x + r.width > innerWidth - 8) x = mouse.x - pad - r.width;
+      if (y + r.height > innerHeight - 8) y = innerHeight - 8 - r.height;
+      pv.style.left = Math.max(8, x) + 'px';
+      pv.style.top = Math.max(8, y) + 'px';
+    }
+    function showPreview(el) {
+      const p = preview(), img = p.firstChild;
+      const nat = Math.max(el.naturalWidth, el.naturalHeight);
+      const target = Math.min(Math.min(innerWidth, innerHeight) * 0.6, 420, Math.max(220, nat * 3));
+      const k = target / nat;
+      img.src = el.currentSrc || el.src;
+      img.style.width = Math.round(el.naturalWidth * k) + 'px';
+      img.style.height = Math.round(el.naturalHeight * k) + 'px';
+      img.style.imageRendering = sprite(el) ? 'pixelated' : 'auto';
+      p.lastChild.textContent = tr('zoom.hint', '按 ＋ 開啟可縮放的視窗');
+      p.classList.add('show');
+      placePreview();
+    }
+    function hidePreview() { if (pv) pv.classList.remove('show'); }
+
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target;
+      if (el === hover) return;
+      if (usable(el)) { hover = el; showPreview(el); } else if (hover) { hover = null; hidePreview(); }
+    });
+    document.addEventListener('mousemove', (e) => { mouse = { x: e.clientX, y: e.clientY }; placePreview(); }, { passive: true });
+    document.addEventListener('scroll', () => { if (hover) { hover = null; hidePreview(); } }, true);
+
+    // ----- 浮動視窗 -----
+    function openWindow(src, title, pixel) {
+      const probe = new Image();
+      probe.onload = () => build(src, title, pixel, probe.naturalWidth, probe.naturalHeight);
+      probe.onerror = () => {};
+      probe.src = src;
+    }
+    function build(src, title, pixel, nw, nh) {
+      const win = document.createElement('div');
+      win.className = 'zoom-win';
+      const W = Math.min(innerWidth - 40, 720), H = Math.min(innerHeight - 60, 560);
+      win.style.cssText = `width:${W}px;height:${H}px;left:${Math.max(10, (innerWidth - W) / 2 + cascade * 26)}px;top:${Math.max(10, (innerHeight - H) / 2 + cascade * 26)}px;z-index:${++topZ}`;
+      cascade = (cascade + 1) % 8;
+      win.innerHTML = `
+        <div class="zoom-head">
+          <span class="zoom-title"></span>
+          <button type="button" data-a="out" title="${tr('zoom.out', '縮小（－）')}">－</button>
+          <button type="button" data-a="in" title="${tr('zoom.in', '放大（＋）')}">＋</button>
+          <button type="button" data-a="one" title="${tr('zoom.one', '原始大小')}">1:1</button>
+          <button type="button" data-a="fit" title="${tr('zoom.fit', '符合視窗大小（雙擊畫布）')}"><i class="bi bi-arrows-angle-contract"></i></button>
+          <button type="button" data-a="close" title="${tr('zoom.close', '關閉（Esc）')}">×</button>
+        </div>
+        <svg class="zoom-svg" xmlns="http://www.w3.org/2000/svg" tabindex="0"><g class="zoom-g"><image width="${nw}" height="${nh}" style="image-rendering:${pixel ? 'pixelated' : 'auto'}"/></g></svg>
+        <div class="zoom-foot"><span class="zoom-pct"></span><span>${tr('zoom.help', '滾輪縮放　拖曳移動　雙擊符合視窗')}</span></div>`;
+      win.querySelector('.zoom-title').textContent = title || '';
+      document.body.appendChild(win);
+      const svg = win.querySelector('svg'), g = win.querySelector('g'), im = win.querySelector('image'), pct = win.querySelector('.zoom-pct');
+      im.setAttribute('href', src);
+      let s = 1, tx = 0, ty = 0, auto = true;
+      const MIN = 0.05, MAX = 60;
+      const apply = () => { g.setAttribute('transform', `translate(${tx} ${ty}) scale(${s})`); pct.textContent = Math.round(s * 100) + '%'; };
+      const box = () => svg.getBoundingClientRect();
+      const fit = () => {
+        const b = box();
+        s = Math.min(b.width / nw, b.height / nh) * 0.92;
+        tx = (b.width - nw * s) / 2; ty = (b.height - nh * s) / 2; auto = true; apply();
+      };
+      const zoomAt = (px, py, k) => {
+        const ns = Math.max(MIN, Math.min(MAX, s * k)); k = ns / s;
+        tx = px - (px - tx) * k; ty = py - (py - ty) * k; s = ns; auto = false; apply();
+      };
+      const center = (k) => { const b = box(); zoomAt(b.width / 2, b.height / 2, k); };
+      const front = () => { win.style.zIndex = ++topZ; };
+      const close = () => { ro.disconnect(); win.remove(); };
+      win.addEventListener('pointerdown', front, true);
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const b = box();
+        zoomAt(e.clientX - b.left, e.clientY - b.top, e.deltaY < 0 ? 1.18 : 1 / 1.18);
+      }, { passive: false });
+      let drag = null;
+      svg.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, tx, ty }; svg.setPointerCapture(e.pointerId); svg.classList.add('grab'); svg.focus(); });
+      svg.addEventListener('pointermove', (e) => { if (!drag) return; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; auto = false; apply(); });
+      const end = () => { drag = null; svg.classList.remove('grab'); };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      svg.addEventListener('dblclick', fit);
+      win.querySelector('.zoom-head').addEventListener('click', (e) => {
+        const a = e.target.closest('button') && e.target.closest('button').dataset.a;
+        if (a === 'close') close(); else if (a === 'in') center(1.3); else if (a === 'out') center(1 / 1.3); else if (a === 'fit') fit();
+        else if (a === 'one') { const b = box(); s = 1; tx = (b.width - nw) / 2; ty = (b.height - nh) / 2; auto = false; apply(); }
+      });
+      // 拖標題列移動視窗
+      const head = win.querySelector('.zoom-head');
+      let mv = null;
+      head.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        mv = { x: e.clientX, y: e.clientY, l: win.offsetLeft, t: win.offsetTop };
+        head.setPointerCapture(e.pointerId);
+      });
+      head.addEventListener('pointermove', (e) => {
+        if (!mv) return;
+        win.style.left = Math.max(-win.offsetWidth + 80, Math.min(innerWidth - 80, mv.l + e.clientX - mv.x)) + 'px';
+        win.style.top = Math.max(0, Math.min(innerHeight - 40, mv.t + e.clientY - mv.y)) + 'px';
+      });
+      head.addEventListener('pointerup', () => { mv = null; });
+      // 視窗縮放：沒動過畫面時維持「符合視窗」；＋／－／0／Esc 在視窗上操作
+      const ro = new ResizeObserver(() => { if (auto) fit(); });
+      ro.observe(svg);
+      win.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { close(); e.stopPropagation(); }
+        else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') { center(1.3); e.preventDefault(); }
+        else if (e.key === '-' || e.code === 'NumpadSubtract') { center(1 / 1.3); e.preventDefault(); }
+        else if (e.key === '0') { fit(); e.preventDefault(); }
+      });
+      fit();
+      svg.focus();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!(e.key === '+' || e.key === '=' || e.code === 'NumpadAdd')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const a = document.activeElement;
+      if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+      if (!hover || !hover.isConnected) return;
+      e.preventDefault();
+      const el = hover;
+      hidePreview();
+      openWindow(el.currentSrc || el.src, el.alt || (el.closest('[title]') && el.closest('[title]').getAttribute('title')) || '', sprite(el));
+    });
+  })();
 
   // ---------- 使用者設定：匯出／匯入 ----------
   const SETTINGS_FILE_TYPE = 'lolitree-settings';
@@ -430,8 +580,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=092a6a6be2');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=092a6a6be2');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=a3478c865c');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=a3478c865c');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;

@@ -49,6 +49,82 @@
 .data-io-choice span { display: block; font-size: 0.82rem; color: rgba(224, 251, 255, 0.7); line-height: 1.45; }
 .settings-io-btn { margin-top: 8px; }
 
+/* ===== 圖鑑／地圖／資訊頁：用滿寬度，內容放大 ===== */
+#view-monsters, #view-maps { max-width: none; }
+.monsters-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.monster-card { padding: 18px 12px 14px; gap: 9px; }
+.monster-card-img { width: 112px; height: 112px; }
+.monster-card-name { font-size: 1.06rem; }
+.monster-card-lvl { font-size: 0.92rem; }
+.monster-card-alias { font-size: 0.84rem; }
+.map-card-img { height: 132px; }
+.btn-card-add-tree { font-size: 0.8rem; padding: 4px 8px; }
+.pet-detail-embedded { padding: 26px 32px 30px; }
+.pet-detail-embedded .detail-section { margin-bottom: 24px; }
+.pet-detail-embedded .detail-section-title { font-size: 1.3rem; margin-bottom: 12px; }
+.pet-detail-embedded .detail-empty { font-size: 1rem; }
+.pet-detail-embedded .detail-info-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px 44px; padding: 16px 22px; }
+.pet-detail-embedded .stat-kv, .detail-modal-body .stat-kv { font-size: 1.04rem; padding: 6px 2px; border-bottom: 1px dashed rgba(148, 163, 184, 0.16); }
+.pet-detail-embedded .stat-tab-btn { font-size: 1rem; padding: 7px 18px; }
+.pet-detail-embedded .stat-panel { padding: 16px 22px; }
+.pet-detail-embedded .stat-gauges { gap: 44px; font-size: 1.12rem; }
+.pet-detail-embedded .stat-gauges .stat-kv { border: 0; gap: 12px; }
+.pet-detail-embedded .stat-cols { gap: 14px 56px; }
+.pet-detail-embedded .stat-col-title { font-size: 1.08rem; margin-bottom: 6px; }
+.pet-detail-embedded .detail-pill { font-size: 0.95rem; padding: 3px 13px; }
+.pet-detail-embedded .detail-icon { width: 26px; height: 26px; }
+.pet-detail-embedded .detail-pill .detail-icon { width: 24px; height: 24px; }
+.pet-detail-embedded .detail-used-list { max-height: 300px; padding: 12px; }
+.pet-detail-embedded .detail-map-list { gap: 12px; }
+.pet-detail-embedded .detail-map-thumb { width: 168px; padding: 8px; font-size: 0.92rem; }
+.pet-detail-embedded .detail-map-thumb img { width: 152px; height: 100px; }
+.pet-detail-embedded .detail-drop-card { padding: 12px 16px; margin-bottom: 10px; }
+.pet-detail-embedded .detail-drop-map { font-size: 1rem; margin-bottom: 8px; }
+.pet-detail-embedded .detail-drop-map-img { width: 64px; height: 44px; }
+.pet-detail-embedded .detail-mix-item { font-size: 0.86rem; }
+.pet-detail-embedded .map-npc-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.pet-detail-embedded .map-npc-card { padding: 10px 14px; gap: 12px; }
+.pet-detail-embedded .map-npc-card img { width: 60px; height: 60px; }
+.pet-detail-embedded .map-npc-name { font-size: 1.02rem; }
+.pet-detail-embedded .map-npc-meta { font-size: 0.88rem; }
+.pet-detail-embedded .map-npc-group-title { font-size: 1rem; margin: 12px 0 8px; }
+.pet-detail-embedded .map-mob-row { padding: 12px 16px; gap: 16px; margin-bottom: 10px; }
+.pet-detail-embedded .map-mob-img { width: 72px; height: 72px; }
+.pet-detail-embedded .map-mob-name { font-size: 1.05rem; }
+.pet-detail-embedded .embedded-detail-content [style*="font-size: 0.85rem"] { font-size: 1rem !important; }
+.pet-detail-embedded .embedded-detail-content [style*="font-size: 0.82rem"] { font-size: 1.02rem !important; }
+.pet-detail-embedded .embedded-detail-content [style*="font-size: 0.8rem"] { font-size: 0.98rem !important; }
+.pet-detail-embedded .detail-alias-chip, .pet-detail-embedded .detail-alias-input { font-size: 0.92rem; }
+.pet-detail-embedded .detail-word-key, .pet-detail-embedded .detail-word-title { font-size: 0.88rem; }
+.pet-detail-embedded .detail-formula-group { padding: 16px 22px !important; }
+.detail-modal-dialog { width: 1400px; max-width: 96%; }
+.detail-modal-body { padding: 22px 26px; }
+.detail-modal-body .detail-section-title { font-size: 1.2rem; }
+.detail-modal-body .detail-info-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 36px; padding: 14px 18px; }
+.detail-modal-body .detail-map-thumb { width: 150px; }
+.detail-modal-body .detail-map-thumb img { width: 134px; height: 90px; }
+.detail-modal-body [style*="font-size: 0.85rem"] { font-size: 0.98rem !important; }
+
+/* ===== 圖片放大預覽與縮放視窗 ===== */
+.pet-detail-embedded img, .detail-modal-body img { cursor: zoom-in; }
+.pet-detail-embedded .detail-alias-box img { cursor: default; }
+.zoom-preview { position: fixed; z-index: 3300; pointer-events: none; display: none; padding: 10px; border-radius: 12px; text-align: center;
+  background: #07101d; border: 1px solid rgba(34, 211, 238, 0.65); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.7), 0 0 22px rgba(34, 211, 238, 0.22); }
+.zoom-preview.show { display: block; }
+.zoom-preview img { display: block; max-width: none; margin: 0 auto; background: repeating-conic-gradient(rgba(255,255,255,0.06) 0% 25%, transparent 0% 50%) 50% / 16px 16px; border-radius: 6px; }
+.zoom-preview-hint { margin-top: 7px; font-size: 0.8rem; color: rgba(224, 251, 255, 0.72); }
+.zoom-win { position: fixed; min-width: 280px; min-height: 220px; display: flex; flex-direction: column; resize: both; overflow: hidden; border-radius: 12px;
+  background: #07101d; border: 1px solid rgba(34, 211, 238, 0.6); box-shadow: 0 14px 44px rgba(0, 0, 0, 0.75), 0 0 26px rgba(34, 211, 238, 0.2); }
+.zoom-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; cursor: move; user-select: none; background: rgba(34, 211, 238, 0.1); border-bottom: 1px solid rgba(34, 211, 238, 0.3); }
+.zoom-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: #67e8f9; }
+.zoom-head button { min-width: 32px; height: 28px; padding: 0 8px; cursor: pointer; font: inherit; font-size: 0.92rem; color: #e0fbff; background: rgba(255,255,255,0.08); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 6px; }
+.zoom-head button:hover { background: rgba(34, 211, 238, 0.28); }
+.zoom-svg { flex: 1; min-height: 0; width: 100%; cursor: grab; outline: none; touch-action: none;
+  background: repeating-conic-gradient(rgba(255,255,255,0.05) 0% 25%, transparent 0% 50%) 50% / 24px 24px, #050b14; }
+.zoom-svg.grab { cursor: grabbing; }
+.zoom-foot { display: flex; justify-content: space-between; gap: 12px; padding: 4px 12px; font-size: 0.76rem; color: rgba(224, 251, 255, 0.6); border-top: 1px solid rgba(34, 211, 238, 0.2); }
+.zoom-pct { font-weight: 700; color: #67e8f9; }
+
 /* 頁面最下方的免責聲明 */
 .app-container > .site-disclaimer { grid-area: 3 / 2; align-self: end; margin: 0; padding: 4px 12px 6px; font-size: 0.72rem; line-height: 1.55; color: rgba(224, 251, 255, 0.55); text-align: center; }
 .hud-focus .site-disclaimer { display: none; }
