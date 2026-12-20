@@ -402,6 +402,8 @@ html[data-motion="off"] *:not(.flash), html[data-motion="off"] *::before, html[d
   .pm-workspace { gap: 8px; }
   #pm-level-panel { width: 270px; }
   #pm-material-panel { width: 220px; }
+  #pm-material-panel h3 { font-size: 0.86rem; letter-spacing: 0; gap: 5px; }
+  #pm-material-panel .pm-mat-total { font-size: 0.68rem; }
   #gp-book-panel { width: 340px; }
 }
 #pm-material-panel h3 { white-space: nowrap; }

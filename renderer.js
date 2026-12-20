@@ -5948,27 +5948,51 @@ function pmDrawPanels({ view, work, side }) {
 }
 
 let pmMatScope = 'current'; // 材料清單範圍：'current'＝目前頁籤的群組；'all'＝所有做寵頁籤
-// 要列入材料清單的最下層寵物：{ path（不重複的鍵）, name, w, gender, remain }
+// 材料清單的範圍：[{ calc, cs, key, lv, top }]（一棵樹一筆）
 // tree：只算這個範圍（子樹材料管理器）；不給＝目前頁籤整棵或所有頁籤
-function pmMatLeaves(tab, groupCS, tree = null) {
-  // assumedLv：假定等級（需另外合成），材料清單加註；目前頁籤沿用畫面已算好的 petMakerLevels（renderPetMaker 以同一個 tab 計算）
-  const of = (calc, cs, key, lv, top = calc.tree) => pmAllNodes(top).filter(n => n.path !== top.path && n.children.length === 0)
-    .map(n => ({ path: key + n.path, name: n.name, w: n.w || 1, gender: (calc.gender || {})[n.path], remain: pmRemainOf(cs, n), assumedLv: lv && pmAssumedLevel(lv[n.path], n.name) }));
-  if (tree) return of(tab, groupCS, '', petMakerLevels, tree);
-  if (pmMatScope !== 'all') return of(tab, groupCS || pmCheckState(tab), '', petMakerLevels);
+function pmMatParts(tab, groupCS, tree = null) {
+  if (tree) return [{ calc: tab, cs: groupCS, key: '', lv: petMakerLevels, top: tree }];
+  if (pmMatScope !== 'all') return [{ calc: tab, cs: groupCS || pmCheckState(tab), key: '', lv: petMakerLevels, top: tab.tree }];
   // 每棵主樹（含接在上面的子樹）各自計算；子樹併在主樹裡，不重複計
-  return pmTabsInGroupOrder().filter(pm => !(synthTabOfPm(pm) || {}).parentId).flatMap((pm, i) => {
+  return pmTabsInGroupOrder().filter(pm => !(synthTabOfPm(pm) || {}).parentId).map((pm, i) => {
     const calc = pmGroupCalc(pm);
-    return of(calc, pmCheckState(calc), `${i}:`, pmComputeLevels(calc));
+    return { calc, cs: pmCheckState(calc), key: `${i}:`, lv: pmComputeLevels(calc), top: calc.tree };
   });
+}
+
+// 要列入材料清單的最下層寵物：{ path（不重複的鍵）, name, w, gender, remain }
+function pmMatLeaves(parts) {
+  // assumedLv：假定等級（需另外合成），材料清單加註；目前頁籤沿用畫面已算好的 petMakerLevels（renderPetMaker 以同一個 tab 計算）
+  return parts.flatMap(({ calc, cs, key, lv, top }) => pmAllNodes(top).filter(n => n.path !== top.path && n.children.length === 0)
+    .map(n => ({ path: key + n.path, name: n.name, w: n.w || 1, gender: (calc.gender || {})[n.path], remain: pmRemainOf(cs, n), assumedLv: lv && pmAssumedLevel(lv[n.path], n.name) })));
+}
+
+// 強化石：total＝範圍內的強化寵物（含目標自己）總共要幾個；used＝已經做好的強化寵物用掉的
+// 位置的隻數 w 是本體隻數，除以倍數才是強化寵物的隻數；本體沒湊滿一隻強化寵物的不算用掉
+function pmStoneCount(parts) {
+  let used = 0, total = 0;
+  parts.forEach(({ calc, cs, top }) => pmAllNodes(top).forEach(n => {
+    const e = petEnhance(n.name);
+    if (!e) return;
+    total += (n.w || 1) / e.mult * e.stones;
+    used += Math.floor(pmSlotState(calc, n, cs).on / e.mult) * e.stones;
+  }));
+  return { used, total };
 }
 
 // 材料清單：只列出合成樹最下層的主副寵（沒有再往下展開的寵物），同名合併（不分等級）並顯示數量；
 // 已處理（勾選、已完成公式用掉）的寵物移到最下方的「已完成」區；點名稱定位到左區
-function renderPetMakerMaterials(tab, groupCS, sub = null) { // sub：{ list, tree }＝子樹材料管理器
+function renderPetMakerMaterials(tab, groupCS, sub = null) { // sub：{ list, tree, total, stone, search }＝子樹材料管理器
   const list = sub ? sub.list : document.getElementById('petmaker-mat-list');
-  if (!tab) { list.innerHTML = ''; return; }
-  const leaves = pmMatLeaves(tab, groupCS, sub && sub.tree);
+  const stoneEl = sub ? sub.stone : document.getElementById('petmaker-mat-stone');
+  if (!tab) { list.innerHTML = ''; stoneEl.classList.add('hidden'); return; }
+  const parts = pmMatParts(tab, groupCS, sub && sub.tree);
+  const leaves = pmMatLeaves(parts);
+  const stone = pmStoneCount(parts);
+  stoneEl.classList.toggle('hidden', !stone.total); // 沒有強化寵物就不顯示
+  stoneEl.classList.toggle('full', stone.used >= stone.total);
+  stoneEl.title = I18N.t('mat.stone.title', {1: UPGRADE_STONE.name, 2: stone.used, 3: stone.total});
+  stoneEl.innerHTML = `<img src="${UPGRADE_STONE.icon}" alt="${I18N.tA('mat.stone.alt')}" onerror="this.replaceWith('石')">${stone.used}/${stone.total}`;
   const genders = Object.fromEntries(leaves.map(n => [n.path, n.gender]));
   const countOf = (wOf, assumedOf) => pmCountPets(leaves, genders, wOf, assumedOf);
   // 部分勾選的寵物：已勾的隻數算在已完成區，其餘留在清單；還沒完成的假定等級寵物加註「需另外合成到 Lv.X」
@@ -7657,7 +7681,7 @@ const __mk_TIP_DEFS = () => ({
     { sel: '#pm-level-panel', sides: ['inside-top-left', 'left'], title: I18N.t('tip.167'),
       items: [I18N.t('tip.168'), ('' + I18N.t('tip.169') + ' ' + '<b>Enter</b> ' + I18N.t('tip.137') + '' + ''), I18N.t('tip.170'), I18N.t('tip.171')] },
     { sel: '#pm-material-panel', sides: ['inside-top-right', 'left'], title: I18N.t('tip.172'),
-      items: [I18N.t('tip.173'), I18N.t('tip.174')] },
+      items: [I18N.t('tip.173'), ('' + I18N.t('tip.stone.a') + '' + '<b>' + I18N.t('tip.stone.b') + '' + '</b>' + I18N.t('tip.stone.c') + '' + ''), I18N.t('tip.174')] },
   ],
 });
 let TIP_DEFS = __mk_TIP_DEFS();

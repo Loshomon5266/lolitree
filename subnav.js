@@ -309,7 +309,7 @@ const pmNav = createSubNav({
       <div class="subnav-body" data-body="side"></div>
     </div>
     <div class="subnav-panel materials-panel" data-panel="mat">
-      <div class="materials-panel-header"><h3><i class="bi bi-box-seam"></i>${I18N.t('pm.115')}</h3><span class="pm-mat-total" data-mat-total></span>
+      <div class="materials-panel-header"><h3><i class="bi bi-box-seam"></i>${I18N.t('pm.115')}</h3><span class="pm-mat-sum"><span class="pm-mat-total" data-mat-total></span><span class="pm-mat-stone hidden" data-mat-stone></span></span>
         <button class="btn-export pm-goto-done-btn" data-mat-done title="${I18N.tA('pm.118')}"><i class="bi bi-check2-all"></i></button></div>
       <div class="monsters-search-box pm-side-search"><i class="bi bi-search"></i><input type="search" data-search="mat" placeholder="${I18N.tA('pm.117')}"></div>
       <div class="subnav-body" data-body="mat"></div>
@@ -329,7 +329,7 @@ const pmNav = createSubNav({
     const show = Object.create(view.calc);
     show.tree = node;
     pmDrawPanels({ view: { ...view, show, prefix: e.full, isSub: true }, work: pmNav.body('work'), side: pmNav.body('side') });
-    renderPetMakerMaterials(view.calc, petMakerCS, { list: pmNav.body('mat'), tree: node, total: pmNav.win.querySelector('[data-mat-total]'), search: pmNav.win.querySelector('[data-search="mat"]') });
+    renderPetMakerMaterials(view.calc, petMakerCS, { list: pmNav.body('mat'), tree: node, total: pmNav.win.querySelector('[data-mat-total]'), stone: pmNav.win.querySelector('[data-mat-stone]'), search: pmNav.win.querySelector('[data-search="mat"]') });
     pmApplySideFilter(pmNav.body('side'), pmNav.win.querySelector('[data-search="side"]'));
   },
   onToggle: () => renderPetMakerTabs()

@@ -1572,6 +1572,12 @@ body {
 #pm-level-panel { width: 300px; flex-shrink: 0; }
 #pm-material-panel { width: 250px; flex-shrink: 0; }
 .pm-mat-total { font-size: 0.75rem; color: var(--text-muted); }
+/* 種數與強化石：夠寬並排，不夠寬疊成兩行 */
+.pm-mat-sum { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; line-height: 1.15; text-align: center; }
+.pm-mat-stone { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #e9d5ff; font-variant-numeric: tabular-nums; }
+.pm-mat-stone.hidden { display: none; }
+.pm-mat-stone.full { color: #4ade80; }
+.pm-mat-stone img { width: 15px; height: 15px; object-fit: contain; mix-blend-mode: screen; } /* 圖片是黑底，疊加後只留石頭 */
 .pm-mat-scope { align-self: stretch; }
 .pm-mat-scope button { flex: 1; justify-content: center; }
 .pm-mat-list { gap: 4px; }
