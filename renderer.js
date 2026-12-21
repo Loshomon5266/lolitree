@@ -31,6 +31,7 @@ let currentPage = 1;
 const itemsPerPage = 32;
 let filteredMonsters = [];
 let activeRaceFilter = 'all';
+let monsterDropOnly = false; // 寵物圖鑑「可掉落」開關（不存檔）
 
 // Synthesis Tree Tabs State
 let synthesisTabs = []; // Array of { id, title, rootPetName, maxDepth, formulaSelections, nodeOverrides, collapsedNodes }
@@ -684,7 +685,7 @@ function setupTabNavigation() {
 const monstersListContainer = document.getElementById('monsters-list-container');
 const paginationContainer = document.getElementById('monsters-pagination');
 const searchInput = document.getElementById('monster-search');
-const raceTabs = document.querySelectorAll('.race-tab');
+const raceTabs = document.querySelectorAll('.race-tab[data-race]'); // 「可掉落」開關也是 race-tab 樣式，但不是類型
 const monsterGridContainer = document.getElementById('monster-grid-container');
 const monsterDetailEmbedded = document.getElementById('monster-detail-embedded');
 const embeddedDetailBody = document.getElementById('embedded-detail-body');
@@ -700,6 +701,16 @@ function setupMonstersTab() {
       tab.classList.add('active');
       applyMonsterFilters();
     });
+  });
+
+  // 「可掉落」開關：和類型一起篩選（只看目前類型中可掉落的寵物）
+  const dropBtn = document.getElementById('monster-drop-only');
+  dropBtn.addEventListener('click', () => {
+    monsterDropOnly = !monsterDropOnly;
+    dropBtn.classList.toggle('on', monsterDropOnly);
+    dropBtn.setAttribute('aria-pressed', String(monsterDropOnly));
+    dropBtn.querySelector('i').className = monsterDropOnly ? 'bi bi-check-square-fill' : 'bi bi-square';
+    applyMonsterFilters();
   });
 
   // Back button on detail view (Returns cleanly to list view)
@@ -729,7 +740,7 @@ function applyMonsterFilters(keepPage = false) {
     const searchBlob = `${m.name || ''} ${m.code || ''} ${m.id || ''} ${m.level || ''} ${m.race_name || ''} ${petAliasesOf(m.name).join(' ')}`.toLowerCase();
     const matchSearch = !query || searchBlob.includes(query) || petWordHit(m.name, query);
     const matchRace = activeRaceFilter === 'all' || m.race_name === activeRaceFilter;
-    return matchSearch && matchRace;
+    return matchSearch && matchRace && (!monsterDropOnly || m.dropable);
   });
 
   // Sort by level ascending
@@ -778,6 +789,7 @@ function renderMonsters() {
         <div class="monster-card-name" title="${escapeHtml(petDisplayName(m.name))}">${escapeHtml(petDisplayName(m.name))}</div>
         ${petAliasesOf(m.name).length ? `<div class="monster-card-alias" title="${escapeHtml(I18N.t('dex.card.alias.tip', { alias: petAliasText(m.name) }))}">${escapeHtml(petAliasText(m.name))}</div>` : ''}
         <div class="monster-card-lvl">Lv.${m.level ?? '-'} | ${raceLabel(m.race_name)}</div>
+        ${m.dropable ? ('<div class="monster-card-drop" title="' + I18N.tA('drop.badge.tip') + '' + '">' + I18N.t('drop.badge') + '' + '</div>') : ''}
       </div>
     `;
 
@@ -3372,6 +3384,36 @@ function buildMapIndexes() {
 }
 
 let mapView = 'maps';          // maps＝地圖卡片、items＝掉落物索引、npcs＝NPC 索引
+let mapDropOnly = false;       // 地圖檢視：只列有可掉落寵物的地圖（不存檔）
+let mapFavOnly = false;        // 地圖檢視：只列我的最愛地圖（不存檔）
+let mapDropSort = 'id';        // id＝地圖編號、asc／desc＝依地圖中最高等級的可掉落寵物
+
+// 地圖中可掉落的寵物（同名只算一次），依寵物初等由高到低；第一次用到時算好存在地圖上
+function mapDropPets(mp) {
+  if (mp._dropPets) return mp._dropPets;
+  const seen = new Map();
+  mp.monsters.forEach(mo => {
+    const pet = resolvePetRef(mo.ref_id, mo.name);
+    if (pet && pet.dropable && !seen.has(pet.name)) seen.set(pet.name, pet);
+  });
+  mp._dropPets = [...seen.values()].sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0) || a.name.localeCompare(b.name));
+  return mp._dropPets;
+}
+const mapDropTop = (mp) => { const d = mapDropPets(mp); return d.length ? Number(d[0].level) || 0 : 0; };
+const mapFavKey = (mp) => (mp.code || '').toLowerCase();
+const isMapFav = (mp) => !!mapFavs[mapFavKey(mp)];
+function toggleMapFav(mp) {
+  const k = mapFavKey(mp);
+  if (!k) return;
+  if (mapFavs[k]) delete mapFavs[k]; else mapFavs[k] = 1;
+  saveUserStore('mapFavs', mapFavs);
+}
+// 開關按鈕的外觀（可掉落、我的最愛共用）
+function setToggleBtn(btn, on, iconOn, iconOff) {
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.querySelector('i').className = `bi ${on ? iconOn : iconOff}`;
+}
 let mapExpandedItem = null;    // 掉落物索引中展開的物品
 let filteredIndex = [];
 
@@ -3379,6 +3421,23 @@ function setupMapsTab() {
   document.getElementById('map-search').addEventListener('input', applyMapFilters);
   document.getElementById('map-search-scope').addEventListener('change', applyMapFilters);
   document.querySelectorAll('#map-view-switch button').forEach(btn => btn.addEventListener('click', () => setMapView(btn.dataset.view)));
+  const dropBtn = document.getElementById('map-drop-only'), favBtn = document.getElementById('map-fav-only');
+  dropBtn.addEventListener('click', () => {
+    mapDropOnly = !mapDropOnly;
+    setToggleBtn(dropBtn, mapDropOnly, 'bi-check-square-fill', 'bi-square');
+    document.getElementById('map-drop-sort').classList.toggle('hidden', !mapDropOnly);
+    applyMapFilters();
+  });
+  favBtn.addEventListener('click', () => {
+    mapFavOnly = !mapFavOnly;
+    setToggleBtn(favBtn, mapFavOnly, 'bi-star-fill', 'bi-star');
+    applyMapFilters();
+  });
+  document.querySelectorAll('#map-drop-sort button').forEach(btn => btn.addEventListener('click', () => {
+    mapDropSort = btn.dataset.sort;
+    document.querySelectorAll('#map-drop-sort button').forEach(b => b.classList.toggle('active', b === btn));
+    applyMapFilters();
+  }));
 
   document.getElementById('btn-map-detail-back').addEventListener('click', () => {
     document.getElementById('map-detail-embedded').classList.add('hidden');
@@ -3398,6 +3457,7 @@ function setMapView(view) {
   mapView = view;
   document.querySelectorAll('#map-view-switch button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   document.getElementById('map-search-scope').classList.toggle('hidden', view !== 'maps');
+  document.getElementById('map-filter-bar').classList.toggle('hidden', view !== 'maps');
   document.getElementById('map-search').placeholder = view === 'items' ? I18N.t('map.search.ph.items') : view === 'npcs' ? I18N.t('map.search.ph.npcs') : I18N.t('map.search.ph.maps');
   applyMapFilters();
 }
@@ -3441,7 +3501,7 @@ function mapHitReasons(mp, q, scope) {
   return out.length ? out : null;
 }
 
-function applyMapFilters() {
+function applyMapFilters(keepPage = false) {
   const query = document.getElementById('map-search').value.toLowerCase().trim();
   const container = document.getElementById('maps-list-container');
   container.classList.toggle('map-index-list', mapView !== 'maps');
@@ -3458,11 +3518,16 @@ function applyMapFilters() {
   filteredMaps = [];
   maps.forEach(mp => {
     mp._hit = null;
+    if (mapFavOnly && !isMapFav(mp)) return;
+    if (mapDropOnly && !mapDropPets(mp).length) return;
     if (!query) { filteredMaps.push(mp); return; }
     const r = mapHitReasons(mp, query, scope);
     if (r) { mp._hit = r; filteredMaps.push(mp); }
   });
-  mapCurrentPage = 1;
+  // 依最高等級的可掉落寵物排序；同等級照地圖編號（maps 本來就依編號排好，sort 是穩定的）
+  if (mapDropOnly && mapDropSort !== 'id') filteredMaps.sort((a, b) => mapDropSort === 'asc' ? mapDropTop(a) - mapDropTop(b) : mapDropTop(b) - mapDropTop(a));
+  // 事件監聽器會傳入 Event，只有明確傳 true 才留在目前頁（超出時取最後一頁）
+  mapCurrentPage = keepPage === true ? Math.min(mapCurrentPage, Math.max(1, Math.ceil(filteredMaps.length / itemsPerPage))) : 1;
   renderMaps();
 }
 
@@ -3494,19 +3559,45 @@ function renderMaps() {
   if (mapView === 'items') return renderDropIndex(listContainer);
   if (mapView === 'npcs') return renderNpcIndex(listContainer);
 
-  if (filteredMaps.length === 0) { listContainer.innerHTML = MAP_EMPTY(I18N.t('map.empty.maps')); return; }
+  if (filteredMaps.length === 0) {
+    listContainer.innerHTML = MAP_EMPTY(mapFavOnly && !Object.keys(mapFavs).length ? I18N.t('map.fav.empty') : I18N.t('map.empty.maps'));
+    return;
+  }
   const startIdx = (mapCurrentPage - 1) * itemsPerPage;
   filteredMaps.slice(startIdx, startIdx + itemsPerPage).forEach(mp => {
     const card = document.createElement('div');
     card.className = 'monster-card map-card';
     const al = mapAliasesOf(mp);
+    const fav = isMapFav(mp);
+    const dp = mapDropOnly ? mapDropPets(mp) : [];
+    const DROP_SHOW = 8;
     card.innerHTML = `
+      <button class="btn-card-fav ${fav ? 'on' : ''}" title="${fav ? I18N.t('map.fav.remove') : I18N.t('map.fav.add')}" aria-pressed="${fav}"><i class="bi ${fav ? 'bi-star-fill' : 'bi-star'}"></i></button>
       <img src="${mp.img}" alt="${escapeHtml(mp.name)}" class="map-card-img" onerror="this.style.visibility='hidden'" loading="lazy">
       <div class="monster-card-name" title="${escapeHtml(mp.name)}">${escapeHtml(mp.name)}</div>
       ${al.length ? `<div class="monster-card-alias" title="${I18N.tA('dex.card.alias.tip', {alias: escapeHtml(al.join('、'))})}">${escapeHtml(al.join('、'))}</div>` : ''}
       <div class="monster-card-lvl">${I18N.t('map.card.meta', {id: mp.id ?? '-', npc: mp.npcs.length, mon: mp.monsters.length})}</div>
       ${mp._hit ? `<div class="map-card-hit" title="${escapeHtml(mp._hit.join('\n'))}">${mp._hit.map(h => escapeHtml(h)).join('<br>')}</div>` : ''}
+      ${dp.length ? `<div class="map-card-drops" title="${escapeHtml(dp.map(p => `${petDisplayName(p.name)} Lv.${p.level}`).join('\n'))}">
+        <div class="map-card-drops-head"><span>${I18N.t('map.drops.count', {1: dp.length})}</span><span>${I18N.t('map.drops.top', {1: dp[0].level})}</span></div>
+        <div class="map-card-drops-list">${dp.slice(0, DROP_SHOW).map(p => `<span class="map-drop-pet" data-id="${p.id}" title="${I18N.tA('map.drops.pet.tip', {1: escapeHtml(petDisplayName(p.name)), 2: p.level})}"><img src="${escapeHtml(p.img)}" onerror="this.src='database/photo/class/${p.race_name}.gif'" loading="lazy"><b>${p.level}</b></span>`).join('')}${dp.length > DROP_SHOW ? `<span class="map-drop-more">+${dp.length - DROP_SHOW}</span>` : ''}</div>
+      </div>` : ''}
     `;
+    const favBtn = card.querySelector('.btn-card-fav');
+    favBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMapFav(mp);
+      if (mapFavOnly) { applyMapFilters(true); return; } // 只看我的最愛時，取消的地圖直接從清單拿掉
+      const on = isMapFav(mp);
+      favBtn.classList.toggle('on', on);
+      favBtn.setAttribute('aria-pressed', String(on));
+      favBtn.title = on ? I18N.t('map.fav.remove') : I18N.t('map.fav.add');
+      favBtn.querySelector('i').className = `bi ${on ? 'bi-star-fill' : 'bi-star'}`;
+    });
+    card.querySelectorAll('.map-drop-pet').forEach(el => el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openDetailModal({ type: 'pet', id: parseInt(el.dataset.id, 10) });
+    }));
     card.addEventListener('click', () => showMapDetails(mp));
     listContainer.appendChild(card);
   });
@@ -3599,7 +3690,7 @@ function renderMapDetailInto(container, mp) {
           <div class="map-mob-row">
             ${mo.img ? `<img src="${mo.img}" class="map-mob-img" onerror="this.style.visibility='hidden'" loading="lazy">` : '<div class="map-mob-img"></div>'}
             <div style="flex: 1;">
-              <div><span ${link}>${escapeHtml(mo.name)}</span> <span class="map-npc-meta">${escapeHtml(mo.level)}</span></div>
+              <div><span ${link}>${escapeHtml(mo.name)}</span> <span class="map-npc-meta">${escapeHtml(mo.level)}</span>${pet && pet.dropable ? (' <span class="monster-card-drop inline" title="' + I18N.tA('drop.badge.tip') + '' + '">' + I18N.t('drop.badge') + '' + '</span>') : ''}</div>
               <div>${mo.drops.length
                 ? mo.drops.map(d => `<span class="detail-pill map-drop-link" data-item="${escapeHtml(d.name)}" title="${itemAliasesOf(d.name).length ? I18N.tA('map.drop.tip.alias', { item: escapeHtml(d.name), alias: escapeHtml(itemAliasesOf(d.name).join('、')) }) : I18N.tA('map.drop.tip', { item: escapeHtml(d.name) })}">${d.img ? `<img src="${d.img}" class="detail-icon" onerror="this.style.display='none'" loading="lazy">` : ''}${escapeHtml(d.name)}</span>`).join('')
                 : ('<span class="map-npc-meta">' + I18N.t('map.nodrop') + '' + '</span>')}</div>
@@ -3613,6 +3704,7 @@ function renderMapDetailInto(container, mp) {
       <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; text-align: center; width: 300px; align-self: flex-start;">
         ${mp.img ? `<img src="${mp.img}" alt="${escapeHtml(mp.name)}" onerror="this.style.display='none'" style="width: 100%; max-height: 280px; object-fit: contain; border-radius: 8px;">` : ''}
         <h3 style="margin-top: 10px; color: #60a5fa;">${escapeHtml(mp.name)}</h3>
+        <button class="map-detail-fav ${isMapFav(mp) ? 'on' : ''}" aria-pressed="${isMapFav(mp)}"><i class="bi ${isMapFav(mp) ? 'bi-star-fill' : 'bi-star'}"></i> ${isMapFav(mp) ? I18N.t('map.fav.added') : I18N.t('map.fav.add')}</button>
         ${aliasEditorHtml(mapAliasesOf(mp), I18N.t('map.alias.ph.map'))}
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${I18N.t('map.id', { id: mp.id ?? '-' })}</p>
         <p style="font-size: 0.85rem; color: var(--text-muted);">${I18N.t('map.code', { code: escapeHtml(mp.code || '-') })}</p>
@@ -3630,6 +3722,13 @@ function renderMapDetailInto(container, mp) {
     renderMapDetailInto(container, mp);
     if (refocus) container.querySelector('.detail-alias-input').focus();
     if (mapView === 'maps') renderMaps();
+  });
+  // 我的最愛（地圖卡片的星星同一份資料）
+  container.querySelector('.map-detail-fav').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMapFav(mp);
+    renderMapDetailInto(container, mp);
+    if (mapView === 'maps') applyMapFilters(true);
   });
   // 掉落物 → 掉落物索引
   container.querySelectorAll('.map-drop-link').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); gotoDropItem(el.dataset.item); }));
@@ -6945,6 +7044,7 @@ let routeFavorites = {};                   // 常用路線：寵物名稱 → �
 let petAliases = {};                       // 寵物別名：寵物內部名稱 → 別名陣列（搜尋時可用別名找到寵物）
 let mapAliases = {};                       // 地圖別名：地圖代碼（小寫）→ 別名陣列
 let itemAliases = {};                      // 掉落物別名：物品名稱 → 別名陣列
+let mapFavs = {};                          // 我的最愛地圖：地圖代碼（小寫）→ 1
 let wordAliases = {};                      // 名稱片段別名：英文單字（小寫）→ 別名陣列（例：garugon → 卡龍、neo → 超；整個系列適用）
 let gpPrices = {};                         // 寵物顯示名稱 → 售價 GP（同名寵物同一個價格）
 let gpDisplay = { kk: false, coin: false }; // GP 顯示方式
@@ -6957,6 +7057,7 @@ async function loadUserStore() {
     wordAliases = (await ipcRenderer.invoke('store-get', 'wordAliases')) || {};
     mapAliases = (await ipcRenderer.invoke('store-get', 'mapAliases')) || {};
     itemAliases = (await ipcRenderer.invoke('store-get', 'itemAliases')) || {};
+    mapFavs = (await ipcRenderer.invoke('store-get', 'mapFavs')) || {};
     gpPrices = (await ipcRenderer.invoke('store-get', 'gpPrices')) || {};
     gpDisplay = (await ipcRenderer.invoke('store-get', 'gpDisplay')) || gpDisplay;
     pmTrainMax = (await ipcRenderer.invoke('store-get', 'trainMax')) || pmTrainMax;
@@ -7619,9 +7720,9 @@ const __mk_TIP_DEFS = () => ({
     { sel: '.header-status', sides: ['bottom'], title: I18N.t('tip.013'),
       items: [('<b>' + I18N.t('header.note') + '' + '</b>' + I18N.t('tip.014') + '' + '<b>' + I18N.t('tip.015') + '' + '</b>' + I18N.t('tip.016') + '' + ''), ('<b>' + I18N.t('header.dataio') + '' + '</b>' + I18N.t('tip.dataio') + '' + ''), ('<b>' + I18N.t('header.settings') + '' + '</b>' + I18N.t('tip.settingsfile') + '' + ''), ('<b>' + I18N.t('tip.019') + '' + '</b>' + I18N.t('tip.020') + '' + '')] },
     { sel: '#view-monsters .monsters-search-box', sides: ['bottom', 'left'], title: I18N.t('tip.021'),
-      items: [I18N.t('tip.022'), I18N.t('tip.023')] },
+      items: [I18N.t('tip.022'), ('' + I18N.t('tip.drop.a') + '' + '<b>' + I18N.t('drop.badge') + '' + '</b>' + I18N.t('tip.drop.c') + '' + '')] },
     { sel: '#monsters-list-container', sides: ['inside-bottom-left', 'inside-top-right'], title: I18N.t('tip.024'),
-      items: [I18N.t('tip.025'), I18N.t('tip.026'), I18N.t('tip.027')] },
+      items: [I18N.t('tip.025'), I18N.t('tip.026'), ('' + I18N.t('tip.card.a') + '' + '<b>' + I18N.t('drop.badge') + '' + '</b>' + I18N.t('tip.card.c') + '' + ''), I18N.t('tip.027')] },
     { sel: '#monster-detail-embedded', sides: ['inside-top-right', 'inside-bottom-left'], title: I18N.t('tip.028'),
       items: [I18N.t('tip.029'), ('<b>' + I18N.t('tip.030') + '' + '</b>' + I18N.t('tip.031') + '' + ''), ('<b>' + I18N.t('dex.word.title') + '' + '</b>' + I18N.t('tip.032') + '' + '')] },
   ],
@@ -7649,7 +7750,7 @@ const __mk_TIP_DEFS = () => ({
     { sel: '#view-maps .monsters-search-box', sides: ['bottom', 'left'], title: I18N.t('tip.090'),
       items: [I18N.t('tip.091'), I18N.t('tip.092')] },
     { sel: '#maps-list-container', sides: ['inside-bottom-left', 'inside-top-right'], title: I18N.t('tip.093'),
-      items: [I18N.t('tip.094'), I18N.t('tip.027')] },
+      items: [I18N.t('tip.094'), ('<b>' + I18N.t('map.drop.btn') + '' + '</b>' + I18N.t('tip.map.a') + '' + ''), ('<b>☆</b>' + I18N.t('tip.map.b') + '' + '<b>' + I18N.t('map.fav.btn') + '' + '</b>' + I18N.t('tip.map.c') + '' + ''), I18N.t('tip.027')] },
     { sel: '#map-detail-embedded', sides: ['inside-top-right', 'inside-bottom-left'], title: I18N.t('tip.095'),
       items: [I18N.t('tip.096'), I18N.t('tip.097'), I18N.t('tip.098')] },
   ],

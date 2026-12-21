@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'EN4/2kT3mKhnsgumUiSf5PXqbunpjnLzERjWJcdEPJ8=';
-  const APP_DATA_FILE = 'data/app-data.176f6417ab.bin';
+  const APP_DATA_KEY = 'zuy9yLabbt6Pj8kdxeant1sCMV8Hq/Z94WxX3e0TDZo=';
+  const APP_DATA_FILE = 'data/app-data.3f728ed715.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -37,6 +37,7 @@ const STORE_VALIDATORS = {
   petAliases: v => validMap(v, x => Array.isArray(x) && x.length >= 1 && x.length <= 10 && x.every(a => typeof a === 'string' && a.trim().length >= 1 && a.length <= 30)), // 寵物名稱 → 別名
   gpPrices: v => validMap(v, x => Number.isSafeInteger(x) && x >= 0),                // 寵物名稱 → 售價 GP
   gpDisplay: v => ({ kk: !!(v && v.kk === true), coin: !!(v && v.coin === true) }),
+  mapFavs: v => validMap(v, x => x === 1), // 我的最愛地圖：地圖代碼（小寫）→ 1
   trackOrder: v => validMap(v, x => Number.isInteger(x) && x >= 0 && x < 5000), // 製作追蹤「接下來可以做」的自訂順序：公式（結果|主寵|副寵）→ 名次
   subMgrUi: winUiValidator, makerNavUi: winUiValidator, makerNavUi2: winUiValidator, trackNavUi: winUiValidator,
   trainMax: v => (Number.isInteger(v) && v >= 1 && v <= 999 ? v : 170), // 做寵神器：可練等的最高等級
@@ -122,8 +123,8 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=176f6417ab';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=176f6417ab';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=3f728ed715';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=3f728ed715';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1260;        // 完成動圖的長度（38 格 × 33ms，已去掉第二次跳躍）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
@@ -580,8 +581,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=176f6417ab');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=176f6417ab');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=3f728ed715');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=3f728ed715');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;

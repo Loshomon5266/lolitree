@@ -5,7 +5,7 @@
   <link rel="icon" href="icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Loli Tree ~~ Mixmaster wiki</title>
-  <link rel="stylesheet" href="index.css?v=176f6417ab">
+  <link rel="stylesheet" href="index.css?v=3f728ed715">
   <!-- Google Fonts: Outfit & Noto Sans TC -->
   <!-- 字型與圖示放在程式內（npm 套件），不從網路載入；中文使用系統字型（微軟正黑體） -->
   <link rel="stylesheet" href="vendor/@fontsource/orbitron/600.css">
@@ -17,8 +17,8 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="vendor/bootstrap-icons/font/bootstrap-icons.min.css">
   <!-- HUD 主題（蓋在 index.css 之上，須放在最後） -->
-  <link rel="stylesheet" href="hud.css?v=176f6417ab">
-  <link rel="stylesheet" href="web.css?v=176f6417ab">
+  <link rel="stylesheet" href="hud.css?v=3f728ed715">
+  <link rel="stylesheet" href="web.css?v=3f728ed715">
 </head>
 <body>
 
@@ -158,6 +158,10 @@
             <button class="race-tab" data-race="metal">
               <img src="database/photo/class/metal.gif" class="race-gif" alt="metal">
               <span class="race-tab-label" data-i18n="race.metal">機械</span>
+            </button>
+            <button class="race-tab drop-toggle" id="monster-drop-only" aria-pressed="false" title="只顯示目前類型中可掉落的寵物" data-i18n-title="drop.btn.tip">
+              <i class="bi bi-square"></i>
+              <span class="race-tab-label" data-i18n="drop.badge">可掉落</span>
             </button>
           </div>
 
@@ -430,6 +434,21 @@
                 <i class="bi bi-search"></i>
                 <input type="text" id="map-search" placeholder="搜尋地圖、怪物、掉落物、NPC（可用別名）…" data-i18n-ph="map.search.ph.maps">
               </div>
+            </div>
+          </div>
+
+          <!-- 地圖檢視的篩選：可掉落寵物、我的最愛、排序 -->
+          <div class="map-filter-bar" id="map-filter-bar">
+            <button class="race-tab drop-toggle" id="map-drop-only" aria-pressed="false" title="只列出有可掉落寵物的地圖，並在卡片上列出那些寵物" data-i18n-title="map.drop.btn.tip">
+              <i class="bi bi-square"></i><span class="race-tab-label" data-i18n="map.drop.btn">可掉落寵物地圖</span>
+            </button>
+            <button class="race-tab fav-toggle" id="map-fav-only" aria-pressed="false" title="只列出加入我的最愛的地圖（點地圖卡片左上角的星星加入）" data-i18n-title="map.fav.btn.tip">
+              <i class="bi bi-star"></i><span class="race-tab-label" data-i18n="map.fav.btn">我的最愛地圖</span>
+            </button>
+            <div class="map-view-switch hidden" id="map-drop-sort" title="排序方式" data-i18n-title="map.sort.tip">
+              <button class="active" data-sort="id" data-i18n="map.sort.id">地圖編號</button>
+              <button data-sort="asc" data-i18n="map.sort.asc">掉落寵物等級 低→高</button>
+              <button data-sort="desc" data-i18n="map.sort.desc">掉落寵物等級 高→低</button>
             </div>
           </div>
 
@@ -781,17 +800,17 @@
   </div>
 
   <!-- Load logic -->
-  <script src="i18n.js?v=176f6417ab"></script>
-  <script src="web-bridge.js?v=176f6417ab"></script>
-  <script src="renderer.js?v=176f6417ab"></script>
-  <script src="submgr.js?v=176f6417ab"></script>
-  <script src="subnav.js?v=176f6417ab"></script>
-  <script src="gp.js?v=176f6417ab"></script>
-  <script src="tracker.js?v=176f6417ab"></script>
-  <script src="notes.js?v=176f6417ab"></script>
+  <script src="i18n.js?v=3f728ed715"></script>
+  <script src="web-bridge.js?v=3f728ed715"></script>
+  <script src="renderer.js?v=3f728ed715"></script>
+  <script src="submgr.js?v=3f728ed715"></script>
+  <script src="subnav.js?v=3f728ed715"></script>
+  <script src="gp.js?v=3f728ed715"></script>
+  <script src="tracker.js?v=3f728ed715"></script>
+  <script src="notes.js?v=3f728ed715"></script>
   <!-- HUD 動效層（須在 renderer.js 之後） -->
-  <script src="hud.js?v=176f6417ab"></script>
-  <script src="motion.js?v=176f6417ab"></script>
-  <script src="i18n-refresh.js?v=176f6417ab"></script>
+  <script src="hud.js?v=3f728ed715"></script>
+  <script src="motion.js?v=3f728ed715"></script>
+  <script src="i18n-refresh.js?v=3f728ed715"></script>
 </body>
 </html>

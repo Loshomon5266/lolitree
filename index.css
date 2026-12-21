@@ -2400,3 +2400,34 @@ button.track-line:not(:disabled):hover { background: rgba(34, 211, 238, 0.08); }
 /* 精簡模式：只淡入 */
 .tree-note.fx-fade { animation: note-fade-in 220ms ease-out both; }
 @keyframes note-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== 寵物圖鑑／地圖：可掉落標記、可掉落與我的最愛篩選（2026-12-21） ===== */
+.monster-card-drop { display: table; margin: 3px auto 0; padding: 1px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;
+  background: #15803d; color: #f0fdf4; border: 1px solid #22c55e; line-height: 1.5; }
+.monster-card-drop.inline { display: inline-block; margin: 0 0 0 4px; padding: 0 6px; vertical-align: middle; }
+.race-tab.drop-toggle, .race-tab.fav-toggle { margin-left: auto; flex-shrink: 0; }
+.race-tab.fav-toggle { margin-left: 0; }
+.race-tab.drop-toggle.on { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; color: #86efac; }
+.race-tab.fav-toggle.on { background: rgba(250, 204, 21, 0.16); border-color: #facc15; color: #fde047; }
+.map-filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.map-filter-bar .race-tab.drop-toggle { margin-left: 0; }
+.map-filter-bar .map-view-switch.hidden { display: none; }
+.btn-card-fav { position: absolute; top: 6px; left: 6px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem;
+  background: rgba(10, 21, 37, 0.85); color: #94a3b8; border: 1px solid #475569; transition: transform 0.15s; }
+.btn-card-fav:hover { transform: scale(1.1); color: #facc15; border-color: #facc15; }
+.btn-card-fav.on { color: #facc15; border-color: #facc15; }
+.map-card-drops { width: 100%; margin-top: 2px; text-align: left; }
+.map-card-drops-head { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; font-size: 0.74rem; font-weight: 700; color: #86efac; margin-bottom: 4px; }
+.map-card-drops-head span { white-space: nowrap; }
+.map-card-drops-head span + span { color: #fde047; }
+.map-card-drops-list { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.map-drop-pet { position: relative; width: 34px; height: 34px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(34, 197, 94, 0.45); cursor: pointer; }
+.map-drop-pet:hover { border-color: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.5); }
+.map-drop-pet img { width: 100%; height: 100%; object-fit: contain; }
+.map-drop-pet b { position: absolute; right: 0; bottom: 0; font-size: 0.6rem; line-height: 1; padding: 1px 2px; border-radius: 3px 0 5px 0; background: rgba(0, 0, 0, 0.75); color: #e2e8f0; }
+.map-drop-more { font-size: 0.75rem; color: var(--text-muted); padding: 0 4px; }
+.map-detail-fav { margin: 6px auto 0; display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+  background: rgba(10, 21, 37, 0.85); color: #cbd5e1; border: 1px solid #475569; }
+.map-detail-fav:hover { border-color: #facc15; color: #facc15; }
+.map-detail-fav.on { color: #facc15; border-color: #facc15; background: rgba(250, 204, 21, 0.12); }
