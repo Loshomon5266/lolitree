@@ -1,4 +1,4 @@
-// 手機版（寬度 760px 以下）：底部導覽列、置中標題列、並排面板改成一次顯示一個。
+// 手機版（寬度 760px 以下）：可拖曳的導覽球、置中標題列、並排面板改成一次顯示一個。
 // 只新增元件與 class；寬螢幕時這些元件由 mobile.css 隱藏，電腦版版面不受影響。
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -82,6 +82,82 @@
       if (mq.matches) GROUPS[0].show(now ? 1 : 0);
     }).observe(pickBar, { attributes: true, attributeFilter: ['class'] });
   }
+
+  // ---------- 導覽球（仿 iOS AssistiveTouch） ----------
+  const ball = make('button', 'm-ball', '<i></i>');
+  const wheel = make('div', 'm-wheel');
+  const wheelBox = make('div', 'm-wheel-box');
+  ball.type = 'button';
+  ball.setAttribute('aria-label', 'Menu');
+  const TABS = ['monsters', 'maps', 'fusion', 'pet-maker', 'tracker'];
+  const items = TABS.map((tab) => {
+    const b = make('button', '', '<i></i><span></span>');
+    b.type = 'button';
+    b.dataset.go = tab;
+    b.addEventListener('click', () => { navBtn(tab).click(); wheel.classList.remove('open'); });
+    wheelBox.appendChild(b);
+    return b;
+  });
+  const close = make('button', 'm-wheel-close', '<i class="bi bi-x-lg"></i>');
+  close.type = 'button';
+  wheelBox.appendChild(close);
+  wheel.appendChild(wheelBox);
+  document.body.append(ball, wheel);
+  wheel.addEventListener('click', (e) => { if (e.target === wheel || e.target.closest('.m-wheel-close')) wheel.classList.remove('open'); });
+  function openWheel() {
+    items.forEach((b) => {
+      const nav = navBtn(b.dataset.go);
+      b.querySelector('i').className = nav.querySelector('i').className;
+      b.querySelector('span').textContent = textOf(nav.querySelector('span'));
+      b.classList.toggle('active', nav.classList.contains('active'));
+    });
+    setMenu(false);
+    wheel.classList.add('open');
+  }
+
+  // 位置：記住靠左或靠右、以及高度比例；放開後吸附到最近的側邊
+  const KEY = 'lolitree.ball', SIZE = 54, EDGE = 8;
+  let spot = { right: true, y: 0.72 };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.y === 'number') spot = { right: !!s.right, y: Math.min(1, Math.max(0, s.y)) }; } catch (e) { /* 用預設位置 */ }
+  const range = () => ({ w: document.documentElement.clientWidth - SIZE - EDGE * 2, h: window.innerHeight - SIZE - EDGE * 2 });
+  // 用 CSS calc 表示位置：畫面大小改變（轉向、網址列收合、載入中尚未量到尺寸）時自動跟著調整
+  function place() {
+    ball.style.left = spot.right ? `calc(100% - ${SIZE + EDGE}px)` : `${EDGE}px`;
+    ball.style.top = `calc(${EDGE}px + (100% - ${SIZE + EDGE * 2}px) * ${spot.y.toFixed(4)})`;
+  }
+  place();
+  let drag = null;
+  ball.addEventListener('pointerdown', (e) => {
+    const b = ball.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, left: b.left, top: b.top, moved: false };
+    try { ball.setPointerCapture(e.pointerId); } catch (err) { /* 沒有可擷取的指標時照常處理 */ }
+  });
+  ball.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 8) return; // 小晃動算點一下
+    drag.moved = true;
+    ball.classList.add('dragging');
+    const r = range();
+    ball.style.left = `${Math.min(EDGE + r.w, Math.max(EDGE, drag.left + dx))}px`;
+    ball.style.top = `${Math.min(EDGE + r.h, Math.max(EDGE, drag.top + dy))}px`;
+  });
+  const drop = () => {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    if (!moved) return;
+    const r = range(), b = ball.getBoundingClientRect();
+    spot = { right: b.left + SIZE / 2 > document.documentElement.clientWidth / 2, y: r.h > 0 ? Math.min(1, Math.max(0, (b.top - EDGE) / r.h)) : 0 };
+    ball.classList.remove('dragging');
+    try { localStorage.setItem(KEY, JSON.stringify(spot)); } catch (e) { /* 存不了就只在本次有效 */ }
+    place();
+    ball.dataset.dragged = '1';
+    setTimeout(() => delete ball.dataset.dragged, 50);
+  };
+  ball.addEventListener('pointerup', drop);
+  ball.addEventListener('pointercancel', drop);
+  ball.addEventListener('click', () => { if (!ball.dataset.dragged) openWheel(); });
 
   // ---------- 標題文字（跟著分頁、詳細頁、語言更新） ----------
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };

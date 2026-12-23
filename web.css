@@ -146,25 +146,26 @@
 @media (prefers-reduced-motion: reduce) { .helpya-neon b { animation: none; } }
 
 /* ===== 手機版（2026-12-23）：只在寬度 760px 以下生效 ===== */
-.m-back, .m-title, .m-more, .m-seg, .header-btn.m-only { display: none; }
+.m-back, .m-title, .m-more, .m-seg, .m-ball, .m-wheel, .header-btn.m-only { display: none; }
 
 @media (max-width: 760px) {
   body { display: block; overflow-x: hidden; }
   .app-container > .app-header { height: auto; min-height: 48px; }
   .app-container {
-    display: flex; flex-direction: column; grid-template-columns: none; padding: 0 8px calc(72px + env(safe-area-inset-bottom)); gap: 8px; max-width: 100%; min-width: 0; }
+    display: flex; flex-direction: column; grid-template-columns: none; padding: 0 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; max-width: 100%; min-width: 0; }
   .main-content { min-width: 0; }
 
   /* 標題列：返回／置中標題／更多 */
   .app-header { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; position: sticky; top: 0; z-index: 900;
     overflow: visible; margin: 0 -8px; padding: calc(4px + env(safe-area-inset-top)) 6px 4px; border-width: 0 0 1px; border-radius: 0; background: #081424; }
   .app-header::before, .app-header::after { display: none; }
-  .logo-wrapper { display: none; }
-  .m-back, .m-more { display: flex; grid-row: 1; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: none; color: #67e8f9; font-size: 1.25rem; cursor: pointer; }
-  .m-back { grid-column: 1; visibility: hidden; }
+  .app-header .logo-wrapper { grid-row: 1; grid-column: 1 / 3; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .app-header .logo-wrapper h1 { font-size: clamp(0.82rem, 3.9vw, 1.1rem); line-height: 1.25; margin: 0; min-width: 0; letter-spacing: 0.3px; }
+  .m-back, .m-more { display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: none; color: #67e8f9; font-size: 1.25rem; cursor: pointer; }
+  .m-back { grid-row: 2; grid-column: 1; height: 32px; visibility: hidden; }
   .m-has-back .m-back { visibility: visible; }
-  .m-more { grid-column: 3; }
-  .m-title { display: block; grid-column: 2; grid-row: 1; text-align: center; font-size: 1.02rem; font-weight: 700; color: #e0fbff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-more { grid-row: 1; grid-column: 3; }
+  .m-title { display: block; grid-column: 2; grid-row: 2; line-height: 32px; text-align: center; font-size: 1.02rem; font-weight: 700; color: #e0fbff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .header-status { display: none; position: absolute; top: calc(100% + 4px); right: 6px; width: min(300px, calc(100vw - 16px)); z-index: 950;
     grid-template-columns: repeat(3, 1fr); gap: 12px 6px; padding: 12px; background: #0a1525; border: 1px solid var(--border-focus); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); }
   .app-header.m-menu .header-status { display: grid; }
@@ -173,15 +174,25 @@
   .header-status .header-btn.m-only { display: flex; }
   .header-btn span { font-size: 0.68rem; text-align: center; }
 
-  /* 底部導覽列（五個主要功能；GP 計算器在「更多」） */
-  .app-container .tab-navigation { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; height: auto; z-index: 890; display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 0; margin: 0; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); background: rgba(8, 20, 36, 0.97); border-width: 1px 0 0; border-radius: 0; }
-  .tab-navigation::before, .tab-navigation::after, .tab-navigation .hud-ink { display: none; }
-  .tab-navigation .nav-btn { flex-direction: column; gap: 2px; padding: 5px 0; min-width: 0; width: auto; height: auto; font-size: 0.66rem; line-height: 1.2; background: none; box-shadow: none; border: 0; color: #8aa0b8; }
-  .tab-navigation .nav-btn i { font-size: 1.3rem; }
-  .tab-navigation .nav-btn span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tab-navigation .nav-btn.active { background: none; box-shadow: none; color: #22d3ee; }
-  .tab-navigation .nav-btn[data-tab="gp"] { display: none; }
+  /* 導覽球（仿 iOS AssistiveTouch）：可拖曳，點一下展開五個主要功能；GP 計算器在「更多」 */
+  .app-container > .tab-navigation { display: none; }
+  .m-ball { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; top: 0; z-index: 990; width: 54px; height: 54px; padding: 0; border-radius: 16px;
+    background: rgba(10, 21, 37, 0.88); border: 1px solid rgba(34, 211, 238, 0.55); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55); opacity: 0.72; touch-action: none; cursor: grab; transition: left 0.2s, top 0.2s, opacity 0.2s; }
+  .m-ball i { width: 30px; height: 30px; border-radius: 50%; background: #e0fbff; box-shadow: 0 0 0 4px rgba(224, 251, 255, 0.35), 0 0 0 8px rgba(224, 251, 255, 0.16); }
+  .m-ball.dragging { opacity: 1; transition: none; cursor: grabbing; }
+  .m-wheel { display: none; position: fixed; inset: 0; z-index: 995; align-items: center; justify-content: center; background: rgba(2, 8, 16, 0.45); }
+  .m-wheel.open { display: flex; }
+  .m-wheel-box { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: min(300px, calc(100vw - 32px)); aspect-ratio: 1; padding: 8px; border-radius: 26px;
+    background: rgba(10, 21, 37, 0.96); border: 1px solid rgba(34, 211, 238, 0.45); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }
+  .m-wheel-box button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 2px; border: 0; border-radius: 14px; background: none; color: #cbd5e1; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+  .m-wheel-box button i { font-size: 1.7rem; line-height: 1; }
+  .m-wheel-box button.active { color: #22d3ee; background: rgba(34, 211, 238, 0.14); }
+  .m-wheel-box [data-go="monsters"] { grid-area: 1 / 2; }
+  .m-wheel-box [data-go="maps"] { grid-area: 2 / 1; }
+  .m-wheel-box [data-go="fusion"] { grid-area: 2 / 3; }
+  .m-wheel-box [data-go="pet-maker"] { grid-area: 3 / 1; }
+  .m-wheel-box [data-go="tracker"] { grid-area: 3 / 3; }
+  .m-wheel-box .m-wheel-close { grid-area: 2 / 2; font-size: 1.4rem; color: #94a3b8; }
 
   .site-disclaimer { font-size: 0.66rem; }
 
@@ -236,7 +247,7 @@
   .hud-side-toggle, .hud-corner, .hud-focus-exit, .col-resizer { display: none !important; }
 
   #view-fusion.active, #view-pet-maker.active, #view-tracker.active, #view-gp.active { display: flex; flex-direction: column; gap: 8px; min-width: 0;
-    height: calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 460px; }
+    height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 460px; }
   #view-fusion .fusion-workspace, #view-pet-maker .pm-workspace, #view-gp .gp-workspace { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 0; }
   #view-fusion .tree-canvas-wrapper, #view-pet-maker .pm-left-col { flex: 1; min-height: 0; min-width: 0; }
   #view-fusion .materials-panel, #view-fusion .hud-side-closed > .materials-panel:not(.m-off), #view-pet-maker #pm-level-panel, #view-pet-maker #pm-material-panel,
@@ -258,6 +269,15 @@
   #view-fusion .canvas-controls > * { flex: none; }
   #view-fusion .canvas-controls .locate-search { width: 150px; }
   .tree-viewport { touch-action: none; }
+  /* 做寵神器：性別、道具、強化石、勾選等原本往寵物左右兩側排，窄畫面改排在寵物下面，不超出格子 */
+  .pm-step .pm-pet { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: center; gap: 3px; }
+  .pm-step .pm-pet > .tree-node-circle { margin: 0 calc(50% - 22px); }
+  .pm-step .pm-pet > .pm-gender-btn, .pm-step .pm-pet > .pm-item-badge, .pm-step .pm-pet > .pm-stone-badge, .pm-step .pm-pet > .check-slots,
+  .pm-step .pm-pet > .pm-check-btn { position: static; }
+  .pm-step .pm-pet > .check-slots { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .pm-step .pm-pet > .pm-pet-label, .pm-step .pm-pet > .pm-pet-need, .pm-step .pm-pet > .pm-pet-levelup { flex: 0 0 100%; text-align: center; margin-top: 0 !important; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; font-size: 0.7rem; }
+  .pm-step { gap: 4px; }
+  .pm-step > .pm-op { flex: none; align-self: flex-start; margin-top: 12px; }
   /* 做寵神器的公式列：數量與完成鍵移到下一行，寵物才有位置 */
   .pm-step { flex-wrap: wrap; row-gap: 8px; padding-left: 8px; padding-right: 8px; }
   .pm-step > .pm-pet { flex: 1 1 0; min-width: 0; }
@@ -269,16 +289,24 @@
   .sub-window .sm-side { width: 100% !important; max-width: none; flex: 0 0 38%; min-height: 0; }
   .sub-window .sm-split { display: none; }
   .sub-window .sm-right { flex: 1; min-height: 0; min-width: 0; }
-  /* 製作追蹤：主寵、副寵、結果由上往下排 */
-  #view-tracker #track-rows .track-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-  #view-tracker #track-rows .track-row > .pm-op { display: none; }
-  #view-tracker #track-rows .track-pet { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; text-align: left; }
-  #view-tracker #track-rows .track-pet .tree-node-circle { flex: none; }
-  #view-tracker #track-rows .track-pet-body { flex: 1; min-width: 0; align-items: flex-start; text-align: left; }
-  #view-tracker #track-rows .track-acts { flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px; }
+  /* 製作追蹤：Y 字圖——上面左右是主寵、副寵，Y 線往下接到目標寵物 */
+  .track-row { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: start; padding: 8px 2px 10px; }
+  .track-row > .track-no { grid-area: 1 / 1 / 2 / 3; text-align: left; font-size: 0.75rem; }
+  .track-row > .track-no small { display: inline; margin-left: 6px; }
+  .track-row > .track-pet { flex-direction: column; align-items: center; gap: 3px; width: auto; padding: 0 3px; text-align: center; }
+  .track-row > .track-pet:nth-child(2) { grid-area: 2 / 1; }
+  .track-row > .track-pet:nth-child(4) { grid-area: 2 / 2; }
+  .track-row > .track-pet:nth-child(6) { grid-area: 4 / 1 / 5 / 3; }
+  .track-row > .track-pet .tree-node-circle { flex: none; width: 40px; height: 40px; min-width: 40px; }
+  .track-row > .track-pet .track-pet-body { align-items: center; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+  .track-row > .track-pet .track-item { justify-content: center; flex-wrap: wrap; }
+  .track-row > .pm-op:nth-child(3) { display: none; }
+  .track-row > .pm-op:nth-child(5) { grid-area: 3 / 1 / 4 / 3; height: 34px; margin: 4px 0; font-size: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34' preserveAspectRatio='none'%3E%3Cpath d='M25 0 L50 18 L75 0 M50 18 L50 34' fill='none' stroke='%2322d3ee' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .track-row > .track-acts { grid-area: 5 / 1 / 6 / 3; flex-direction: row; justify-content: center; align-items: center; gap: 10px; margin-top: 8px; }
   #view-tracker #track-now-head { flex-wrap: wrap; }
   .m-picking .sub-window { visibility: hidden; }
-  .sub-window:not(.hidden) { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; min-width: 0 !important; min-height: 0 !important; height: calc(100dvh - 62px) !important; z-index: 880; }
+  .sub-window:not(.hidden) { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; min-width: 0 !important; min-height: 0 !important; height: 100dvh !important; z-index: 880; }
 }
 
 @media (min-width: 430px) and (max-width: 760px) {

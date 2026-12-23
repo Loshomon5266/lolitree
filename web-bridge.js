@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'LFkwB7vTnUG0Av6GYLclvdP6sC1nBcRhkKAo42x7ov4=';
-  const APP_DATA_FILE = 'data/app-data.5c86e103b7.bin';
+  const APP_DATA_KEY = 'fpc2G3rwqgX51YphVp6lefCL/46A/pkfoFO4nEiYpaI=';
+  const APP_DATA_FILE = 'data/app-data.f6e20d6706.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -123,8 +123,8 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=5c86e103b7';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=5c86e103b7';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=f6e20d6706';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=f6e20d6706';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1260;        // 完成動圖的長度（38 格 × 33ms，已去掉第二次跳躍）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
@@ -581,8 +581,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=5c86e103b7');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=5c86e103b7');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=f6e20d6706');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=f6e20d6706');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
