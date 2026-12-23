@@ -182,17 +182,19 @@
   .m-ball.dragging { opacity: 1; transition: none; cursor: grabbing; }
   .m-wheel { display: none; position: fixed; inset: 0; z-index: 995; align-items: center; justify-content: center; background: rgba(2, 8, 16, 0.45); }
   .m-wheel.open { display: flex; }
-  .m-wheel-box { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: min(300px, calc(100vw - 32px)); aspect-ratio: 1; padding: 8px; border-radius: 26px;
+  /* 輪盤：五等分扇形，每一格就是一個按鈕；點輪盤以外的地方收回 */
+  .m-wheel-box { position: relative; width: min(300px, calc(100vw - 32px)); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
     background: rgba(10, 21, 37, 0.96); border: 1px solid rgba(34, 211, 238, 0.45); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }
-  .m-wheel-box button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 2px; border: 0; border-radius: 14px; background: none; color: #cbd5e1; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
-  .m-wheel-box button i { font-size: 1.7rem; line-height: 1; }
-  .m-wheel-box button.active { color: #22d3ee; background: rgba(34, 211, 238, 0.14); }
-  .m-wheel-box [data-go="monsters"] { grid-area: 1 / 2; }
-  .m-wheel-box [data-go="maps"] { grid-area: 2 / 1; }
-  .m-wheel-box [data-go="fusion"] { grid-area: 2 / 3; }
-  .m-wheel-box [data-go="pet-maker"] { grid-area: 3 / 1; }
-  .m-wheel-box [data-go="tracker"] { grid-area: 3 / 3; }
-  .m-wheel-box .m-wheel-close { grid-area: 2 / 2; font-size: 1.4rem; color: #94a3b8; }
+  .m-wheel-box button { position: absolute; inset: 0; padding: 0; border: 0; background: none; color: #cbd5e1; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+  .m-wheel-box button > span { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 34%; transform: translate(-50%, -50%); line-height: 1.25; }
+  .m-wheel-box button i { font-size: 1.55rem; line-height: 1; }
+  .m-wheel-box button.active { color: #22d3ee; background: rgba(34, 211, 238, 0.16); }
+  .m-wheel-box button:active { background: rgba(34, 211, 238, 0.28); }
+  /* 分隔線與中心圓 */
+  .m-wheel-box::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
+    background: repeating-conic-gradient(from 35.6deg, rgba(34, 211, 238, 0.4) 0deg 0.8deg, transparent 0.8deg 72deg); }
+  .m-wheel-box::after { content: ''; position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%; z-index: 2;
+    background: #0a1525; border: 1px solid rgba(34, 211, 238, 0.45); }
 
   .site-disclaimer { font-size: 0.66rem; }
 

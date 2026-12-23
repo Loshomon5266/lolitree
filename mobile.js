@@ -90,25 +90,27 @@
   ball.type = 'button';
   ball.setAttribute('aria-label', 'Menu');
   const TABS = ['monsters', 'maps', 'fusion', 'pet-maker', 'tracker'];
-  const items = TABS.map((tab) => {
-    const b = make('button', '', '<i></i><span></span>');
+  // 第 i 格的中心角度（0 度在正上方，順時針）；用百分比座標畫出扇形與文字位置
+  const at = (deg, r) => [50 + r * Math.sin(deg * Math.PI / 180), 50 - r * Math.cos(deg * Math.PI / 180)].map((v) => `${v.toFixed(2)}%`);
+  const items = TABS.map((tab, i) => {
+    const b = make('button', '', '<span><i></i><b></b></span>');
     b.type = 'button';
     b.dataset.go = tab;
+    const mid = i * (360 / TABS.length), half = 180 / TABS.length;
+    b.style.clipPath = `polygon(50% 50%, ${[-half, 0, half].map((d) => at(mid + d, 75).join(' ')).join(', ')})`;
+    [b.firstChild.style.left, b.firstChild.style.top] = at(mid, 33);
     b.addEventListener('click', () => { navBtn(tab).click(); wheel.classList.remove('open'); });
     wheelBox.appendChild(b);
     return b;
   });
-  const close = make('button', 'm-wheel-close', '<i class="bi bi-x-lg"></i>');
-  close.type = 'button';
-  wheelBox.appendChild(close);
   wheel.appendChild(wheelBox);
   document.body.append(ball, wheel);
-  wheel.addEventListener('click', (e) => { if (e.target === wheel || e.target.closest('.m-wheel-close')) wheel.classList.remove('open'); });
+  wheel.addEventListener('click', (e) => { if (e.target === wheel) wheel.classList.remove('open'); });
   function openWheel() {
     items.forEach((b) => {
       const nav = navBtn(b.dataset.go);
       b.querySelector('i').className = nav.querySelector('i').className;
-      b.querySelector('span').textContent = textOf(nav.querySelector('span'));
+      b.querySelector('b').textContent = textOf(nav.querySelector('span'));
       b.classList.toggle('active', nav.classList.contains('active'));
     });
     setMenu(false);
