@@ -176,23 +176,23 @@
 
   /* 導覽球（仿 iOS AssistiveTouch）：可拖曳，點一下展開五個主要功能；GP 計算器在「更多」 */
   .app-container > .tab-navigation { display: none; }
-  .m-ball { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; top: 0; z-index: 990; width: 54px; height: 54px; padding: 0; border-radius: 16px;
+  .m-ball { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; top: 0; z-index: 990; width: 54px; height: 54px; padding: 0; border-radius: 50%;
     background: rgba(10, 21, 37, 0.88); border: 1px solid rgba(34, 211, 238, 0.55); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55); opacity: 0.72; touch-action: none; cursor: grab; transition: left 0.2s, top 0.2s, opacity 0.2s; }
   .m-ball i { width: 30px; height: 30px; border-radius: 50%; background: #e0fbff; box-shadow: 0 0 0 4px rgba(224, 251, 255, 0.35), 0 0 0 8px rgba(224, 251, 255, 0.16); }
   .m-ball.dragging { opacity: 1; transition: none; cursor: grabbing; }
   .m-wheel { display: none; position: fixed; inset: 0; z-index: 995; align-items: center; justify-content: center; background: rgba(2, 8, 16, 0.45); }
   .m-wheel.open { display: flex; }
-  /* 輪盤：五等分扇形，每一格就是一個按鈕；點輪盤以外的地方收回 */
+  /* 輪盤：六等分扇形，每一格就是一個按鈕；點輪盤以外的地方收回 */
   .m-wheel-box { position: relative; width: min(300px, calc(100vw - 32px)); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
     background: rgba(10, 21, 37, 0.96); border: 1px solid rgba(34, 211, 238, 0.45); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }
   .m-wheel-box button { position: absolute; inset: 0; padding: 0; border: 0; background: none; color: #cbd5e1; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
-  .m-wheel-box button > span { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 34%; transform: translate(-50%, -50%); line-height: 1.25; }
+  .m-wheel-box button > span { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 30%; transform: translate(-50%, -50%); line-height: 1.25; }
   .m-wheel-box button i { font-size: 1.55rem; line-height: 1; }
   .m-wheel-box button.active { color: #22d3ee; background: rgba(34, 211, 238, 0.16); }
   .m-wheel-box button:active { background: rgba(34, 211, 238, 0.28); }
   /* 分隔線與中心圓 */
   .m-wheel-box::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
-    background: repeating-conic-gradient(from 35.6deg, rgba(34, 211, 238, 0.4) 0deg 0.8deg, transparent 0.8deg 72deg); }
+    background: repeating-conic-gradient(from 29.6deg, rgba(34, 211, 238, 0.4) 0deg 0.8deg, transparent 0.8deg 60deg); }
   .m-wheel-box::after { content: ''; position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%; z-index: 2;
     background: #0a1525; border: 1px solid rgba(34, 211, 238, 0.45); }
 
@@ -313,4 +313,34 @@
 
 @media (min-width: 430px) and (max-width: 760px) {
   #view-monsters .monsters-grid, #view-maps .monsters-grid:not(.map-index-list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 聖誕節動效（snow.js）：黑夜背景取代星點連線 */
+/* body 原本的底色和格線會蓋住後面的夜空畫布（z-index -1），改由畫布畫 */
+html { background: #02050e; }
+body { background: transparent; }
+#hud-stars { display: none !important; }
+#snow-sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+#snow-front { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1500; pointer-events: none; }
+
+/* 面板調成 60% 透明（底色只留 0.4），讓星空透出來。彈窗、下拉選單、浮動視窗維持原樣才看得清楚。
+   想再調：改下面兩行的數字（越小越透） */
+:root { --glass: rgba(9, 17, 31, 0.4); --glass-solid: rgba(10, 21, 37, 0.4); }
+.app-container :is(.app-header, .tab-navigation, .fusion-top-bar, .fusion-tabs-bar, .materials-panel, .pet-detail-embedded, #gp-cost-panel, .monster-card, .race-tab:not(.active):not(.on)),
+.app-container .main-content [class*="panel"]:not(.pm-alert-panel) { background-color: var(--glass); }
+.app-container :is(.monsters-search-box, .fusion-search-add) { background-color: var(--glass-solid); }
+.app-container .pm-work-wrapper { background: var(--hud-corners), var(--glass); }
+.app-container .main-content .pm-step:not(.done):not(.enh-step) { background-color: var(--glass); }
+/* 合成樹：有樹才畫格線，空白時只看星空（做寵神器也用同一個 class，要排除） */
+.app-container .main-content .tree-canvas-wrapper:not(.pm-work-wrapper):not(:has(.tree-node-element)) {
+  background: var(--hud-corners), radial-gradient(ellipse at 50% 35%, rgba(13, 32, 56, 0.4) 0%, rgba(5, 10, 19, 0.4) 100%);
+}
+.app-container .main-content .tree-canvas-wrapper:not(.pm-work-wrapper):has(.tree-node-element) {
+  background:
+    var(--hud-corners),
+    linear-gradient(rgba(34, 211, 238, 0.10) 1px, transparent 1px) 0 0 / 140px 140px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.10) 1px, transparent 1px) 0 0 / 140px 140px,
+    linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 35%, rgba(13, 32, 56, 0.4) 0%, rgba(5, 10, 19, 0.4) 100%);
 }

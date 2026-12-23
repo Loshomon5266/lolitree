@@ -19,10 +19,6 @@
   header.appendChild(more);
   const setMenu = (open) => { header.classList.toggle('m-menu', open); more.setAttribute('aria-expanded', String(open)); };
   more.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!header.classList.contains('m-menu')); });
-  // 第六個功能（GP 計算器）收在「更多」裡
-  const gpItem = make('div', 'header-btn m-only', '<button type="button" class="tip-toggle"><i class="bi bi-coin"></i></button><span></span>');
-  status.appendChild(gpItem);
-  gpItem.addEventListener('click', () => navBtn('gp').click());
   status.addEventListener('click', (e) => { if (e.target.closest('button')) setMenu(false); });
   document.addEventListener('click', (e) => { if (!header.contains(e.target)) setMenu(false); }, true);
 
@@ -89,7 +85,7 @@
   const wheelBox = make('div', 'm-wheel-box');
   ball.type = 'button';
   ball.setAttribute('aria-label', 'Menu');
-  const TABS = ['monsters', 'maps', 'fusion', 'pet-maker', 'tracker'];
+  const TABS = ['monsters', 'maps', 'fusion', 'pet-maker', 'tracker', 'gp'];
   // 第 i 格的中心角度（0 度在正上方，順時針）；用百分比座標畫出扇形與文字位置
   const at = (deg, r) => [50 + r * Math.sin(deg * Math.PI / 180), 50 - r * Math.cos(deg * Math.PI / 180)].map((v) => `${v.toFixed(2)}%`);
   const items = TABS.map((tab, i) => {
@@ -168,7 +164,6 @@
     const name = d ? textOf($(`${d[1]} h2, ${d[1]} h3`)) : '';
     put(title, name || textOf(navBtn(tab) && navBtn(tab).querySelector('span')));
     header.classList.toggle('m-has-back', !!d);
-    put(gpItem.querySelector('span'), textOf(navBtn('gp')));
     GROUPS.forEach((g) => g.buttons && g.buttons.forEach((b, i) => put(b, g.panes[i][1]())));
   }
   let queued = false;

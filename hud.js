@@ -731,7 +731,7 @@
     });
   }
   function runStars() {
-    const on = scanEnabled() && !document.hidden;
+    const on = false; // 網頁版聖誕節：背景改由 snow.js 畫
     stars.hidden = !scanEnabled();
     if (on && !starFrame) starFrame = requestAnimationFrame(drawStars);
     if (!on && starFrame) { cancelAnimationFrame(starFrame); starFrame = 0; }
