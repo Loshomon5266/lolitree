@@ -144,3 +144,143 @@
 .helpya-neon i { font-style: normal; color: #fff6c2; text-shadow: 0 0 2px #fff, 0 0 5px #ffd400, 0 0 11px #ffb800, 0 0 16px #ffa600; }
 @keyframes helpya-rgb { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .helpya-neon b { animation: none; } }
+
+/* ===== 手機版（2026-12-23）：只在寬度 760px 以下生效 ===== */
+.m-back, .m-title, .m-more, .m-seg, .header-btn.m-only { display: none; }
+
+@media (max-width: 760px) {
+  body { display: block; overflow-x: hidden; }
+  .app-container > .app-header { height: auto; min-height: 48px; }
+  .app-container {
+    display: flex; flex-direction: column; grid-template-columns: none; padding: 0 8px calc(72px + env(safe-area-inset-bottom)); gap: 8px; max-width: 100%; min-width: 0; }
+  .main-content { min-width: 0; }
+
+  /* 標題列：返回／置中標題／更多 */
+  .app-header { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; position: sticky; top: 0; z-index: 900;
+    overflow: visible; margin: 0 -8px; padding: calc(4px + env(safe-area-inset-top)) 6px 4px; border-width: 0 0 1px; border-radius: 0; background: #081424; }
+  .app-header::before, .app-header::after { display: none; }
+  .logo-wrapper { display: none; }
+  .m-back, .m-more { display: flex; grid-row: 1; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: none; color: #67e8f9; font-size: 1.25rem; cursor: pointer; }
+  .m-back { grid-column: 1; visibility: hidden; }
+  .m-has-back .m-back { visibility: visible; }
+  .m-more { grid-column: 3; }
+  .m-title { display: block; grid-column: 2; grid-row: 1; text-align: center; font-size: 1.02rem; font-weight: 700; color: #e0fbff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-status { display: none; position: absolute; top: calc(100% + 4px); right: 6px; width: min(300px, calc(100vw - 16px)); z-index: 950;
+    grid-template-columns: repeat(3, 1fr); gap: 12px 6px; padding: 12px; background: #0a1525; border: 1px solid var(--border-focus); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); }
+  .app-header.m-menu .header-status { display: grid; }
+  .header-status .lang-switch { grid-column: 1 / -1; }
+  .header-status .lang-switch select { width: 100%; min-height: 38px; }
+  .header-status .header-btn.m-only { display: flex; }
+  .header-btn span { font-size: 0.68rem; text-align: center; }
+
+  /* 底部導覽列（五個主要功能；GP 計算器在「更多」） */
+  .app-container .tab-navigation { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; height: auto; z-index: 890; display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 0; margin: 0; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); background: rgba(8, 20, 36, 0.97); border-width: 1px 0 0; border-radius: 0; }
+  .tab-navigation::before, .tab-navigation::after, .tab-navigation .hud-ink { display: none; }
+  .tab-navigation .nav-btn { flex-direction: column; gap: 2px; padding: 5px 0; min-width: 0; width: auto; height: auto; font-size: 0.66rem; line-height: 1.2; background: none; box-shadow: none; border: 0; color: #8aa0b8; }
+  .tab-navigation .nav-btn i { font-size: 1.3rem; }
+  .tab-navigation .nav-btn span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab-navigation .nav-btn.active { background: none; box-shadow: none; color: #22d3ee; }
+  .tab-navigation .nav-btn[data-tab="gp"] { display: none; }
+
+  .site-disclaimer { font-size: 0.66rem; }
+
+  /* 圖鑑、地圖 */
+  #view-monsters h2, #view-maps h2 { display: none; }
+  .view-header, .monsters-header-left, .monsters-header-right { min-width: 0; }
+  .view-header.monsters-view-header { display: block; margin-bottom: 8px; }
+  .monsters-header-left { display: none; }
+  .monsters-header-right { width: 100%; }
+  .monsters-search-box { width: 100%; max-width: none; min-width: 0; }
+  .monsters-search-box input { min-width: 0; width: 100%; }
+  #view-maps .monsters-header-right { justify-content: space-between; gap: 6px; }
+  #view-maps .map-view-switch button, .map-filter-bar .map-view-switch button { padding: 6px 8px; font-size: 0.75rem; }
+  .map-filter-bar { gap: 6px; }
+  .race-filter-bar { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .race-filter-bar .race-tab { flex: none; white-space: nowrap; padding: 6px 10px; font-size: 0.8rem; margin-left: 0; }
+  .race-filter-bar .drop-toggle { order: -1; }
+  .race-tab .race-gif { width: 18px; height: 18px; }
+
+  /* 一行 3 張；寬一點的手機 4 張 */
+  #view-monsters .monsters-grid, #view-maps .monsters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #view-maps .monsters-grid.map-index-list { grid-template-columns: minmax(0, 1fr); }
+  .monsters-grid .monster-card { min-width: 0; padding: 30px 4px 8px; }
+  .monsters-grid .monster-card-img { height: 68px; width: 100%; object-fit: contain; }
+  .monsters-grid .map-card-img { height: 74px; width: 100%; object-fit: contain; }
+  .monsters-grid .monster-card-name { font-size: 0.74rem; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+  .monsters-grid .monster-card-lvl, .monsters-grid .monster-card-alias, .monsters-grid .map-card-hit { font-size: 0.62rem; }
+  .monsters-grid .monster-card-drop { font-size: 0.6rem; padding: 0 5px; }
+  .monsters-grid .monster-card button { font-size: 0.62rem; padding: 3px 5px; min-width: 0; }
+  .monsters-grid .monster-card .btn-card-add-tree { width: 24px; height: 24px; padding: 0; font-size: 0; display: flex; align-items: center; justify-content: center; }
+  .monsters-grid .monster-card .btn-card-add-tree i { font-size: 0.9rem; }
+  .monsters-grid .monster-card .btn-card-fav { width: 24px; height: 24px; padding: 0; font-size: 0.75rem; }
+  .monsters-grid .map-card-drops-head { font-size: 0.6rem; justify-content: center; }
+  .monsters-grid .map-card-drops-list { gap: 2px; justify-content: center; }
+  .monsters-grid .map-drop-pet { width: 24px; height: 24px; }
+  .monsters-grid .map-drop-pet b { display: none; }
+  .pagination-bar { flex-wrap: wrap; gap: 4px; }
+
+  /* 詳細頁：單欄 */
+  .pet-detail-embedded { padding: 10px; min-width: 0; }
+  .pet-detail-embedded .detail-header-row { display: none; }
+  .embedded-detail-content div[style*="display: flex; gap: 20px"] { flex-direction: column; flex-wrap: nowrap !important; gap: 10px !important; }
+  .embedded-detail-content div[style*="display: flex; gap: 20px"] > * { width: 100% !important; min-width: 0 !important; max-width: 100%; flex: none !important; align-self: stretch !important; box-sizing: border-box; }
+  .embedded-detail-content img { max-width: 100%; }
+
+  /* 分段切換（並排面板一次看一個） */
+  .m-seg { display: flex; flex: none; gap: 2px; padding: 2px; margin: 0; background: rgba(148, 163, 184, 0.16); border-radius: 9px; }
+  .m-seg button { flex: 1; min-width: 0; padding: 7px 4px; border: 0; border-radius: 7px; background: none; color: var(--text-muted); font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .m-seg button.active { background: #0e7490; color: #fff; }
+  .track-main.hidden ~ .m-seg, .m-seg:has(+ .hidden) { display: none; }
+  .m-off { display: none !important; }
+  .hud-side-toggle, .hud-corner, .hud-focus-exit, .col-resizer { display: none !important; }
+
+  #view-fusion.active, #view-pet-maker.active, #view-tracker.active, #view-gp.active { display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    height: calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 460px; }
+  #view-fusion .fusion-workspace, #view-pet-maker .pm-workspace, #view-gp .gp-workspace { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+  #view-fusion .tree-canvas-wrapper, #view-pet-maker .pm-left-col { flex: 1; min-height: 0; min-width: 0; }
+  #view-fusion .materials-panel, #view-fusion .hud-side-closed > .materials-panel:not(.m-off), #view-pet-maker #pm-level-panel, #view-pet-maker #pm-material-panel,
+  #view-gp #gp-list-panel, #view-gp #gp-cost-panel, #view-gp #gp-book-panel, #view-tracker #track-now, #view-tracker #track-side-panel { flex: 1; width: 100%; min-width: 0; min-height: 0; padding: 10px; }
+  #view-tracker .track-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  #view-tracker .track-main.hidden { display: none; }
+  #view-tracker .track-top.materials-panel { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 8px; }
+  .track-scope-label select { max-width: 200px; }
+  .track-progress { flex: 1 1 100%; }
+
+  .fusion-top-bar { display: block; padding: 8px; }
+  #view-fusion .fusion-header-title, #view-pet-maker .fusion-header-title { display: none; }
+  .fusion-search-add { width: 100%; max-width: none; min-width: 0; }
+  .pm-top-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; font-size: 0.75rem; }
+  .pm-top-actions .locate-search { width: 100%; }
+  .pm-alert-panel, #pm-recommend-panel { max-width: calc(100vw - 32px); }
+  .canvas-controls { left: 6px; right: 6px; top: 6px; gap: 4px; }
+  #view-fusion .canvas-controls { max-width: none; flex-wrap: nowrap; overflow-x: auto; }
+  #view-fusion .canvas-controls > * { flex: none; }
+  #view-fusion .canvas-controls .locate-search { width: 150px; }
+  .tree-viewport { touch-action: none; }
+  /* 做寵神器的公式列：數量與完成鍵移到下一行，寵物才有位置 */
+  .pm-step { flex-wrap: wrap; row-gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .pm-step > .pm-pet { flex: 1 1 0; min-width: 0; }
+  .pm-step > .pm-step-side { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
+
+  /* 浮動視窗：滿版 */
+  .sub-window .sm-toolbar { flex-wrap: wrap; }
+  .sub-window .sm-main { flex-direction: column; }
+  .sub-window .sm-side { width: 100% !important; max-width: none; flex: 0 0 38%; min-height: 0; }
+  .sub-window .sm-split { display: none; }
+  .sub-window .sm-right { flex: 1; min-height: 0; min-width: 0; }
+  /* 製作追蹤：主寵、副寵、結果由上往下排 */
+  #view-tracker #track-rows .track-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  #view-tracker #track-rows .track-row > .pm-op { display: none; }
+  #view-tracker #track-rows .track-pet { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; text-align: left; }
+  #view-tracker #track-rows .track-pet .tree-node-circle { flex: none; }
+  #view-tracker #track-rows .track-pet-body { flex: 1; min-width: 0; align-items: flex-start; text-align: left; }
+  #view-tracker #track-rows .track-acts { flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px; }
+  #view-tracker #track-now-head { flex-wrap: wrap; }
+  .m-picking .sub-window { visibility: hidden; }
+  .sub-window:not(.hidden) { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; min-width: 0 !important; min-height: 0 !important; height: calc(100dvh - 62px) !important; z-index: 880; }
+}
+
+@media (min-width: 430px) and (max-width: 760px) {
+  #view-monsters .monsters-grid, #view-maps .monsters-grid:not(.map-index-list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
