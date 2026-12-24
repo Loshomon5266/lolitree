@@ -15,11 +15,13 @@
     '.app-header', '.logo-wrapper', '.header-btn > button', '.nav-btn',
     '.monster-card', '.materials-panel', '.fusion-tabs-bar', '.race-tab', '.page-btn',
     '.canvas-btn', '.btn-export', '.action-btn', '.secondary-btn', '.tree-node-circle', '.tree-note',
-    '.pm-step', '.track-row', '.gp-cost-row', '.gp-book-row', '.map-index-row', '.map-npc-card', '.map-mob-row',
-    '.detail-pill', '.sub-window', '.modal-overlay > *', '.sub-manager', '.pm-nav', '.track-nav', '.material-item-row',
+    '.map-npc-card', // 清單的每一列不積雪（一排排白線看了眼花）
+    '.detail-pill', '.sub-window', '.modal-overlay > *', '.sub-manager', '.pm-nav', '.track-nav',
     '.hud-minimap', '.m-ball', '.m-seg', 'select'
   ].join(',');
   const MAX_SURFACES = 170, STEP = 4, MAX_CLUMPS = 700;
+  // 堆積速度：兩個數字越小堆越慢（目前約 1 分鐘積滿）
+  const DRIFT = 0.008, LANDING = 0.02;
 
   const layer = (id) => {
     const cv = document.createElement('canvas');
@@ -132,7 +134,10 @@
 
   function resize() {
     W = innerWidth; H = innerHeight; dpr = Math.min(1.5, devicePixelRatio || 1);
-    [sky, top].forEach(({ cv }) => { cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr); });
+    [sky, top].forEach(({ cv }) => {
+      cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px'; // 要和座標同寬：被捲軸擠窄的話，雪會整片往左偏
+    });
     const n = Math.min(1, W * H / (1400 * 850));
     stars = Array.from({ length: Math.round(70 + 130 * n) }, (_, k) => ({ x: rand(0, W), y: rand(0, H * 0.85), big: k % 11 === 0, s: Math.random() < 0.25 ? 2 : 1.3, p: rand(600, 2200), o: rand(0, 6) }));
     back = Array.from({ length: Math.round(70 + 130 * n) }, () => newFlake(true, rand(0, H)));
@@ -144,7 +149,7 @@
   // 被撥掉、震掉、炸開的雪
   function spray(x, y, amount, vx, vy, melt) {
     for (let k = Math.ceil(amount / 3); k > 0 && clumps.length < MAX_CLUMPS; k--) {
-      clumps.push({ x: x + rand(-2, 2), y: y - rand(0, amount), vx: vx + rand(-35, 35), vy: vy + rand(-45, 20), r: rand(1.2, Math.min(3.6, 1.4 + amount / 4)), life: rand(0.5, 1.2), melt });
+      clumps.push({ x: x + rand(-2, 2), y: y - rand(0, amount), vx: vx * 0.35 + rand(-14, 14), vy: vy * 0.3 + rand(-18, 8), r: rand(1.2, Math.min(3.6, 1.4 + amount / 4)), life: rand(1.2, 2.4), melt });
     }
   }
 
@@ -165,22 +170,29 @@
     const rad = cs.borderTopLeftRadius;
     p.rad = Math.min(rad.endsWith('%') ? r.width * parseFloat(rad) / 100 : parseFloat(rad) || 0, r.width / 2, r.height / 2);
     p.round = p.rad >= Math.min(r.width, r.height) * 0.45 && Math.abs(r.width - r.height) < 3;
-    p.max = p.round ? clamp(r.width / 8, 3, 8) : clamp(Math.min(r.width / 9, r.height / 4), 3.5, 11);
+    p.max = p.round ? clamp(r.width / 8, 3, 7) : clamp(Math.min(r.width / 10, r.height / 5), 2.5, 6.5);
   }
+  const localX = (p, i) => p.round ? p.w / 2 + (i - (p.cols.length - 1) / 2) * STEP : Math.min((i + 0.5) * STEP, p.w);
   function baseY(p, i) { // 圓角與圓形頭像：雪跟著弧線
-    const x = Math.min((i + 0.5) * STEP, p.w), d = Math.min(x, p.w - x), R = p.rad;
+    const x = clamp(localX(p, i), 0, p.w), d = Math.min(x, p.w - x), R = p.rad;
     return p.r.top + 1 + (d < R ? R - Math.sqrt(Math.max(0, R * R - (R - d) * (R - d))) : 0);
   }
-  const centerX = (p, i) => p.r.left + Math.min((i + 0.5) * STEP, p.w);
+  const centerX = (p, i) => p.r.left + localX(p, i);
   function add(p, i, amount) {
     const c = p.cols, n = c.length;
+    if (p.round) { // 圓形：不管落在哪，都從中心往左右平均長高
+      for (let j = 0; j < n; j++) {
+        const off = Math.abs(localX(p, j) - p.w / 2) / (p.w * 0.36), dome = off < 1 ? Math.sqrt(1 - off * off) : 0;
+        if (c[j] < p.max * dome) c[j] = Math.min(p.max * dome, c[j] + amount * 0.2 * dome);
+      }
+      return;
+    }
     [[-2, 0.15], [-1, 0.55], [0, 1], [1, 0.55], [2, 0.15]].forEach(([k, f]) => {
       const j = i + k;
       if (j < 0 || j >= n) return;
       const edge = Math.min(1, (Math.min(j, n - 1 - j) + 1) / 3); // 兩端薄一點
-      let dome = 1; // 圓形：中間厚、往兩側收，弧面太斜的地方積不住
-      if (p.round) { const off = Math.abs((j + 0.5) * STEP - p.w / 2) / (p.w * 0.36); dome = off < 1 ? Math.sqrt(1 - off * off) : 0; }
-      const cap = p.max * dome * (p.round ? 1 : edge) * (0.72 + 0.18 * Math.sin(j * 0.55 + p.w) + 0.1 * Math.sin(j * 1.7 + p.rad)); // 雪面高低起伏，不會像蓋子一樣平
+      const patch = p.w > 160 ? clamp(0.55 + 0.9 * Math.sin(j * 0.09 + p.w), 0, 1) : 1; // 長條邊緣分成一段一段，不要整條白線
+      const cap = p.max * patch * edge * (0.72 + 0.18 * Math.sin(j * 0.55 + p.w) + 0.1 * Math.sin(j * 1.7 + p.rad)); // 雪面高低起伏，不會像蓋子一樣平
       if (c[j] < cap) c[j] = Math.min(cap, c[j] + amount * f);
     });
   }
@@ -204,6 +216,7 @@
     const out = [];
     for (const el of document.querySelectorAll(SURFACES)) {
       if (el.closest('.view-header, .detail-header-row')) continue; // 標題列那一排不積雪（太礙眼）
+      if (el.closest('.pm-work-wrapper') || el.classList.contains('pm-mat-circle')) continue; // 做寵神器公式區、清單裡的小圖示：列表型的不積雪
       const r = el.getBoundingClientRect();
       if (r.width < 16 || r.height < 10 || r.bottom < 4 || r.top > H - 4 || r.right < 4 || r.left > W - 4 || r.top < 0) continue;
       out.push([el, r]);
@@ -418,7 +431,7 @@
       }
       if (scanning || moved > 1 || (index++ + turn) % 8 === 0) probe(p);
       // 天上飄下來的雪慢慢堆厚
-      if (Math.random() < p.w * dt * 0.08) add(p, Math.floor(Math.random() * p.cols.length), rand(0.5, 1.3));
+      if (Math.random() < p.w * dt * DRIFT) add(p, Math.floor(Math.random() * p.cols.length), rand(0.5, 1.3));
     }
     if (gone) rescan();
     const drawing = !!document.querySelector('.hud-scanner');
@@ -456,7 +469,7 @@
         const i = Math.min(p.cols.length - 1, Math.floor((f.x - r.left) / STEP));
         const y = baseY(p, i) - p.cols[i];
         if (!p.vis[i] || py > y || f.y < y || Math.random() < 0.35) continue;
-        add(p, i, f.r * 0.3);
+        add(p, i, f.r * LANDING);
         Object.assign(f, newFlake(false));
         break;
       }
@@ -506,7 +519,7 @@
     clumps = clumps.filter(c => {
       c.life -= dt;
       if (c.life <= 0 || c.y > H + 10) return false;
-      c.vy += 420 * dt; c.vx *= 1 - 1.3 * dt;
+      c.vy += 110 * dt; c.vx *= 1 - 1.3 * dt;
       c.x += c.vx * dt; c.y += c.vy * dt;
       const s = c.r * (c.melt ? Math.min(1, c.life * 1.6) : 1);
       g.globalAlpha = Math.min(1, c.life * 2.2);

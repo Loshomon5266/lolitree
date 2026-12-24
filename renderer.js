@@ -7554,13 +7554,13 @@ function renderGpCost() {
     const p = gpPrices[it.key];
     return gpHasPrice(it.key) ? `
       <div class="gp-cost-row" data-key="${escapeHtml(it.key)}">
-        <span class="gp-name gp-goto" title="${I18N.tA('gp.013', {1: escapeHtml(it.key)})}">${escapeHtml(it.key)}</span>
+        <span class="gp-name gp-goto" title="${I18N.tA('gp.013', {1: escapeHtml(it.key)})}">${gpCircleHtml(it.key, it.name)}<span>${escapeHtml(it.key)}</span></span>
         <span class="gp-unit">${gpMoneyHtml(p)}</span>
         <span class="gp-times">× ${it.qty}</span>
         <span class="gp-line">${gpMoneyHtml(p * it.qty)}</span>
       </div>` : `
       <div class="gp-cost-row missing" data-key="${escapeHtml(it.key)}">
-        <span class="gp-name gp-goto" title="${I18N.tA('gp.013', {1: escapeHtml(it.key)})}">${escapeHtml(it.key)}</span>
+        <span class="gp-name gp-goto" title="${I18N.tA('gp.013', {1: escapeHtml(it.key)})}">${gpCircleHtml(it.key, it.name)}<span>${escapeHtml(it.key)}</span></span>
         <span class="gp-missing">${I18N.t('pdf.030')}</span>
         <span class="gp-times">× ${it.qty}</span>
         <span class="gp-missing">—</span>
