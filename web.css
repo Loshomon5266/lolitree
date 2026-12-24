@@ -325,6 +325,10 @@
   #gp-cost-list .gp-cost-row > :nth-child(2) { text-align: left; padding-left: 38px; }
 }
 
+.tree-item-badge { position: absolute; top: 28px; left: calc(50% + 10px); height: 20px; padding: 0 5px 0 2px; border-radius: 10px; z-index: 2; display: flex; align-items: center; gap: 2px; background: #0a1525; border: 1px solid rgba(34, 211, 238, 0.5); color: #fde047; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
+.tree-item-badge img { width: 16px; height: 16px; object-fit: contain; }
+.tree-item-badge ~ .tree-route-btn { top: 6px; left: calc(50% + 30px); }
+
 /* 聖誕節動效（snow.js）：黑夜背景取代星點連線 */
 /* body 原本的底色和格線會蓋住後面的夜空畫布（z-index -1），改由畫布畫 */
 html { background: #02050e; }

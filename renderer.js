@@ -2182,6 +2182,24 @@ function renderTreeCanvas() {
     }
   });
 
+  // 每個子節點在上一層公式裡要用的階具
+  const mixItems = new Map();
+  nodes.forEach(n => {
+    const groups = n.monster && n.monster.formula_groups;
+    if (!groups || !n.children || n.children.length !== 2) return;
+    const same = (g) => g && g.length === 2 && g.every((x, i) => x.name.toLowerCase() === String(n.children[i].petName).toLowerCase());
+    const group = same(groups[n.selectedFormulaIndex]) ? groups[n.selectedFormulaIndex] : groups.find(same);
+    if (group) n.children.forEach((c, i) => { if (group[i].mix_item_name) mixItems.set(c.nodePath, group[i]); });
+  });
+  const mixBadge = (ing) => {
+    if (!ing) return '';
+    const icon = /^https:\/\//.test(ing.mix_item_icon) ? ing.mix_item_icon : '';
+    const num = parseInt(pmMixItemGrade(ing), 10);
+    const tier = num ? num + (['st', 'nd', 'rd'][num - 1] || 'th') : '';
+    if (!icon && !tier) return '';
+    return `<span class="tree-item-badge" title="${I18N.tA('pm.026', {1: escapeHtml(ing.mix_item_name)})}">${icon ? `<img src="${escapeHtml(icon)}" alt="" onerror="this.style.display='none'">` : ''}${tier}</span>`;
+  };
+
   // Render HTML Node Elements
   nodes.forEach(node => {
     const nodeEl = document.createElement('div');
@@ -2213,6 +2231,7 @@ function renderTreeCanvas() {
       <div class="tree-node-circle ${dropableClass} ${collapsedClass} ${petDone ? 'done-pet' : ''}" title="${node.cycle ? CYCLE_TITLE : circleTitle}">
         <img src="${imgUrl}" onerror="this.src='database/photo/class/dragon.gif'">
       </div>
+      ${mixBadge(mixItems.get(node.nodePath))}
       ${node.enhance ? `<span class="enh-badge" title="${I18N.tA('fusion.024', {1: node.enhance.tier, 2: node.enhance.mult, 3: node.enhance.stones, 4: UPGRADE_STONE.name, 5: node.enhance.mult})}">×${node.enhance.mult}</span>` : ''}
       ${boundPm ? ('<button class="tree-find-btn" title="' + I18N.tA('fusion.025') + '' + '"><i class="bi bi-search"></i></button>') : ''}
       ${node.routeExpanded ? `<span class="route-badge" title="${I18N.tA('fusion.026', {1: node.selectedFormulaIndex + 1})}"><i class="bi bi-signpost-split"></i></span>` : ''}
