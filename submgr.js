@@ -583,6 +583,7 @@ function subPickStart() {
   if (!smRoot()) return;
   Object.assign(subPick, { on: true, from: null, rootId: smRoot().id });
   subPick.sel.clear();
+  document.body.classList.add('sm-picking'); // 管理器先讓開，合成樹上也能按右鍵選
   const side = document.querySelector('.hud-side-closed > .hud-side-toggle'); // 右欄收合中：打開
   if (side) side.click();
   smEl('sm-pick').classList.add('active');
@@ -592,6 +593,7 @@ function subPickStart() {
   if (sec) scrollListTo(materialsListContainer, sec);
 }
 function subPickEnd() {
+  document.body.classList.remove('sm-picking');
   Object.assign(subPick, { on: false, from: null });
   subPick.sel.clear();
   smEl('sm-pick').classList.remove('active');
@@ -618,9 +620,9 @@ function subPickPositions(root) {
   return map;
 }
 
-// 選取的寵物 → 要建立的位置（在另一個選到的位置底下的不建）
+// 選取的位置 → 要建立的位置（在另一個選到的位置底下的不建）
 function subPickJobs() {
-  const paths = [...subPick.sel].flatMap(p => (subPick.map.get(p) || { nodes: [] }).nodes).sort(subPathCompare);
+  const paths = [...subPick.sel].sort(subPathCompare);
   const jobs = [];
   let covered = 0;
   paths.forEach(p => { if (jobs.some(q => p.startsWith(q + '-'))) covered++; else jobs.push(p); });
@@ -635,12 +637,13 @@ function subPickDecorate() {
     subPick.sel.clear();
     subPick.from = null;
     subPick.rootId = root ? root.id : null;
-    if (!root) { subPick.on = false; smEl('sm-pick').classList.remove('active'); }
+    if (!root) { subPick.on = false; smEl('sm-pick').classList.remove('active'); document.body.classList.remove('sm-picking'); }
   }
   bar.classList.toggle('hidden', !subPick.on);
   if (!subPick.on) return;
   subPick.map = subPickPositions(root);
-  subPick.sel.forEach(p => { if (!(subPick.map.get(p) || { nodes: [] }).nodes.length) subPick.sel.delete(p); });
+  const usablePaths = new Set([...subPick.map.values()].flatMap(it => it.nodes));
+  subPick.sel.forEach(p => { if (!usablePaths.has(p)) subPick.sel.delete(p); });
   subPickRows().forEach(row => {
     const it = subPick.map.get(row.dataset.pet) || { nodes: [], why: I18N.t('sub.055') };
     if (!row.querySelector('.pick-box')) row.querySelector('.material-item-left').insertAdjacentHTML('afterbegin', '<span class="pick-box"></span>');
@@ -649,17 +652,31 @@ function subPickDecorate() {
   });
   subPickPaint();
 }
+const subPickPaths = (pet) => (subPick.map.get(pet) || { nodes: [] }).nodes;
+function subPickState(pet) {
+  const all = subPickPaths(pet), n = all.filter(p => subPick.sel.has(p)).length;
+  return !n ? 'none' : n === all.length ? 'all' : 'part';
+}
+// 合成樹上：選到的位置框起來（樹重畫後也要補上）
+function subPickTreePaint() {
+  document.querySelectorAll('#tree-nodes-container .tree-node-element').forEach(el => el.classList.toggle('pick-sel', subPick.on && subPick.sel.has(el.dataset.path)));
+}
 const subPickRows = () => { const sec = subPickSection(); return sec ? [...sec.querySelectorAll('.material-item-row')] : []; };
 
 function subPickPaint() {
   subPickRows().forEach(row => {
-    row.classList.toggle('pick-on', subPick.sel.has(row.dataset.pet));
+    const st = subPickState(row.dataset.pet);
+    row.classList.toggle('pick-on', st === 'all');
+    row.classList.toggle('pick-part', st === 'part'); // 只選了這種寵物的部分位置（在樹上右鍵選的）
     row.classList.toggle('pick-start', subPick.from === row);
   });
   const { jobs, covered } = subPickJobs();
-  smEl('sub-pick-info').textContent = subPick.sel.size ? I18N.t('sub.059', {1: subPick.sel.size, 2: jobs.length, 3: covered ? I18N.t('sub.058', {1: covered}) : ''}) : I18N.t('sub.060');
+  const kinds = [...subPick.map.keys()].filter(k => subPickState(k) !== 'none').length;
+  subPickTreePaint();
+  smEl('sub-pick-info').textContent = subPick.sel.size ? I18N.t('sub.059', {1: kinds, 2: jobs.length, 3: covered ? I18N.t('sub.058', {1: covered}) : ''}) : I18N.t('sub.060');
   smEl('sub-pick-go').textContent = jobs.length ? I18N.t('sub.026', {1: jobs.length}) : I18N.t('sub.012');
   smEl('sub-pick-go').disabled = !jobs.length;
+  smEl('sub-pick-add').disabled = !jobs.length;
   smEl('sub-pick-clear').disabled = !subPick.sel.size;
 }
 
@@ -673,7 +690,8 @@ function setupSubPick() {
     e.stopPropagation();
     if (!usable(row)) return;
     subPick.from = null;
-    if (!subPick.sel.delete(row.dataset.pet)) subPick.sel.add(row.dataset.pet);
+    const drop = subPickState(row.dataset.pet) === 'all';
+    subPickPaths(row.dataset.pet).forEach(p => (drop ? subPick.sel.delete(p) : subPick.sel.add(p)));
     subPickPaint();
   }, true);
   materialsListContainer.addEventListener('contextmenu', (e) => {
@@ -682,14 +700,36 @@ function setupSubPick() {
     e.preventDefault();
     if (!subPick.from || !subPick.from.isConnected) { subPick.from = row; subPickPaint(); return; }
     const rows = subPickRows(), a = rows.indexOf(subPick.from), b = rows.indexOf(row);
-    rows.slice(Math.min(a, b), Math.max(a, b) + 1).filter(usable).forEach(r => subPick.sel.add(r.dataset.pet));
+    rows.slice(Math.min(a, b), Math.max(a, b) + 1).filter(usable).forEach(r => subPickPaths(r.dataset.pet).forEach(p => subPick.sel.add(p)));
     subPick.from = null;
     subPickPaint();
   });
+  // 合成樹上按右鍵：選取／取消這一個位置（取代平常的右鍵選單）
+  const tree = document.getElementById('tree-nodes-container');
+  tree.addEventListener('contextmenu', (e) => {
+    const el = e.target.closest('.tree-node-element');
+    if (!subPick.on || !el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.querySelector('.tree-ctx-menu')?.remove();
+    const path = el.dataset.path;
+    if (subPick.sel.delete(path) || [...subPick.map.values()].some(it => it.nodes.includes(path) && subPick.sel.add(path))) { subPickPaint(); return; }
+    let node = synthTreeData(smRoot());
+    for (const seg of path.split('-').slice(1)) node = node && node.children[Number(seg)];
+    smEl('sub-pick-info').textContent = I18N.t('sub.057', {1: (node && subListEligible(node)) || I18N.t('sub.054')});
+  }, true);
+  new MutationObserver(subPickTreePaint).observe(tree, { childList: true });
   smEl('sub-pick-bottom').addEventListener('change', (e) => { subPick.bottom = e.target.checked; subPickDecorate(); });
-  smEl('sub-pick-all').addEventListener('click', () => { subPickRows().filter(usable).forEach(r => subPick.sel.add(r.dataset.pet)); subPickPaint(); });
+  smEl('sub-pick-all').addEventListener('click', () => { subPickRows().filter(usable).forEach(r => subPickPaths(r.dataset.pet).forEach(p => subPick.sel.add(p))); subPickPaint(); });
   smEl('sub-pick-clear').addEventListener('click', () => { subPick.sel.clear(); subPick.from = null; subPickPaint(); });
   smEl('sub-pick-cancel').addEventListener('click', subPickEnd);
+  // 加入：只放進子樹管理器清單（待生成），之後要用時再生成
+  smEl('sub-pick-add').addEventListener('click', () => {
+    const rootId = subPick.rootId, fails = subPickJobs().jobs.map(path => subListAdd(rootId, path)).filter(r => !r.ok);
+    subPickEnd();
+    openSubManager();
+    if (fails.length) showAppDialog(fails[0].reason);
+  });
   smEl('sub-pick-go').addEventListener('click', () => {
     const jobs = subPickJobs().jobs.map(path => ({ ownerId: subPick.rootId, path }));
     subPickEnd();

@@ -329,6 +329,54 @@
 .tree-item-badge img { width: 16px; height: 16px; object-fit: contain; }
 .tree-item-badge ~ .tree-route-btn { top: 6px; left: calc(50% + 30px); }
 
+/* ---------- GP 公式比對加強（gp-plus.js） ---------- */
+/* 公式卡展開後很長，整張放大會把標題推出可捲動範圍（回不去）：卡片不放大，標題固定在上方 */
+html .gp-cmp-card:hover { scale: none !important; }
+.gp-cmp-card:has(.gp-cmp-mats) > .gp-cmp-head { position: sticky; top: 0; z-index: 3; background: #0b1626; }
+.gp-cmp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 8px 8px; }
+.gp-cmp-acts button { font-size: 0.74rem; padding: 4px 8px; }
+.gp-cmp-acts button:disabled { opacity: 0.45; cursor: default; }
+.gp-cmp-adjusted { color: #c4b5fd; font-size: 0.74rem; font-weight: 700; }
+
+/* 浮動合成樹：原本的合成樹工作區整個浮在公式比對上面 */
+#gp-cmp-depth { display: none; } /* 層數照合成樹；要改在浮動合成樹裡改 */
+.gpt-head, .gpt-back.hidden { display: none; }
+.gpt-back { position: fixed; inset: 0; z-index: 940; background: rgba(2, 8, 18, 0.72); }
+#view-fusion.tab-view.gpt-float { display: flex; flex-direction: column; position: fixed; z-index: 950; inset: 4vh 3vw; margin: 0; padding: 0 10px 10px; gap: 8px; overflow: hidden;
+  background: #07101d; border: 1px solid rgba(34, 211, 238, 0.6); border-radius: 12px; box-shadow: 0 0 36px rgba(34, 211, 238, 0.3), 0 18px 60px rgba(0, 0, 0, 0.65); }
+#view-fusion.gpt-float .gpt-head { display: block; flex: none; align-self: stretch; width: 100%; }
+#view-fusion.gpt-float > .fusion-top-bar, #view-fusion.gpt-float > .fusion-tabs-bar, #view-fusion.gpt-float .tree-find-btn, #view-fusion.gpt-float #btn-import-tree-list { display: none !important; }
+#view-fusion.gpt-float > .fusion-workspace { flex: 1; min-height: 0; }
+.gpt-title { display: flex; align-items: center; gap: 8px; padding: 9px 4px 7px; border-bottom: 1px solid var(--border-color); }
+.gpt-title b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpt-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; padding: 4px 10px; font-size: 1rem; }
+.gpt-x:hover { color: #fff; }
+.gpt-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 4px 0; font-size: 0.8rem; }
+.gpt-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--text-muted); }
+.gpt-sum b { color: #facc15; font-size: 1.05rem; }
+.gpt-sum .miss { color: #fbbf24; }
+.gpt-sum em { font-style: normal; font-weight: 700; }
+.gpt-sum em.down { color: #4ade80; }
+.gpt-sum em.up { color: #f87171; }
+.gpt-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.gpt-tools button:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 760px) {
+  body.gpt-open .m-ball { display: none; }
+  #view-fusion.tab-view.gpt-float { inset: 0; height: 100dvh !important; max-height: none !important; border-radius: 0; overflow-y: auto; }
+}
+
+/* 頁首的「使用教學」是連結，外觀比照其他按鈕 */
+a.tip-toggle#btn-guide { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
+
+/* ---------- 子樹「選擇寵物」：清單或合成樹右鍵都能選（sub-pick.js） ---------- */
+body.sm-picking #sub-window { visibility: hidden; } /* 管理器先讓開，看得到整棵合成樹 */
+.tree-node-element.pick-sel .tree-node-circle { outline: 3px solid #facc15; outline-offset: 3px; box-shadow: 0 0 18px #facc15; }
+.pick-part .pick-box::before { content: '–'; background: rgba(250, 204, 21, 0.45); border-color: #facc15; }
+.sub-pick-acts { flex-wrap: wrap; }
+.sub-pick-add { margin-left: auto; border-color: #facc15; color: #facc15; }
+.sub-pick-add:disabled { opacity: 0.4; cursor: not-allowed; }
+.sub-pick-add + .sub-pick-go { margin-left: 0; }
+
 /* 聖誕節動效（snow.js）：黑夜背景取代星點連線 */
 /* body 原本的底色和格線會蓋住後面的夜空畫布（z-index -1），改由畫布畫 */
 html { background: #02050e; }

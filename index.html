@@ -5,7 +5,7 @@
   <link rel="icon" href="icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Loli Tree ~~ Mixmaster wiki</title>
-  <link rel="stylesheet" href="index.css?v=ac96a255cc">
+  <link rel="stylesheet" href="index.css?v=01a9894279">
   <!-- Google Fonts: Outfit & Noto Sans TC -->
   <!-- 字型與圖示放在程式內（npm 套件），不從網路載入；中文使用系統字型（微軟正黑體） -->
   <link rel="stylesheet" href="vendor/@fontsource/orbitron/600.css">
@@ -17,8 +17,8 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="vendor/bootstrap-icons/font/bootstrap-icons.min.css">
   <!-- HUD 主題（蓋在 index.css 之上，須放在最後） -->
-  <link rel="stylesheet" href="hud.css?v=ac96a255cc">
-  <link rel="stylesheet" href="web.css?v=ac96a255cc">
+  <link rel="stylesheet" href="hud.css?v=01a9894279">
+  <link rel="stylesheet" href="web.css?v=01a9894279">
 </head>
 <body>
 
@@ -67,6 +67,10 @@
           <span id="motion-label" data-i18n="motion.full">全開</span>
         </div>
         <!-- 使用說明：平常只顯示圖示，點擊後在各區域旁顯示說明對話框（不擋操作） -->
+        <div class="header-btn">
+          <a id="btn-guide" class="tip-toggle" href="guide.html" target="_blank" rel="noopener" title="使用教學" data-i18n-title="header.guide"><i class="bi bi-book"></i></a>
+          <span data-i18n="header.guide">使用教學</span>
+        </div>
         <div class="header-btn">
           <button id="btn-tips" class="tip-toggle" title="使用說明" data-i18n-title="header.tips.tip"><i class="bi bi-lightbulb"></i></button>
           <span>Tip</span>
@@ -389,12 +393,13 @@
             <!-- 選擇寵物生成子樹（子樹管理器按「選擇寵物」時出現） -->
             <div class="sub-pick-bar hidden" id="sub-pick-bar">
               <div class="sub-pick-info" id="sub-pick-info"></div>
-              <div class="sub-pick-tip" data-i18n="fusion.098">左鍵單選；右鍵點兩格，中間的全部選取</div>
+              <div class="sub-pick-tip" data-i18n="gpp.picktip">清單：左鍵單選，右鍵點兩格選中間全部。合成樹：對寵物按右鍵選那一個位置</div>
               <label><input type="checkbox" id="sub-pick-bottom"> <span data-i18n="fusion.099">只限最下層的位置</span></label>
               <div class="sub-pick-acts">
                 <button class="canvas-btn" id="sub-pick-all" data-i18n="fusion.100">全選</button>
                 <button class="canvas-btn" id="sub-pick-clear" data-i18n="track.053">清除</button>
                 <button class="canvas-btn" id="sub-pick-cancel" data-i18n="fusion.101">結束</button>
+                <button class="canvas-btn sub-pick-add" id="sub-pick-add" title="只加入子樹管理器，稍後再生成" data-i18n-title="gpp.pickaddtip" data-i18n="gpp.pickadd">加入</button>
                 <button class="canvas-btn sub-pick-go" id="sub-pick-go" data-i18n="sub.012">生成</button>
               </div>
             </div>
@@ -800,19 +805,20 @@
   </div>
 
   <!-- Load logic -->
-  <script src="i18n.js?v=ac96a255cc"></script>
-  <script src="web-bridge.js?v=ac96a255cc"></script>
-  <script src="renderer.js?v=ac96a255cc"></script>
-  <script src="submgr.js?v=ac96a255cc"></script>
-  <script src="subnav.js?v=ac96a255cc"></script>
-  <script src="gp.js?v=ac96a255cc"></script>
-  <script src="tracker.js?v=ac96a255cc"></script>
-  <script src="notes.js?v=ac96a255cc"></script>
+  <script src="i18n.js?v=01a9894279"></script>
+  <script src="web-bridge.js?v=01a9894279"></script>
+  <script src="renderer.js?v=01a9894279"></script>
+  <script src="submgr.js?v=01a9894279"></script>
+  <script src="subnav.js?v=01a9894279"></script>
+  <script src="gp.js?v=01a9894279"></script>
+  <script src="tracker.js?v=01a9894279"></script>
+  <script src="gp-plus.js?v=01a9894279"></script>
+  <script src="notes.js?v=01a9894279"></script>
   <!-- HUD 動效層（須在 renderer.js 之後） -->
-  <script src="hud.js?v=ac96a255cc"></script>
-  <script src="motion.js?v=ac96a255cc"></script>
-  <script src="i18n-refresh.js?v=ac96a255cc"></script>
-  <script src="mobile.js?v=ac96a255cc"></script>
-  <script src="snow.js?v=ac96a255cc"></script>
+  <script src="hud.js?v=01a9894279"></script>
+  <script src="motion.js?v=01a9894279"></script>
+  <script src="i18n-refresh.js?v=01a9894279"></script>
+  <script src="mobile.js?v=01a9894279"></script>
+  <script src="snow.js?v=01a9894279"></script>
 </body>
 </html>

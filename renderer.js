@@ -2242,30 +2242,7 @@ function renderTreeCanvas() {
       <div class="tree-node-label">${levelStr} ${escapeHtml(petDisplayName(node.petName))}${node.nodePath === '0' && activeTab.targetQty > 1 ? ` <b class="target-qty-tag">×${activeTab.targetQty}</b>` : ''}</div>
     `;
 
-    // 右鍵：子合成樹的建立／前往／關閉
-    nodeEl.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const items = [];
-      if (node.subtreeId) {
-        items.push({ label: I18N.t('fusion.034'), run: () => switchSynthTab(node.subtreeId) });
-        items.push({ label: I18N.t('fusion.035'), run: () => subMgrClose([node.subtreeId]) });
-      } else if (node.nodePath === '0') {
-        items.push({ label: I18N.t('fusion.036'), disabled: true });
-      } else if (node.cycle) {
-        items.push({ label: I18N.t('fusion.037'), disabled: true });
-      } else if (!node.hasFormula) {
-        items.push({ label: I18N.t('fusion.038'), disabled: true });
-      } else {
-        items.push({ label: activeTab.parentId ? I18N.t('fusion.039') : I18N.t('fusion.040'), run: () => openSubWindow(createSubSynthesisTab(activeTab, node).id) });
-        if ((activeTab.subList || []).some(x => x.path === node.nodePath && x.name === node.petName)) {
-          items.push({ label: I18N.t('fusion.041'), run: () => { subListRemove(activeTab.id, node.nodePath, node.petName); renderSubManager(); } });
-        } else {
-          items.push({ label: I18N.t('fusion.042'), run: () => { const r = subListAdd(activeTab.id, node.nodePath); if (!r.ok) showAppDialog(r.reason); else openSubManager(); } });
-        }
-      }
-      openSynthCtxMenu(e, items);
-    });
+    nodeEl.addEventListener('contextmenu', (e) => e.preventDefault()); // 右鍵只用在子樹管理器的「選擇寵物」
 
     // Click switch button ⇄ handler
     if (node.hasMultipleFormulas && !node.subtreeId) {
@@ -7753,7 +7730,7 @@ const __mk_TIP_DEFS = () => ({
     { sel: '#view-fusion .canvas-controls', sides: ['bottom', 'right'], title: I18N.t('tip.038'),
       items: [('<b>' + I18N.t('tip.039') + '' + '</b>' + I18N.t('tip.040') + '' + ''), ('' + I18N.t('tip.041') + ' ' + '<b>Enter</b> ' + I18N.t('tip.042') + '' + ''), ('<b>' + I18N.t('tip.043') + '' + '</b>' + I18N.t('tip.044') + '' + ''), ('<b>' + I18N.t('tip.045') + '' + '</b>' + I18N.t('tip.046') + '' + ''), ('<b>' + I18N.t('open.btn.tree') + '' + '</b>' + I18N.t('tip.047') + '' + ''), ('<b>' + I18N.t('tip.048') + '' + '</b>' + I18N.t('tip.049') + '' + ''), ('<b>' + I18N.t('fusion.048') + '' + '</b>' + I18N.t('tip.050') + '' + '')] },
     { sel: '#tree-viewport', sides: ['inside-bottom-left', 'inside-top-left'], title: I18N.t('tip.051'),
-      items: [I18N.t('tip.052'), I18N.t('tip.053'), ('' + I18N.t('tip.054') + '' + '<b>' + I18N.t('fusion.003') + '' + '</b>' + I18N.t('tip.055') + '' + ''), ('<b>' + I18N.t('tip.056') + '' + '</b>' + I18N.t('tip.057') + '' + '')] },
+      items: [I18N.t('tip.052'), I18N.t('tip.053'), ('' + I18N.t('tip.w01') + '' + '<b>' + I18N.t('fusion.048') + '' + '</b>' + I18N.t('tip.w02') + '' + ''), ('<b>' + I18N.t('tip.056') + '' + '</b>' + I18N.t('tip.057') + '' + '')] },
     { sel: '#sub-window', sides: ['inside-top-right', 'inside-bottom-left'], title: I18N.t('fusion.048'),
       items: [I18N.t('tip.058'), I18N.t('tip.059'), ('' + I18N.t('tip.060') + ' ' + '<b>↑↓</b> ' + I18N.t('tip.061') + '' + ''), ('<b>' + I18N.t('tip.062') + '' + '</b>' + I18N.t('tip.063') + '' + ''), ('' + I18N.t('tip.064') + '' + '<b>' + I18N.t('tip.015') + '' + '</b>' + I18N.t('tip.065') + '' + ''), I18N.t('tip.066')] },
     { sel: '#view-fusion .fusion-workspace > .materials-panel', sides: ['inside-top-left', 'left'], title: I18N.t('tip.067'),

@@ -133,7 +133,7 @@ function gpCompareRows(pet, depth, use, qty) {
   if (use && use.synth.routeFavorites && depth === 'tree') rule.routes = use.synth.routeFavorites;
   const picks = { ...formulaFavorites, ...(use ? use.picks : {}) };
   const rows = gpFormulasOf(pet).map((g, i) => {
-    const tree = buildTreeNodeData(pet, 1, '0', picks, { 0: i }, { 0: false }, rule, qty);
+    const tree = gpPlusTree(pet, i, qty) || buildTreeNodeData(pet, 1, '0', picks, { 0: i }, { 0: false }, rule, qty);
     const mats = new Map();
     (function walk(n) {
       if (n.children.length) { n.children.forEach(walk); return; }
@@ -184,6 +184,7 @@ function renderGpCompare() {
         <div class="gp-cmp-cost">${r.missing ? `<small>${I18N.t('gp.050')}</small> ` : ''}<b>${gpMoneyHtml(r.total)}</b></div>
         <div class="gp-cmp-tags"><span>${I18N.t('gp.058', {1: r.i + 1, 2: r.list.length, 3: r.count})}</span>${r.i === now ? ('<span class="now">' + I18N.t('gp.051') + '' + '</span>') : ''}${r === best && rows.length > 1 ? ('<span class="cheap">' + I18N.t('gp.052') + '' + '</span>') : ''}${r.missing ? `<span class="miss">${I18N.t('gp.053', {1: r.missing})}</span>` : ''}${diff ? `<span>${diff}</span>` : ''}</div>
       </div>
+      ${gpPlusActions(pet, r)}
       ${open ? `<div class="gp-cmp-mats">${r.list.map(m => `<div class="gp-cost-row ${m.cost === null ? 'missing' : ''}" data-key="${escapeHtml(m.key)}" data-name="${escapeHtml(m.name)}">
         <span class="gp-name gp-goto" title="${I18N.tA('gp.056', {1: escapeHtml(m.key), 2: m.cost === null ? I18N.t('gp.054') : I18N.t('gp.055')})}">${escapeHtml(m.key)}</span>
         <span class="${m.cost === null ? 'gp-missing' : 'gp-unit'}">${m.cost === null ? I18N.t('pdf.030') : gpMoneyHtml(gpPrices[m.key])}</span>
@@ -191,6 +192,7 @@ function renderGpCompare() {
     </div>`;
   }).join('');
   box.scrollTop = top;
+  gpPlusSync();
 }
 
 function setupGpTabs() {
@@ -246,7 +248,9 @@ function setupGpTabs() {
   };
   list.addEventListener('click', (e) => {
     const head = e.target.closest('.gp-cmp-head'), row = e.target.closest('.gp-cost-row');
-    if (head) toggle(head);
+    const act = e.target.closest('[data-act]');
+    if (act) gpPlusAct(act.dataset.act, Number(act.closest('.gp-cmp-card').dataset.i));
+    else if (head) toggle(head);
     else if (row && e.target.closest('.gp-name')) gpBookAdd(row.dataset.name); // 沒有售價的先加入價格表，並進入售價欄位
   });
   list.addEventListener('keydown', (e) => {
