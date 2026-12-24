@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'FaEZOM7E0WMB8TY1eYMaKhzwO9qNbFhHKfOjPglsuAE=';
-  const APP_DATA_FILE = 'data/app-data.522b44a9a3.bin';
+  const APP_DATA_KEY = 'ao7zlG7233hOWP97JS3VjFC3CTYV9k0zfuBuS7SMjVE=';
+  const APP_DATA_FILE = 'data/app-data.ac96a255cc.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -123,8 +123,8 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=522b44a9a3';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=522b44a9a3';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=ac96a255cc';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=ac96a255cc';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1260;        // 完成動圖的長度（38 格 × 33ms，已去掉第二次跳躍）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
@@ -581,8 +581,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=522b44a9a3');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=522b44a9a3');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=ac96a255cc');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=ac96a255cc');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
@@ -670,4 +670,26 @@ const STORE_VALIDATORS = {
   window.IS_WEB_VERSION = true;
   // 請瀏覽器盡量不要清掉使用者的進度（被拒絕也沒關係）
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* 忽略 */ }
+})();
+
+// 寵物圖載入失敗時自動重試（連線不穩的地區常見）：隔 1、3、8 秒各再抓一次，
+// 都失敗才交回原本的備用圖處理。只管網站自己的 database/photo 圖片
+(() => {
+  const IMG_RETRY_WAIT = [1000, 3000, 8000];
+  const state = new WeakMap(); // img → { url, n }
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG') return;
+    const src = img.getAttribute('src') || '';
+    if (!src.startsWith('database/photo/')) return;
+    const url = src.split('?')[0];
+    let s = state.get(img);
+    if (!s || s.url !== url) state.set(img, s = { url, n: 0 });
+    if (s.n >= IMG_RETRY_WAIT.length) return; // 放行：讓原本的 onerror 換備用圖
+    e.stopImmediatePropagation();
+    const n = ++s.n;
+    setTimeout(() => {
+      if ((img.getAttribute('src') || '').split('?')[0] === url) img.src = url + '?retry=' + n; // 期間換了圖就不動
+    }, IMG_RETRY_WAIT[n - 1]);
+  }, true);
 })();
