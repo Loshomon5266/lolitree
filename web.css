@@ -315,6 +315,12 @@
   #view-monsters .monsters-grid, #view-maps .monsters-grid:not(.map-index-list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* 做寵神器大清單分段（pm-lazy.js） */
+.pm-chunk, .pm-alert-chunks { display: flex; flex-direction: column; flex: none; gap: inherit; }
+
+/* 製作追蹤一次可能有上千列：看不到的列不排版 */
+.track-row { content-visibility: auto; contain-intrinsic-size: auto 92px; }
+
 .gp-cost-row > .gp-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gp-cost-row > .gp-name .pm-mat-circle { flex: none; }
 .gp-cost-row > .gp-name > span { text-align: left; overflow: hidden; text-overflow: ellipsis; }

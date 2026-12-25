@@ -174,7 +174,13 @@
   function flashParts(el, box, duration, anims, at) {
     let count = 0;
     const parts = el.querySelectorAll(SCAN_PARTS);
+    let seenRow = null, seenOff = false;
     for (let i = 0; i < parts.length && i < 600 && count < 90; i++) {
+      const row = parts[i].closest('.track-row, .pm-step, .pm-row, .track-item, .track-line');
+      if (row) {
+        if (row !== seenRow) { seenRow = row; const r = row.getBoundingClientRect(); seenOff = r.bottom < box.top || r.top > box.bottom; }
+        if (seenOff) continue;
+      }
       const p = parts[i].getBoundingClientRect();
       if (!p.width || p.right < box.left || p.left > box.right || p.bottom < box.top || p.top > box.bottom) continue;
       count++;
@@ -925,7 +931,7 @@
     if (info.notComputed) return info.missing ? I18N.t('com.013') : I18N.t('com.014');
     const notes = [];
     if (info.levelUp) notes.push(I18N.t('pm.033', {1: info.actual}));
-    else if (info.belowBase) notes.push(I18N.t('com.015', {1: info.rawActual}));
+    else if (info.belowBase) notes.push(I18N.t('com.015', {1: info.rawActual, 2: info.range.base - info.rawActual}));
     else if (info.real !== undefined && info.real !== info.level) notes.push(I18N.t('com.016', {1: info.real}));
     if (info.potion) notes.push(I18N.t('pm.034'));
     if (info.dropTrain) notes.push(I18N.t('pm.035', {1: info.range.base}));
@@ -1280,7 +1286,7 @@
         const el = now.open.get(s.key), dy = el ? s.rect.top - el.getBoundingClientRect().top : 0;
         if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: 300, delay: 130, easing: EASE, fill: 'backwards' });
       });
-      const left = new Set(now.zones.values());
+      const left = new Set([...work.querySelectorAll('.pm-layer:not(.pm-done-area) .pm-layer-title')].map(t => t.textContent));
       if ([...was.open.keys()].some(k => !now.open.has(k) && !left.has(was.zones.get(k)))) celebrate(panel); // 這個等級區全部合好
     });
   }

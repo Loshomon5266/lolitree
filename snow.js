@@ -212,6 +212,16 @@
     }
   }
 
+  // 量遮擋要問瀏覽器「這一點是誰」，畫面元素多時一次就要好幾毫秒：限制花費（約 3% 時間），輪流量
+  let budget = 8, cursor = 0;
+  function probeSome(dt) {
+    budget = Math.min(8, budget + dt * 30);
+    const list = [...piles.values()].filter(p => p.cols && p.el.isConnected);
+    const one = (p) => { const t = performance.now(); probe(p); p.stale = false; budget -= performance.now() - t; };
+    for (const p of list) { if (budget <= 0) return; if (p.stale) one(p); } // 新出現、移動過的先量
+    for (let n = Math.ceil(list.length / 8); n > 0 && budget > 0; n--) one(list[cursor++ % list.length]);
+  }
+
   function visibleSurfaces() {
     const out = [];
     for (const el of document.querySelectorAll(SURFACES)) {
@@ -229,7 +239,6 @@
     const found = visibleSurfaces(), keep = new Set(found.map(f => f[0]));
     const orphans = [];
     for (const [el, p] of piles) if (!keep.has(el)) { orphans.push(p); piles.delete(el); }
-    piles.forEach(probe); // 定期全部重量一次遮擋
     const redrawing = !!document.querySelector('.hud-scanner');
     for (const [el, r] of found) {
       if (piles.has(el)) continue;
@@ -238,7 +247,7 @@
       const p = k >= 0 ? orphans.splice(k, 1)[0] : { cols: null };
       p.el = el; p.cls = el.className; p.r = r;
       shape(p, r);
-      probe(p);
+      p.stale = true;
       piles.set(el, p);
     }
     piles.forEach(({ cols: c }) => { // 雪面稍微攤平，才不會一撮一撮
@@ -371,7 +380,9 @@
 
   // 掃描線（切頁、換頁、開資料、加入合成樹）：掃到的雪被推走並融化
   const ringSize = new WeakMap();
+  const scannerHosts = document.getElementsByClassName('hud-scanner');
   function scanners() {
+    if (!scannerHosts.length) return;
     document.querySelectorAll('.hud-scanner > i').forEach(beam => {
       const host = beam.parentElement, r = beam.getBoundingClientRect(), h = host.getBoundingClientRect();
       if (host.classList.contains('hud-scanner-radial')) {
@@ -399,21 +410,22 @@
   }
 
   // ---------- 主迴圈 ----------
+  // 每一格都要查的元素用即時集合：畫面元素很多時，每格 querySelector 整頁找一遍很慢
+  const byClass = (name) => document.getElementsByClassName(name);
+  const boots = byClass('hud-boot'), scans = byClass('hud-scanner'), coverSets = ['tip-bubble', 'tip-legend', 'tip-hint', 'hud-card', 'hud-busy'].map(byClass);
   let wasDrawing = false;
-  let frame = 0, last = 0, scanAt = 0, turn = 0, cost = 0;
+  let frame = 0, last = 0, scanAt = 0, cost = 0, scanGap = 400;
   function tick(now) {
     frame = requestAnimationFrame(tick);
     const began = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
-    if (document.querySelector('.hud-boot:not(.out)')) { top.g.clearRect(0, 0, top.cv.width, top.cv.height); return; }
-    if (now - scanAt > 400) { scanAt = now; rescan(); }
+    if ([...boots].some(b => !b.classList.contains('out'))) { top.g.clearRect(0, 0, top.cv.width, top.cv.height); return; }
+    if (now - scanAt > scanGap) { scanAt = now; const t = performance.now(); rescan(); scanGap = Math.max(400, Math.min(4000, (performance.now() - t) * 30)); } // 收集物件很慢時（畫面元素很多）拉長間隔
 
     // 跟著物件走（傾斜、滑移、彈窗飛出、拖曳視窗、捲動）；動得太猛雪會震下來
     let gone = false;
-    turn++;
-    let index = 0;
-    const scanning = !!document.querySelector('.hud-scanner'); // 掃描描繪中：內容一塊一塊出現，每格都要重量
+    const scanning = scans.length > 0; // 掃描描繪中：內容一塊一塊出現，每格都要重量
     for (const [el, p] of piles) {
       if (!el.isConnected) { gone = true; continue; }
       const was = p.r, r = measure(p);
@@ -429,12 +441,13 @@
           if (i % 2 === 0 && p.vis[i]) spray(centerX(p, i), baseY(p, i), h * frac, clamp(-mx * 4, -200, 200), clamp(-my * 2, -120, 60));
         }
       }
-      if (scanning || moved > 1 || (index++ + turn) % 8 === 0) probe(p);
+      if (scanning || moved > 1) p.stale = true;
       // 天上飄下來的雪慢慢堆厚
       if (Math.random() < p.w * dt * DRIFT) add(p, Math.floor(Math.random() * p.cols.length), rand(0.5, 1.3));
     }
-    if (gone) rescan();
-    const drawing = !!document.querySelector('.hud-scanner');
+    if (gone) scanAt = Math.min(scanAt, now - scanGap); // 下一格重新收集
+    probeSome(dt);
+    const drawing = scans.length > 0;
     scanners(); // 掃到的雪先被推開
     if (drawing && !wasDrawing) dropContent();
     if (!drawing && wasDrawing) scanAt = 0; // 描繪完成：下一格就重新收集
@@ -480,7 +493,7 @@
     // 積雪（不吃滑鼠的浮動框，例如使用說明、節點資訊卡：量不到遮擋，直接避開它們的範圍）
     g.globalAlpha = 1;
     g.save();
-    const covers = [...document.querySelectorAll('.tip-bubble, .tip-legend, .tip-hint, .hud-card, .hud-busy.show')]
+    const covers = coverSets.flatMap(set => [...set]).filter(el => !el.classList.contains('hud-busy') || el.classList.contains('show'))
       .map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.width);
     if (covers.length) {
       for (const [, r] of covers) { // 一個一個挖掉，重疊的地方也不會又露出來

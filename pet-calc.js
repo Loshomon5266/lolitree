@@ -108,11 +108,10 @@ function pcRenderResults() {
   petCalc.win.querySelectorAll('.pc-formula').forEach(card => {
     const out = card.querySelector('.pc-res'), c = pcCompute(list[card.dataset.n], card.dataset.n);
     if (!c) { out.innerHTML = ''; return; }
-    // 和做寵神器相同：低於初等時，160 以下可以合成後再練等；更高就合不出來
+    // 低於初始等級：遊戲合得出來，但不能再拿去合成
     const [cls, note] = c.level > m.max_level ? ['bad', I18N.t('pc.over', { 1: m.max_level })]
       : c.level >= m.level ? ['ok', I18N.t('pc.ok')]
-      : pmCanTrainFrom(c.level, { base: m.level, max: m.max_level }) ? ['warn', I18N.t('pc.train', { 1: m.level })]
-      : ['bad', I18N.t('pc.below', { 1: m.level })];
+      : ['bad', I18N.t('pc.below', { 1: m.level - c.level })];
     out.innerHTML = `<em class="${cls}">${note}</em><span class="pc-num"><b class="pc-level">Lv.${c.level}</b><small>${I18N.t('pc.detail', { 1: c.avg, 2: c.bonus })}</small></span>`;
   });
 }

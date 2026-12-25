@@ -6,8 +6,8 @@
 // - 網頁版沒有自動存檔（用「儲存檔案」「開啟存檔」）
 (() => {
   'use strict';
-  const APP_DATA_KEY = 'xdzQ6tPrrOvqEcG1zzuMctWXAVo6gva0Mw8y2J7e9MA=';
-  const APP_DATA_FILE = 'data/app-data.1d25432b0c.bin';
+  const APP_DATA_KEY = 'JfZ34R9TyJwoBCypEvSsGZe/TERp6l6OmfHh4btNJUA=';
+  const APP_DATA_FILE = 'data/app-data.0e0d181362.bin';
   const SETTINGS_KEY = 'lolitree.settings.v1';
 
   // ---------- 使用者資料格式檢查（建置時由 main.js 原樣複製，與桌面版同步） ----------
@@ -123,8 +123,8 @@ const STORE_VALIDATORS = {
   // （showAppDialog 在這段時間被呼叫時由 adopt 接手），看起來是同一個視窗從「儲存中」變成「儲存成功」。
   // 動圖放 assets/saving-loop.(webp|apng|gif)、assets/saving-done.(同左)；沒有就用內建轉圈
   const WebBusy = (() => {
-    const LOOP = 'assets/saving-loop.webp?v=1d25432b0c';   // 讀條動圖（循環播放）
-    const DONE = 'assets/saving-done.webp?v=1d25432b0c';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
+    const LOOP = 'assets/saving-loop.webp?v=0e0d181362';   // 讀條動圖（循環播放）
+    const DONE = 'assets/saving-done.webp?v=0e0d181362';   // 完成動圖（只播一次；每次換一個新的 <img> 才會從頭播）
     const ANIM = '';   // 舊版的單一動畫（沒放上面兩個時才用）
     const DONE_ANIM_MS = 1260;        // 完成動圖的長度（38 格 × 33ms，已去掉第二次跳躍）；沒人接手訊息時，播完才收起
     const MIN_MS = 1000, DONE_MS = 550;
@@ -581,8 +581,8 @@ const STORE_VALIDATORS = {
   }
   // 一鍵產生 PDF：把報表的每個 A4 頁面轉成圖片，組成 PDF 後直接下載（不經過列印視窗）
   async function htmlToPdf(html, filename, onProgress) {
-    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=1d25432b0c');
-    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=1d25432b0c');
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js?v=0e0d181362');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js?v=0e0d181362');
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff;';
     frame.srcdoc = html;
@@ -599,13 +599,31 @@ const STORE_VALIDATORS = {
       frame.style.height = doc.documentElement.scrollHeight + 'px';
       const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
       if (onProgress) onProgress(0, pages.length);
+      // 頁面轉成圖片後，目錄連結和標題位置要另外寫進 PDF
+      const pageOf = (a) => pages.indexOf((doc.getElementById(a.getAttribute('href').slice(1)) || frame).closest('.page')) + 1;
       for (let i = 0; i < pages.length; i++) {
         const canvas = await window.html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
         if (i) pdf.addPage();
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        const box = pages[i].getBoundingClientRect(), mm = 210 / box.width;
+        for (const a of pages[i].querySelectorAll('a[href^="#"]')) {
+          const r = a.getBoundingClientRect(), to = pageOf(a);
+          if (to && r.width) pdf.link((r.left - box.left) * mm, (r.top - box.top) * mm, r.width * mm, r.height * mm, { pageNumber: to });
+        }
         if (onProgress) onProgress(i + 1, pages.length);
         await new Promise(r => setTimeout(r, 0)); // 讓畫面有機會更新
       }
+      // 書籤：目錄頁本身，加上目錄裡的每一項（子樹的章節收在該章底下）
+      const toc = doc.querySelector('.toc-title');
+      if (toc) pdf.outline.add(null, toc.textContent.trim(), { pageNumber: pages.indexOf(toc.closest('.page')) + 1 });
+      let chapter = null;
+      for (const a of doc.querySelectorAll('.toc td:first-child a')) {
+        const to = pageOf(a), sub = a.closest('tr').classList.contains('toc-sub');
+        if (!to) continue;
+        const node = pdf.outline.add(sub ? chapter : null, a.textContent.trim(), { pageNumber: to });
+        if (!sub) chapter = node;
+      }
+      pdf.setDisplayMode(null, null, 'UseOutlines'); // 開檔時直接顯示書籤欄
       pdf.save(filename);
     } finally { frame.remove(); }
   }

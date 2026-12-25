@@ -4128,7 +4128,7 @@ function pmAssignCompute(tab, node, want, r, memo, out, isRoot) {
   const levelUp = canTrain && x < level && pmCanTrainFrom(x, r);
   out[node.path] = {
     level, want, actual: x, levelUp, range: r, ...flags,
-    warn: !r.known || (x !== level && !levelUp) || level > r.max || level < r.base
+    warn: !r.known || (x !== level && !levelUp) || level > r.max || (!isRoot && level < r.base)
   };
 }
 
@@ -4137,7 +4137,7 @@ function pmComputeLevels(tab, memo = {}) {
   const out = {};
   if (!tab || !tab.tree) return out;
   const r = pmPetRange(tab.tree.name);
-  const target = tab.target != null ? Math.max(tab.target, r.base) : r.base; // 預設目標等級為初等，且不得低於初等
+  const target = tab.target == null ? r.base : tab.tree.children.length === 2 ? tab.target : Math.max(tab.target, r.base); // 預設目標等級為初等，且不得低於初等
   pmReach(tab, tab.tree, r, memo);
   pmAssign(tab, tab.tree, target, r, memo, out, true);
   pmVerify(tab.tree, out, true);
@@ -4163,14 +4163,14 @@ function pmVerify(node, out, isRoot) {
   const x = mixResultLevel(a, r0.max, b, r1.max);
   const levelUp = !isRoot && v.level <= pmTrainMax && x < v.level && pmCanTrainFrom(x, r);
   // v84（使用者更正）：合成結果低於初等在遊戲中無法合成 → 顯示與往上計算都以初等為準，仍標紅並註明原本的結果
-  const belowBase = r.known && x < r.base && !levelUp;
+  const belowBase = !isRoot && r.known && x < r.base && !levelUp;
   v.belowBase = belowBase;
   v.rawActual = x;
   v.actual = belowBase ? r.base : x;
   v.levelUp = levelUp;
   v.real = x === v.level || levelUp ? v.level : v.actual;
   v.childShort = out[c0.path].real !== out[c0.path].level || out[c1.path].real !== out[c1.path].level; // 主副寵實際等級不足／超出
-  v.warn = !r.known || (x !== v.level && !levelUp) || v.level > r.max || v.level < r.base; // 用原本的合成結果判斷：低於初等一樣標紅
+  v.warn = !r.known || (x !== v.level && !levelUp) || v.level > r.max || (!isRoot && v.level < r.base); // 用原本的合成結果判斷：低於初等一樣標紅
   return v.real;
 }
 
@@ -4302,14 +4302,16 @@ function pmGroupMembersNow(rootPm) {
 }
 
 // 群組路徑 key 屬於哪個成員
+const pmOwnerCache = new WeakMap(); // members → Map(子樹位置 → 成員編號)
 function pmOwnerIndex(members, map, key) {
-  let best = 0;
-  const formula = PM_FORMULA_MAPS.includes(map);
-  members.forEach((m, i) => {
-    if (!i) return;
-    if ((key.startsWith(m.prefix + '-') || (formula && key === m.prefix)) && m.prefix.length > members[best].prefix.length) best = i;
-  });
-  return best;
+  let at = pmOwnerCache.get(members);
+  if (!at) { at = new Map(members.map((m, i) => [m.prefix, i]).slice(1)); pmOwnerCache.set(members, at); }
+  if (PM_FORMULA_MAPS.includes(map) && at.has(key)) return at.get(key);
+  for (let k = key.lastIndexOf('-'); k > 0; k = key.lastIndexOf('-', k - 1)) {
+    const i = at.get(key.slice(0, k));
+    if (i !== undefined) return i;
+  }
+  return 0;
 }
 
 // 群組推算用的物件（格式與做寵頁籤相同）；沒有子樹時回傳原頁籤本身
@@ -4890,7 +4892,7 @@ function applyPetMakerInputs(inputs, after = renderPetMaker) {
     const isRoot = p === tab.tree.path;
     const node = pmFindNode(tab.tree, p);
     const range = petMakerLevels[p] ? petMakerLevels[p].range : node ? pmPetRange(node.name) : { base: 1, max: Infinity }; // 含上限提升藥水
-    if (raw !== '' && !Number.isNaN(v) && v < range.base) {
+    if (raw !== '' && !Number.isNaN(v) && v < range.base && !(isRoot && node && node.children.length === 2 && v >= 1)) {
       below.push(I18N.t('pm.002', {1: petDisplayName(node.name), 2: range.base}));
       v = range.base; // 每隻寵物不得低於初等
     } else if (raw !== '' && !Number.isNaN(v) && v > range.max) {
@@ -4955,6 +4957,7 @@ function pmApplyAndRefocus(input) {
     const parent = pmFindNode(tab.tree, path.slice(0, path.lastIndexOf('-')));
     if (parent) pmGotoFormula(pmStepKey(parent));
   }
+  pmLazyRow(side, path);
   const next = side.querySelector(`.pm-level-input[data-path="${path}"]`);
   if (!next) return;
   next.focus();
@@ -4983,6 +4986,7 @@ const pmSearchBox = (key) => (pmPane === 'nav' ? pmNav.win.querySelector(`[data-
 // 左區：捲動到指定合成步驟並標示
 function pmGotoFormula(key) {
   const list = pmBox('work', true);
+  pmLazyFill(list, g => g.key === key);
   const step = [...list.querySelectorAll('.pm-step')].find(el => el.dataset.key === key);
   if (!step) return;
   list.querySelectorAll('.pm-step.pm-step-hit').forEach(el => el.classList.remove('pm-step-hit'));
@@ -5559,7 +5563,8 @@ function pmShowLocatePage(page, index) {
 function pmLocateMatches(name) {
   const page = pmLocate && pmLocate.pages && pmLocate.pages[pmLocate.page];
   const material = page ? petMaterialName(name) : name; // 畫面上的強化寵物以本體名稱標記
-  const els = [...document.querySelectorAll('#petmaker-work-list .pm-pet')]
+  const lazy = pmLazyOf(document.getElementById('petmaker-work-list'));
+  const els = (lazy ? pmCellRefs(lazy).map(x => ({ ...x, dataset: { petName: x.name, path: x.path } })) : [...document.querySelectorAll('#petmaker-work-list .pm-pet')])
     .filter(el => el.dataset.petName === material && (!page || page.paths.has(el.dataset.path)));
   if (!pmLocate || !pmLocate.perPet) return els;
   // 搜尋：同一隻寵物（同一個位置）可能同時出現在「當結果」和「當主副寵」兩處，只取第一處
@@ -5583,9 +5588,12 @@ function pmLocatePet(name, perPet = false) {
 function pmNavLocate(name) {
   const list = pmBox('work', true);
   const seen = new Set();
-  const els = [...list.querySelectorAll('.pm-pet')].filter(el => [name, petMaterialName(name)].includes(el.dataset.petName) && !seen.has(el.dataset.path) && seen.add(el.dataset.path));
+  const lazy = pmLazyOf(list);
+  const els = (lazy ? pmCellRefs(lazy).map(x => ({ ...x, dataset: { petName: x.name, path: x.path } })) : [...list.querySelectorAll('.pm-pet')]).filter(el => [name, petMaterialName(name)].includes(el.dataset.petName) && !seen.has(el.dataset.path) && seen.add(el.dataset.path));
   if (!els.length) return;
-  const el = els[(els.findIndex(x => x.classList.contains('locate')) + 1) % els.length];
+  const now = list.querySelector('.pm-pet.locate');
+  const el = pmRefEl(els[(els.findIndex(x => now && x.dataset.path === now.dataset.path) + 1) % els.length]);
+  if (!el) return;
   list.querySelectorAll('.pm-pet.locate').forEach(x => x.classList.remove('locate'));
   el.classList.add('locate');
   const r = el.getBoundingClientRect(), lr = list.getBoundingClientRect();
@@ -5597,7 +5605,8 @@ function pmFocusLocate(scroll) {
   document.querySelectorAll('#petmaker-work-list .pm-pet.locate').forEach(el => el.classList.remove('locate'));
   if (!els.length) { pmClearLocate(); return; }
   pmLocate.index = Math.min(pmLocate.index, els.length - 1);
-  const el = els[pmLocate.index];
+  const el = pmRefEl(els[pmLocate.index]);
+  if (!el) return;
   el.classList.add('locate');
 
   if (scroll) {
@@ -5620,6 +5629,9 @@ function pmFocusLocate(scroll) {
 // 前往左區指定位置的寵物（優先找已完成區），捲到中央並標示
 // preferDone：true（已處理的寵物）優先找已完成區；false 優先找作業區
 function pmGotoPath(path, preferDone = true, mark = null) {
+  const workList = document.getElementById('petmaker-work-list'), holds = (g) => [g.a, g.b, g.node].some(n => n.path === path);
+  pmLazyFill(workList, (g, c) => c.done === preferDone && holds(g));
+  pmLazyFill(workList, (g, c) => c.done !== preferDone && holds(g));
   const cells = [...document.querySelectorAll(`#petmaker-work-list .pm-pet[data-path="${path}"]`)];
   const cell = (mark && cells.find(c => c.querySelector(mark))) || cells.find(c => !!c.closest('.pm-done-area') === preferDone) || cells[0];
   if (!cell) return;
@@ -5880,18 +5892,12 @@ function pmDrawPanels({ view, work, side }) {
       </div>
     </div>`;
 
-  work.innerHTML = pmGroupsByZone(pending).map(z => `
-    <div class="pm-layer">
-      <div class="pm-layer-title">${pmZoneLabel(z.zone)}</div>
-      ${z.groups.map(g => stepHtml(g, false)).join('')}
-    </div>`).join('') + `
-    <div class="pm-layer pm-done-area">
-      <div class="pm-layer-title">${I18N.t('pm.054', {1: finished.reduce((s, g) => s + g.done, 0)})}</div>
-      ${finished.length ? finished.map(g => stepHtml(g, true)).join('') : ('<p class="detail-empty">' + I18N.t('pm.053') + '' + '</p>')}
-    </div>`;
+  const workSections = pmGroupsByZone(pending).map(z => ({ cls: 'pm-layer', title: `<div class="pm-layer-title">${pmZoneLabel(z.zone)}</div>`, items: z.groups, html: g => stepHtml(g, false) }))
+    .concat([{ cls: 'pm-layer pm-done-area', title: `<div class="pm-layer-title">${I18N.t('pm.054', {1: finished.reduce((s, g) => s + g.done, 0)})}</div>`, items: finished, html: g => stepHtml(g, true), empty: ('<p class="detail-empty">' + I18N.t('pm.053') + '' + '</p>'), done: true }]);
 
   // 勾選鈕（滑鼠指著寵物時出現）→ 標記／取消已收集、處理完畢
   const keepScroll = (fn) => { const a = work.scrollTop, b = side.scrollTop; fn(); work.scrollTop = a; side.scrollTop = b; };
+  const bindWork = (work) => {
   pmBindChecks(work, 'pm-check-btn', tab, petMakerCS, el => pmFindNode(tab.tree, el.closest('.pm-pet').dataset.path), () => keepScroll(renderPetMaker));
 
   // 性別鈕 → 下拉選單選擇男／女
@@ -5964,6 +5970,9 @@ function pmDrawPanels({ view, work, side }) {
     }
   });
 
+  };
+  pmLazy(work, workSections, bindWork, 74);
+
   // 表列區：依層數列出目前頁籤的寵物，等級可編輯（按 Enter 套用）
   const rowHtml = (n) => {
     const li = petMakerLevels[n.path];
@@ -5978,12 +5987,12 @@ function pmDrawPanels({ view, work, side }) {
       </div>`;
     }
     const manual = isRoot ? tab.target != null : li.pinned;
-    const actualNote = li.belowBase ? `<div class="pm-row-note">${I18N.t('pm.058', {1: li.rawActual, 2: li.range.base})}</div>`
+    const actualNote = li.belowBase ? `<div class="pm-row-note">${I18N.t('pm.058', {1: li.rawActual, 2: li.range.base - li.rawActual, 3: li.range.base})}</div>`
       : isRoot && li.actual !== li.level ? `<div class="pm-row-note">${I18N.t('pm.059', {1: li.actual})}</div>`
       : li.levelUp ? `<div class="pm-row-levelup">${I18N.t('pm.060', {1: li.actual, 2: li.level})}</div>`
       : (li.actual !== undefined && li.actual > li.level) ? `<div class="pm-row-note">${I18N.t('pm.061', {1: li.actual})}</div>`
       : (li.actual !== undefined && li.actual < li.level) ? `<div class="pm-row-note">${I18N.t('pm.062', {1: li.actual})}</div>`
-      : (li.range.known && li.level < li.range.base) ? `<div class="pm-row-note">${I18N.t('pm.063', {1: li.level, 2: li.range.base})}</div>` : '';
+      : (li.range.known && li.level < li.range.base) ? `<div class="pm-row-note">${I18N.t('pm.063', {1: li.level, 2: li.range.base - li.level})}</div>` : '';
     const verifyNote = li.childShort ? `<div class="pm-row-note">${I18N.t('pm.064')}</div>` : '';
     const badNote = li.badFormula ? `<div class="pm-row-orange">${I18N.t('pm.065', {1: escapeHtml(li.badFormula.join('」、「'))})}</div>` : '';
     const potionNote = (li.potion ? `<div class="pm-row-levelup">${I18N.t('pm.066', {1: li.range.max})}</div>` : '')
@@ -6006,14 +6015,8 @@ function pmDrawPanels({ view, work, side }) {
       </div>`;
   };
 
-  side.innerHTML = depths.map(d => {
-    const rows = byDepth[d].filter(n => !petMakerConsumed.has(n.path));
-    return rows.length ? `
-      <div class="pm-side-layer">
-        <div class="pm-layer-title">${I18N.t('pm.082', {1: d})}</div>
-        ${rows.map(rowHtml).join('')}
-      </div>` : '';
-  }).join('');
+  const sideSections = depths.map(d => ({ cls: 'pm-side-layer', title: `<div class="pm-layer-title">${I18N.t('pm.082', {1: d})}</div>`, items: byDepth[d].filter(n => !petMakerConsumed.has(n.path)), html: rowHtml })).filter(s => s.items.length);
+  const bindSide = (side) => {
 
   // 點擊寵物名稱 → 定位到左區
   side.querySelectorAll('.pm-locatable').forEach(el => {
@@ -6039,7 +6042,11 @@ function pmDrawPanels({ view, work, side }) {
       }
     });
   });
-  [work, side].forEach(pmFastRows);
+  };
+  side._q = '';
+  side._src = sideSections.reduce((s, x) => s + x.items.length, 0) > PM_LAZY_MIN ? { sections: sideSections, bind: bindSide } : null;
+  pmLazy(side, sideSections, bindSide, 34);
+  [work, side].forEach(l => { if (l._lazy) l._rowH = null; else pmFastRows(l); });
 }
 
 let pmMatScope = 'current'; // 材料清單範圍：'current'＝目前頁籤的群組；'all'＝所有做寵頁籤
@@ -6158,6 +6165,7 @@ function pmApplyMatFilter(list = document.getElementById('petmaker-mat-list'), i
 // 等級需求表：依名稱篩選（不分大小寫，重新推算後保留搜尋條件）
 function pmApplySideFilter(side = document.getElementById('petmaker-pet-list'), input = document.getElementById('petmaker-pet-search')) {
   const q = input.value.trim().toLowerCase();
+  if (side._src && side.childElementCount) return pmLazyFilter(side, q, ('<div class="pm-side-empty">' + I18N.t('fusion.001') + '' + '</div>'));
   side.querySelectorAll('.pm-side-layer').forEach(layer => {
     let shown = 0;
     layer.querySelectorAll('.pm-row').forEach(row => {
@@ -6198,11 +6206,11 @@ function pmAlertList(tab, levels) {
     }
     if (li.warn) {
       const msg = !li.range.known ? I18N.t('pm.088')
-        : li.belowBase ? I18N.t('pm.058', {1: li.rawActual, 2: li.range.base})
+        : li.belowBase ? I18N.t('pm.058', {1: li.rawActual, 2: li.range.base - li.rawActual, 3: li.range.base})
         : isRoot && li.actual !== li.level ? I18N.t('pm.059', {1: li.actual})
         : li.actual !== undefined && li.actual < li.level ? I18N.t('pm.062', {1: li.actual})
         : li.actual !== undefined && li.actual > li.level ? I18N.t('pm.061', {1: li.actual})
-        : li.level < li.range.base ? I18N.t('pm.063', {1: li.level, 2: li.range.base})
+        : li.level < li.range.base ? I18N.t('pm.063', {1: li.level, 2: li.range.base - li.level})
         : li.overTrain ? I18N.t('pm.068', {1: li.level, 2: pmTrainMax})
         : I18N.t('pm.089', {1: li.range.base, 2: li.range.max});
       list.push({ ...base, type: 'red', msg: msg + (li.childShort ? I18N.t('pm.090') : '') });
@@ -6302,11 +6310,15 @@ function renderPetMakerAlerts(tab) {
     <button class="pm-alert-item ${a.type}" data-path="${a.path}">${I18N.t('pm.101', {1: a.depth, 2: a.level, 3: escapeHtml(petDisplayName(a.name))})}<span class="pm-alert-msg">${escapeHtml(a.msg)}</span>
       ${a.type === 'orange' ? `<span class="pm-alert-actions"><span class="pm-alert-act" data-act="synth" data-path="${a.path}">${I18N.t('pm.099')}</span><span class="pm-alert-act" data-act="formula" data-path="${a.path}">${I18N.t('pm.100')}</span></span>` : ''}
     </button>`;
+  const alertHead = (x) => (x === reds ? `<div class="pm-alert-group red">${I18N.t('pm.103', {1: reds.length})}</div>` : x === oranges ? `<div class="pm-alert-group orange">${I18N.t('pm.104', {1: oranges.length})}</div>` : `<div class="pm-alert-group yellow">${I18N.t('pm.105', {1: yellows.length})}</div>`);
+  const drawAlerts = () => {
   panel.innerHTML = !list.length ? ('<div class="pm-alert-empty">' + I18N.t('pm.102') + '' + '</div>')
     : (reds.length ? `<div class="pm-alert-group red">${I18N.t('pm.103', {1: reds.length})}</div>${reds.map(itemHtml).join('')}` : '')
     + (oranges.length ? `<div class="pm-alert-group orange">${I18N.t('pm.104', {1: oranges.length})}</div>${oranges.map(itemHtml).join('')}` : '')
     + (yellows.length ? `<div class="pm-alert-group yellow">${I18N.t('pm.105', {1: yellows.length})}</div>${yellows.map(itemHtml).join('')}` : '');
-  panel.querySelectorAll('.pm-alert-item').forEach(el => {
+  };
+  const bind = (root) => {
+  root.querySelectorAll('.pm-alert-item').forEach(el => {
     el.addEventListener('click', () => {
       panel.classList.add('hidden');
       // 練等提醒：停在左區有「合成後升級／使用上限藥水」標示的那一格
@@ -6315,7 +6327,7 @@ function renderPetMakerAlerts(tab) {
     });
   });
   // 橘色警告的按鈕：「切到合成樹」跳到所在頁籤；「換公式」留在目前頁面直接開換公式視窗（面板保持開啟）
-  panel.querySelectorAll('.pm-alert-act').forEach(el => {
+  root.querySelectorAll('.pm-alert-act').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation(); // 不要觸發外層按鈕（那會跳到等級欄）
       if (el.dataset.act === 'formula') { pmOpenFormula(tab, el.dataset.path); return; }
@@ -6323,6 +6335,9 @@ function renderPetMakerAlerts(tab) {
       pmJumpToSynth(tab, el.dataset.path);
     });
   });
+  };
+  if (list.length <= PM_LAZY_MIN) { panel._lazy?.io.disconnect(); panel._lazy = null; drawAlerts(); bind(panel); }
+  else pmLazy(panel, [reds, oranges, yellows].filter(x => x.length).map(x => ({ cls: 'pm-alert-chunks', title: alertHead(x), items: x, html: itemHtml })), bind, 52);
 }
 
 // 做寵清單中的位置 → 擁有它公式的合成樹頁籤與該頁籤中的路徑（子樹錨點的公式在子樹根）
@@ -6423,6 +6438,7 @@ function pmGotoMaterialRow(name) {
 
 function pmGotoLevelRow(path) {
   const list = pmBox('side');
+  pmLazyRow(list, path);
   const input = list.querySelector(`.pm-level-input[data-path="${path}"]`)
     || list.querySelector(`.pm-from-parent[data-path="${path}"]`); // 子樹根沒有輸入框
   if (!input) return false;
@@ -8016,3 +8032,106 @@ document.addEventListener('langchange', () => {
     if (cur) renderMonsterDetailInto(embeddedDetailBody, cur, (petId) => showMonsterDetails(petId));
   } catch (e) { console.error(e); }
 });
+
+// -------------------------------------------------------------
+// 做寵神器大清單：只畫捲到附近的部分（建置時接在 renderer.js 後面）
+// 合成樹很大時，作業區與等級需求表會有上萬列；全部畫出來要幾十萬個元素，整頁會卡住。
+// 超過 PM_LAZY_MIN 列就分段：每段先用空白撐出高度，捲到附近才畫；
+// 搜尋、定位、警示跳轉要找的列，先用資料找到是哪一段再畫出來。
+// -------------------------------------------------------------
+const PM_LAZY_MIN = 150, PM_CHUNK = 20;
+
+// sections: [{ cls, title, items, html(item), empty, done }]；bind(root)：替 root 裡的元素掛事件
+function pmLazy(list, sections, bind, rowPx) {
+  const at = list.scrollTop, old = list._lazy;
+  // 重畫時各段沿用原本的高度，畫面才會停在原位
+  const kept = old ? old.chunks.map(c => (c.el.isConnected ? c.el.offsetHeight : 0)) : [];
+  if (old) {
+    old.io.disconnect();
+    const drawn = old.chunks.filter(c => c.filled && c.el.offsetHeight);
+    rowPx = drawn.length ? drawn.reduce((s, c) => s + c.el.offsetHeight, 0) / drawn.reduce((s, c) => s + c.items.length, 0) : old.px;
+  }
+  list._lazy = null;
+  if (sections.reduce((s, x) => s + x.items.length, 0) <= PM_LAZY_MIN) {
+    list.innerHTML = sections.map(s => `<div class="${s.cls}">${s.title}${s.items.map(s.html).join('') || s.empty || ''}</div>`).join('');
+    bind(list);
+    return;
+  }
+  const chunks = [];
+  list.innerHTML = sections.map(s => {
+    let body = '';
+    for (let i = 0; i < s.items.length; i += PM_CHUNK) {
+      const items = s.items.slice(i, i + PM_CHUNK);
+      const was = old && old.chunks[chunks.length];
+      const h = was && was.items.length === items.length && kept[chunks.length] || Math.round(items.length * rowPx);
+      body += `<div class="pm-chunk" data-c="${chunks.length}" style="height:${h}px"></div>`;
+      chunks.push({ items, html: s.html, done: !!s.done, filled: false });
+    }
+    return `<div class="${s.cls}">${s.title}${body || s.empty || ''}</div>`;
+  }).join('');
+  const state = list._lazy = { chunks, bind, px: rowPx };
+  chunks.forEach(c => { c.state = state; });
+  state.io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) pmFill(state, state.chunks[e.target.dataset.c]); }), { root: list, rootMargin: '700px 0px' });
+  list.querySelectorAll('.pm-chunk').forEach((el, i) => { chunks[i].el = el; state.io.observe(el); });
+  list.scrollTop = at;
+  if (!list.clientHeight) return; // 沒顯示：出現時再畫
+  const box = list.getBoundingClientRect(); // 目前看得到的部分立刻畫好，不閃空白
+  for (const c of chunks) {
+    const r = c.el.getBoundingClientRect();
+    if (r.top > box.bottom + 300) break;
+    if (r.bottom > box.top - 300) pmFill(state, c);
+  }
+  list.scrollTop = at;
+}
+
+function pmFill(state, chunk) {
+  if (!chunk || chunk.filled) return;
+  chunk.filled = true;
+  state.io.unobserve(chunk.el);
+  chunk.el.innerHTML = chunk.items.map(chunk.html).join('');
+  chunk.el.style.height = '';
+  state.bind(chunk.el);
+}
+
+const pmLazyOf = (list) => (list._lazy && list._lazy.chunks.length && list._lazy.chunks[0].el.isConnected ? list._lazy : null);
+
+// 把含有符合項目的那一段（和前後段）畫出來
+function pmLazyFill(list, test) {
+  const state = pmLazyOf(list);
+  if (!state) return;
+  const i = state.chunks.findIndex(c => c.items.some(item => test(item, c)));
+  if (i >= 0) [i - 1, i, i + 1].forEach(n => pmFill(state, state.chunks[n]));
+}
+
+// 作業區裡所有寵物格（依畫面順序），不用先畫出來
+function pmCellRefs(state) {
+  return state.chunks.flatMap(chunk => chunk.items.flatMap(g => [g.a, g.b, g.node].map(n => ({ chunk, path: n.path, name: petMaterialName(n.name) }))));
+}
+function pmRefEl(x) {
+  if (!x || !x.chunk) return x;
+  const state = x.chunk.state, i = state.chunks.indexOf(x.chunk);
+  [i - 1, i, i + 1].forEach(n => pmFill(state, state.chunks[n]));
+  return x.chunk.el.querySelector(`.pm-pet[data-path="${x.path}"]`);
+}
+
+// 等級需求表的搜尋：清單很大時，用資料篩選後重畫
+function pmLazyFilter(side, q, emptyHtml) {
+  if (q === side._q) return;
+  side._q = q;
+  const src = side._src;
+  const hit = (n) => !q || n.name.toLowerCase().includes(q) || petAliasHit(n.name, q) || petDisplayAliasHit(petDisplayName(n.name), q);
+  const sections = src.sections.map(s => ({ ...s, items: s.items.filter(hit) })).filter(s => s.items.length);
+  side.scrollTop = 0;
+  pmLazy(side, sections, src.bind, side._lazy ? side._lazy.px : 34);
+  if (!sections.length) side.innerHTML = emptyHtml;
+}
+
+// 跳到等級需求表的某一列前：被搜尋條件濾掉時清除搜尋，再把那一段畫出來
+function pmLazyRow(list, path) {
+  if (!list._src) return;
+  if (list._q && !list.querySelector(`[data-path="${path}"]`) && !(pmLazyOf(list) || { chunks: [] }).chunks.some(c => c.items.some(n => n.path === path))) {
+    pmSearchBox('side').value = '';
+    pmApplySideFilter(list, pmSearchBox('side'));
+  }
+  pmLazyFill(list, n => n.path === path);
+}
