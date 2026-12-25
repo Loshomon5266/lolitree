@@ -368,6 +368,75 @@ html .gp-cmp-card:hover { scale: none !important; }
 /* 頁首的「使用教學」是連結，外觀比照其他按鈕 */
 a.tip-toggle#btn-guide { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
 
+/* ---------- 寵物計算機（pet-calc.js） ---------- */
+.pc-window { position: fixed; z-index: 960; left: 50%; top: 12vh; translate: -50% 0; width: min(460px, 96vw); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
+  background: #07101d; border: 1px solid rgba(34, 211, 238, 0.6); border-radius: 12px; box-shadow: 0 0 36px rgba(34, 211, 238, 0.3), 0 18px 60px rgba(0, 0, 0, 0.65); color: var(--text-main); }
+.pc-window.hidden, .pc-picker.hidden { display: none; }
+.pc-title { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border-color); }
+.pc-window .pc-title { cursor: move; user-select: none; touch-action: none; }
+.pc-title b { flex: 1; }
+.pc-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; padding: 4px 8px; }
+.pc-x:hover { color: #fff; }
+.pc-body { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.pc-slots { display: flex; align-items: flex-start; gap: 8px; }
+.pc-plus { align-self: center; color: #67e8f9; font-size: 1.3rem; }
+.pc-slot { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; text-align: center; }
+.pc-slot small { font-size: 0.72rem; color: var(--text-muted); }
+.pc-mat small { font-size: 0.72rem; color: var(--text-muted); }
+.pc-mat .pc-potion { color: #c4b5fd; }
+.pc-role { font-size: 0.76rem; font-weight: 800; color: #67e8f9; }
+.pc-face { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed rgba(34, 211, 238, 0.6); background: #0d1c30; color: #67e8f9; font-size: 1.4rem; cursor: pointer; padding: 3px; }
+.pc-face img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.pc-name { font-size: 0.82rem; overflow-wrap: anywhere; }
+.pc-lv { width: 72px; padding: 5px; border-radius: 6px; border: 1px solid var(--border-color); background: #0d1c30; color: inherit; font: inherit; font-size: 0.95rem; text-align: center; }
+.pc-out { display: flex; flex-direction: column; gap: 8px; }
+.pc-hint { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+.pc-formula { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; }
+.pc-mats { display: flex; align-items: stretch; gap: 8px; }
+.pc-mat { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.pc-mat img { width: 44px; height: 44px; object-fit: contain; }
+.pc-mat label { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 0.76rem; }
+.pc-level { color: #facc15; font-size: 1.35rem; }
+.pc-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px 0; border-top: 1px dashed var(--border-color); }
+.pc-res:empty { display: none; }
+.pc-res em { font-style: normal; font-size: 0.76rem; font-weight: 700; }
+.pc-res em.ok { color: #4ade80; }
+.pc-res em.warn { color: #fbbf24; }
+.pc-res em.bad { color: #f87171; }
+.pc-num { display: flex; flex-direction: column; align-items: flex-end; }
+.pc-num small { font-size: 0.68rem; color: var(--text-muted); }
+.pc-picker { position: fixed; inset: 0; z-index: 970; display: flex; align-items: center; justify-content: center; background: rgba(2, 8, 18, 0.72); }
+.pc-picker-win { width: min(860px, 96vw); height: 84vh; display: flex; flex-direction: column; overflow: hidden; background: #07101d; border: 1px solid rgba(34, 211, 238, 0.6); border-radius: 12px; color: var(--text-main); }
+.pc-search { width: min(260px, 50%); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: #0d1c30; color: inherit; font: inherit; }
+.pc-races { flex: none; flex-wrap: wrap; margin: 0; padding: 8px 12px; }
+.pc-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); grid-auto-rows: max-content; gap: 8px; padding: 10px 12px; }
+.pc-grid .pc-hint { grid-column: 1 / -1; }
+.pc-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border-color); background: #0d1c30; color: inherit; cursor: pointer; font: inherit; content-visibility: auto; contain-intrinsic-size: 104px 108px; }
+.pc-card img { width: 56px; height: 56px; object-fit: contain; }
+.pc-card b { font-size: 0.72rem; line-height: 1.2; overflow-wrap: anywhere; }
+.pc-card small { font-size: 0.68rem; color: var(--text-muted); }
+.pc-card.on { border-color: #facc15; background: rgba(250, 204, 21, 0.14); box-shadow: 0 0 10px rgba(250, 204, 21, 0.4); }
+.pc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--border-color); }
+.pc-chosen { flex: 1; font-size: 0.82rem; color: #fde68a; }
+.pc-ok:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 760px) {
+  .pc-window { left: 0; top: 0; translate: none !important; width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
+  .pc-window .pc-title { cursor: default; }
+  .pc-picker-win { width: 100vw; height: 100dvh; border-radius: 0; }
+  body:has(.pc-window:not(.hidden)) .m-ball { display: none; }
+}
+
+/* 頁首多了一顆按鈕：中等寬度時名稱改放在圖示下方，維持一行 */
+.header-btn > span { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1500px) {
+  .header-btn:not(.lang-switch) { flex-direction: column; gap: 2px; }
+  .header-btn > span { font-size: 0.66rem; }
+}
+.pc-ghost { position: fixed; z-index: 975; pointer-events: none; }
+.pc-ghost > * { position: static !important; translate: none !important; transform: none !important; width: 100% !important; height: 100% !important; max-height: none !important; margin: 0 !important; }
+.pc-nano { position: fixed; z-index: 1100; pointer-events: none; }
+canvas.pc-nano:not([style]) { left: 0; top: 0; width: 100%; height: 100%; }
+
 /* ---------- 子樹「選擇寵物」：清單或合成樹右鍵都能選（sub-pick.js） ---------- */
 body.sm-picking #sub-window { visibility: hidden; } /* 管理器先讓開，看得到整棵合成樹 */
 .tree-node-element.pick-sel .tree-node-circle { outline: 3px solid #facc15; outline-offset: 3px; box-shadow: 0 0 18px #facc15; }

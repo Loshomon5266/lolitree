@@ -42,7 +42,7 @@
     return cv;
   });
   // 展開用的遮罩：已經亮起的格子才看得到視窗。用遮罩不用裁切（裁切掉的地方點不到，會點到後面的合成樹）
-  document.body.insertAdjacentHTML('beforeend', `<svg class="track-glitch-def" aria-hidden="true">${['sub-window', 'pm-nav', 'track-nav'].map(id =>
+  document.body.insertAdjacentHTML('beforeend', `<svg class="track-glitch-def" aria-hidden="true">${['sub-window', 'pm-nav', 'track-nav', 'pc-window'].map(id =>
     `<mask id="hex-${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="6000" height="6000"><path fill="#fff"/></mask>`).join('')}</svg>`);
   const HEX = Array.from({ length: 6 }, (_, k) => [Math.sin(Math.PI / 3 * k), -Math.cos(Math.PI / 3 * k)]); // 尖端朝上，由上方頂點順時針
   const hexPath = (x, y, r) => 'M' + HEX.map(([a, b]) => `${(x + a * r).toFixed(1)} ${(y + b * r).toFixed(1)}`).join('L') + 'Z';
@@ -161,7 +161,7 @@
     running.set(win, stop);
     setTimeout(() => { if (running.get(win) === stop) stop(); }, HEX_END + 700); // 視窗在背景時畫布不會跑，時間到也要收掉
   }
-  ['sub-window', 'pm-nav', 'track-nav'].forEach(id => {
+  ['sub-window', 'pm-nav', 'track-nav', 'pc-window'].forEach(id => {
     const win = document.getElementById(id);
     let shown = !win.classList.contains('hidden');
     new MutationObserver(() => { // 在畫出來之前執行，不會先閃一下完整的視窗
@@ -172,6 +172,7 @@
     }).observe(win, { attributes: true, attributeFilter: ['class'] });
   });
 
+  window.motionFx = { stage, fxOn }; // pet-calc.js 用
   // ---------- 便利貼刪除：由右往左燒成灰，灰燼被風吹走 ----------
   const BURN = 850, BURN_MAX = 14, ASH_MAX = 1400;
   // 溶解濾鏡：外層的漸層遮罩（透明度）加上雜訊，超過門檻才留下，門檻附近是火邊

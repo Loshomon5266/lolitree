@@ -249,6 +249,7 @@
       const from = indexOfActive(list), to = list.indexOf(tab);
       if (from === to) return null;
       const dir = sideways(to > from);
+      if (tab.closest('.pc-picker')) return () => scanReveal(document.querySelector('.pc-grid'), dir);
       if (tab.classList.contains('race-tab')) return () => scanReveal(byId('monsters-list-container'), dir);
       const section = tab.parentElement.parentElement;
       return () => scanReveal(section.querySelector(`.stat-panel[data-idx="${tab.dataset.idx}"]`), dir);
