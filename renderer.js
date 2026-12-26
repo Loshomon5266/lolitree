@@ -346,6 +346,10 @@ function compileAndLoadMonstersData() {
     }
   });
   virtualEnhanced.forEach(m => { nameToMonsterMap[m.name.toLowerCase()] = m; });
+  enhancedOldNames.forEach(([old, m]) => {
+    if (!nameToMonsterMap[old]) nameToMonsterMap[old] = m;
+    enhancedPets[old] = enhancedPets[m.name.toLowerCase()];
+  });
 
   return monsters;
 }
@@ -383,11 +387,18 @@ function disambiguateMonsterNames(list) {
 // -------------------------------------------------------------
 const ENHANCE_RULE = { A: { mult: 2, stones: 1 }, B: { mult: 4, stones: 3 } };
 const UPGRADE_STONE = { name: 'Magical Upgrade Stone', icon: 'https://joyplegames.com/_gamedata/mixmaster/data/img/spr/item_icon/230063.webp?v=1' };
+// 公式中的縮寫 → 本體全名（比對用：去掉 (A)／(B) 與空格、轉小寫）
+const ENHANCE_ALIAS = {
+  'minirooft.gen.': 'minirooft.general', 'neominirooft.g': 'neominirooft.g.', 'neominik.garugon': 'neominikinggarugon',
+  'neokingmact': 'neokingmact-bone', 'neokingmint': 'neokingmintclaw', 'neokingguns': 'neokinggunsmash'
+};
+let enhancedOldNames = []; // [公式裡的原名, 對應的強化寵物]
 let enhancedPets = {}; // 強化寵物名稱（小寫）→ { tier, base: 本體名稱 }
 
 // 回傳資料中沒有、只出現在公式裡的強化寵物（另外加入名稱對照，不放進寵物清單）
 function linkEnhancedPets(list) {
   enhancedPets = {};
+  enhancedOldNames = [];
   const suffix = /\(([AB])\)\s*$/i;
   const key = (n) => n.replace(/\s*\([AB]\)/gi, '').replace(/\s+/g, '').toLowerCase();
   const plain = list.filter(m => !suffix.test(m.baseName || m.name));
@@ -406,7 +417,7 @@ function linkEnhancedPets(list) {
   list.forEach(m => (m.formula_groups || []).forEach(g => g.forEach(ing => {
     if (!/\([AB]\)/i.test(ing.name) || enhancedPets[ing.name.toLowerCase()]) return;
     const tier = /\(B\)/i.test(ing.name) ? 'B' : 'A';
-    const k = key(ing.name);
+    const k = Object.hasOwn(ENHANCE_ALIAS, key(ing.name)) ? ENHANCE_ALIAS[key(ing.name)] : key(ing.name);
     let e = enhanced.find(x => x.tier === tier && (x.k === k || key(x.base.name) === k));
     if (!e) {
       const base = plain.find(b => key(b.baseName || b.name) === k);
@@ -416,6 +427,7 @@ function linkEnhancedPets(list) {
       register(v, tier, base);
       e = enhanced[enhanced.length - 1];
     }
+    if (ing.name !== e.m.name) enhancedOldNames.push([ing.name.toLowerCase(), e.m]);
     ing.name = e.m.name;
     ing.img = e.m.img;
   })));
