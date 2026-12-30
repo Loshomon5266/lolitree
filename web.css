@@ -452,6 +452,15 @@ body.sm-picking #sub-window { visibility: hidden; } /* 管理器先讓開，看�
 .sub-pick-add:disabled { opacity: 0.4; cursor: not-allowed; }
 .sub-pick-add + .sub-pick-go { margin-left: 0; }
 
+/* ---------- 大型合成樹畫面的動畫（動效照常播放） ----------
+   2026-12-30 實測：很寬的合成樹再加上每秒 60 格的飄雪與頁首動畫，畫面會間歇整片閃掉。
+   看得到超過 150 個節點的合成樹時（snow.js 加上 fx-big），飄雪改每秒 30 格，頁首動畫降格。 */
+/* 掃光移動整條光，不移動背景圖（後者每一格都要重畫整頁底層） */
+.app-header::before { left: -200%; right: auto; width: 400%; background-size: 50% 100%; animation: tech-scan-x 6s linear infinite; }
+@keyframes tech-scan-x { from { transform: translateX(0); } to { transform: translateX(50%); } }
+html.fx-big .app-header::before { animation-timing-function: steps(90); }
+html.fx-big .helpya-neon b { animation-timing-function: steps(48); }
+
 /* 聖誕節動效（snow.js）：黑夜背景取代星點連線 */
 /* body 原本的底色和格線會蓋住後面的夜空畫布（z-index -1），改由畫布畫 */
 html { background: #02050e; }

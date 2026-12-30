@@ -8,18 +8,34 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #08111f; color: #dbeafe; font-family: "Outfit", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
-  header { position: sticky; top: 0; z-index: 2; background: #07101d; border-bottom: 1px solid #155e75; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  a { color: #a5f3fc; text-decoration: none; }
+  header { position: sticky; top: 0; z-index: 3; background: #07101d; border-bottom: 1px solid #155e75; padding: 8px 16px; display: flex; align-items: center; gap: 10px; }
   header b { color: #67e8f9; font-size: 1.05rem; margin-right: auto; }
-  header a { color: #a5f3fc; text-decoration: none; font-size: 0.85rem; white-space: nowrap; }
-  header a.back { border: 1px solid #22d3ee; border-radius: 8px; padding: 3px 10px; }
-  main { max-width: 1040px; margin: 0 auto; padding: 16px; }
-  h2 { margin: 36px 0 4px; color: #67e8f9; border-left: 4px solid #ff3d81; padding-left: 10px; scroll-margin-top: 90px; }
-  article { margin: 18px 0 30px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 14px; }
-  h3 { margin: 0 0 8px; font-size: 1.02rem; }
-  img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #1e3a52; }
+  header a, header button { font: inherit; font-size: 0.88rem; color: #a5f3fc; background: none; border: 1px solid #22d3ee; border-radius: 8px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  header button.close { border-color: #ff3d81; color: #fff; background: #5b1231; }
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 12px 8px; box-sizing: border-box; border-right: 1px solid #1e3a52; }
+  nav a { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.35; }
+  nav a.on { background: #12334a; color: #fff; font-weight: 700; }
+  i { font-style: normal; flex: none; display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: #155e75; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 24px; text-align: center; }
+  nav a.on i { background: #ff3d81; }
+  main { padding: 16px 22px 60px; max-width: 1040px; }
+  h2 { display: flex; align-items: center; gap: 10px; color: #67e8f9; margin: 8px 0; }
+  h2 i { background: #ff3d81; }
+  h3.sub { color: #fbbf24; margin: 24px 0 8px; }
+  .what { font-size: 1.05rem; margin: 4px 0; }
+  .flow { border-left: 4px solid #22d3ee; background: #0b1626; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .pager a { border: 1px solid #155e75; border-radius: 10px; padding: 8px 16px; }
+  .pager a.go { background: #155e75; color: #fff; font-weight: 700; }
+  video, img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #1e3a52; }
+  video { aspect-ratio: 16 / 10; background: #000; }
+  article { margin: 14px 0 26px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 14px; scroll-margin-top: 64px; }
+  article.hit { border-color: #ff3d81; box-shadow: 0 0 0 2px #ff3d81; }
+  article h3 { margin: 0 0 8px; font-size: 1.02rem; }
   ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n; }
-  li { counter-increment: n; display: flex; gap: 8px; margin: 4px 0; }
-  li::before { content: counter(n); flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #ff3d81; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 22px; text-align: center; }
+  ol li { counter-increment: n; display: flex; gap: 8px; margin: 4px 0; }
+  ol li::before { content: counter(n); flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #ff3d81; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 22px; text-align: center; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
   th, td { border: 1px solid #1e3a52; padding: 8px 10px; text-align: left; vertical-align: top; }
   th { color: #67e8f9; background: #0b1626; }
@@ -28,174 +44,335 @@
   dl::before { content: '⌨ 輸入與操作方式'; grid-column: 1 / -1; color: #67e8f9; font-weight: 700; }
   dt { color: #fbbf24; font-weight: 700; } dd { margin: 0; }
   .note { color: #fbbf24; font-size: 0.9rem; margin: 0 0 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .cards a { display: flex; gap: 10px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 12px; color: #dbeafe; }
+  .cards b { display: block; color: #67e8f9; }
+  .cards span { font-size: 0.85rem; line-height: 1.5; }
+  #q { width: 100%; box-sizing: border-box; font: inherit; color: #fff; background: #0b1626; border: 1px solid #22d3ee; border-radius: 10px; padding: 10px 14px; }
+  .group h3 { color: #fbbf24; margin: 20px 0 6px; }
+  .group ul { columns: 2 320px; margin: 0; padding-left: 18px; }
+  .group li { break-inside: avoid; margin: 3px 0; }
+  @media (max-width: 760px) {
+    .wrap { display: block; }
+    nav { position: static; height: auto; display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e3a52; }
+    nav a { flex: none; }
+    main { padding: 12px; }
+  }
 </style>
 </head>
 <body>
-<header><b>使用教學</b><a href="#start">開始之前</a><a href="#save">重要</a><a href="#dex">一、寵物圖鑑</a><a href="#map">二、地圖資訊</a><a href="#tree">三、寵物合成樹</a><a href="#maker">四、做寵神器</a><a href="#track">五、製作追蹤</a><a href="#gp">六、GP 計算器</a><a class="back" href="index.html">回到網站</a></header>
+<header><b>使用教學</b><a href="#home">總覽</a><a href="#index">功能索引</a><button type="button" class="close">✕ 關閉教學</button></header>
+<div class="wrap">
+<nav><a href="#start" data-nav="start"><i>1</i>認識畫面</a><a href="#dex" data-nav="dex"><i>2</i>查寵物：寵物圖鑑</a><a href="#map" data-nav="map"><i>3</i>找材料：地圖資訊</a><a href="#calc" data-nav="calc"><i>4</i>快速試算：寵物計算機</a><a href="#build" data-nav="build"><i>5</i>建立合成樹</a><a href="#adjust" data-nav="adjust"><i>6</i>調整合成樹</a><a href="#sub" data-nav="sub"><i>7</i>拆出子合成樹</a><a href="#maker" data-nav="maker"><i>8</i>做寵神器：算等級與材料</a><a href="#track" data-nav="track"><i>9</i>製作追蹤：照順序做</a><a href="#gp" data-nav="gp"><i>10</i>GP 計算器：算成本</a><a href="#compare" data-nav="compare"><i>11</i>公式比對：找最省的做法</a><a href="#save" data-nav="save"><i>12</i>存檔與備份</a></nav>
 <main>
-<p>第一次使用請從頭看，尤其是「兩種資料儲存」：合成進度關掉網頁就會消失，要自己存檔。圖上的紅框編號對應圖下方的說明；手機上可雙指放大圖片，或點圖片開原圖。手機版畫面的排列和圖片（電腦版）略有不同：功能切換用畫面上的導覽球，並排的面板改用上方分頁切換。</p>
-<h2 id="start">開始之前：畫面與共用按鈕</h2>
-<p>左邊是六大功能，右上角是每一頁都能用的按鈕。建議順序：寵物合成樹 → 做寵神器 → 製作追蹤 → GP 計算器。</p>
+<section id="home" hidden>
+<h2>照這個順序做，就能做出想要的寵物</h2>
+<p>點任一步看說明與示範影片。只想查某個小功能，用右上角的「功能索引」。圖上的紅框編號對應圖下方的說明；手機版畫面排列和這裡的電腦版略有不同。</p>
+<div class="cards"><a href="#start"><i>1</i><div><b>認識畫面</b><span>左邊切換功能，右上角是每一頁都能用的工具。先認得這些位置，後面就不會迷路。</span></div></a><a href="#dex"><i>2</i><div><b>查寵物：寵物圖鑑</b><span>先找到你想做的那隻寵物，看牠的能力、合成公式，以及能不能直接在地圖上抓到。</span></div></a><a href="#map"><i>3</i><div><b>找材料：地圖資訊</b><span>查每張地圖有哪些怪、掉什麼東西。合成材料要去哪裡抓，就在這裡查。</span></div></a><a href="#calc"><i>4</i><div><b>快速試算：寵物計算機</b><span>只想知道「手上這兩隻現在合得出來嗎」，不必建立整棵樹，用計算機最快。</span></div></a><a href="#build"><i>5</i><div><b>建立合成樹</b><span>選一隻想做的寵物，它需要的材料會一層一層長出來。這棵樹是後面所有功能的基礎。</span></div></a><a href="#adjust"><i>6</i><div><b>調整合成樹</b><span>同一隻寵物常有不只一種合法。換公式、調整展開深度、標記已完成，讓樹符合你的狀況。</span></div></a><a href="#sub"><i>7</i><div><b>拆出子合成樹</b><span>大的合成樹可以把其中幾個分支拆出去，一棵一棵慢慢看。子樹和主樹的資料是連在一起的。</span></div></a><a href="#maker"><i>8</i><div><b>做寵神器：算等級與材料</b><span>照著合成樹，列出每一次合成要用哪兩隻、各要幾等、還要準備哪些材料。</span></div></a><a href="#track"><i>9</i><div><b>製作追蹤：照順序做</b><span>只告訴你「現在先合哪一隻」。合好按勾，下一步自動出現。</span></div></a><a href="#gp"><i>10</i><div><b>GP 計算器：算成本</b><span>填上材料的市價，算出做這隻寵物總共要花多少。價格填一次就會記住。</span></div></a><a href="#compare"><i>11</i><div><b>公式比對：找最省的做法</b><span>把同一隻寵物的每組公式算出成本排在一起，最便宜的排最上面。可以打開浮動合成樹試著調整，不會改到原本的樹。</span></div></a><a href="#save"><i>12</i><div><b>存檔與備份</b><span>合成進度關掉網頁就會消失！離開前一定要存檔。存進度和存設定是兩個不同的按鈕。</span></div></a></div>
+</section>
+<section id="index" hidden>
+<h2>功能索引</h2>
+<input id="q" type="search" placeholder="輸入關鍵字，例如：價格、別名、拖曳">
+<div class="group"><h3>認識畫面</h3><ul><li><a href="#start/s-start-1">畫面配置</a></li><li><a href="#start/s-start-1">六大功能切換</a></li><li><a href="#start/s-start-1">切換語言</a></li><li><a href="#start/s-start-1">便利貼：隨處可貼的筆記</a></li><li><a href="#start/s-start-1">寵物計算機：算某隻寵物的合成公式</a></li><li><a href="#start/s-start-1">合成資料存取：儲存／開啟合成樹存檔</a></li><li><a href="#start/s-start-1">使用者設定檔：匯出／匯入價格表、常用公式、別名等</a></li><li><a href="#start/s-start-1">動效強度：覺得卡就調低</a></li><li><a href="#start/s-start-1">Tip：看目前這頁的提示</a></li><li><a href="#start/s-start-1">使用教學：就是這一頁</a></li><li><a href="#start/s-start-2">便利貼</a></li><li><a href="#start/s-start-2">按一下新增一張；按右鍵看清單</a></li><li><a href="#start/s-start-2">拖標題列移動、直接打字；在便利貼上按右鍵調大小、換顏色</a></li><li><a href="#start/s-start-2">便利貼：直接打字就自動存；拖到合成樹上會跟著那隻寵物移動</a></li><li><a href="#start/s-start-4">Tip 使用說明</a></li><li><a href="#start/s-start-4">再按一次或按 Esc 關閉</a></li></ul></div>
+<div class="group"><h3>查寵物：寵物圖鑑</h3><ul><li><a href="#dex/s-dex-1">找寵物</a></li><li><a href="#dex/s-dex-1">輸入名稱、ID 或別名</a></li><li><a href="#dex/s-dex-1">依種族篩選</a></li><li><a href="#dex/s-dex-1">只看地圖上抓得到的</a></li><li><a href="#dex/s-dex-1">搜尋框：打名稱的一部分、ID 或別名，清單即時篩選</a></li><li><a href="#dex/s-dex-2">寵物卡片上的捷徑</a></li><li><a href="#dex/s-dex-2">點卡片看詳細資料</a></li><li><a href="#dex/s-dex-2">$：加入 GP 價格表</a></li><li><a href="#dex/s-dex-2">直接開一棵這隻的合成樹</a></li><li><a href="#dex/s-dex-2">綠色「可掉落」＝能在地圖上抓到</a></li><li><a href="#dex/s-dex-3">寵物詳細資料</a></li><li><a href="#dex/s-dex-3">幫寵物取別名，輸入後按 Enter，以後用別名也搜得到</a></li><li><a href="#dex/s-dex-3">返回清單</a></li><li><a href="#dex/s-dex-3">能力、合成公式、掉落地圖；裡面的寵物和地圖都能再點進去</a></li><li><a href="#dex/s-dex-3">別名：打字後按 Enter；一隻可以加多個</a></li><li><a href="#dex/s-dex-3">名稱片段叫法：例如 neo＝超、garugon＝卡龍，搜「超卡龍」就找得到 Neo Garugon</a></li><li><a href="#dex/s-dex-4">換頁</a></li><li><a href="#dex/s-dex-4">換頁；點頁碼可直接輸入要去第幾頁</a></li><li><a href="#dex/s-dex-4">頁碼：點頁碼格子打數字，按 Enter 跳頁</a></li></ul></div>
+<div class="group"><h3>找材料：地圖資訊</h3><ul><li><a href="#map/s-map-1">三種看法與搜尋</a></li><li><a href="#map/s-map-1">地圖／掉落物／NPC 三種看法</a></li><li><a href="#map/s-map-1">限定搜尋範圍</a></li><li><a href="#map/s-map-1">地圖、怪物、掉落物、NPC、別名都能搜</a></li><li><a href="#map/s-map-1">只看有可掉落寵物的地圖</a></li><li><a href="#map/s-map-1">☆ 加入我的最愛</a></li><li><a href="#map/s-map-1">只看我的最愛</a></li><li><a href="#map/s-map-1">搜尋框：打字即時篩選；左邊選單可限定只搜地圖、怪物、掉落物或 NPC</a></li><li><a href="#map/s-map-2">可掉落寵物地圖</a></li><li><a href="#map/s-map-2">打開後卡片會列出抓得到的寵物</a></li><li><a href="#map/s-map-2">依地圖編號或寵物等級排序</a></li><li><a href="#map/s-map-3">地圖內容</a></li><li><a href="#map/s-map-3">這張地圖的 NPC、怪物和掉落物；點怪物看它的資料</a></li><li><a href="#map/s-map-3">幫地圖取別名</a></li><li><a href="#map/s-map-3">返回清單</a></li><li><a href="#map/s-map-3">地圖別名：打字後按 Enter</a></li><li><a href="#map/s-map-4">依掉落物查</a></li><li><a href="#map/s-map-4">切到掉落物</a></li><li><a href="#map/s-map-4">點一個東西，看哪些怪會掉；也能取別名</a></li><li><a href="#map/s-map-5">查 NPC</a></li><li><a href="#map/s-map-5">切到 NPC</a></li><li><a href="#map/s-map-5">看 NPC 在哪張地圖、哪個座標</a></li></ul></div>
+<div class="group"><h3>快速試算：寵物計算機</h3><ul><li><a href="#calc/s-calc-1">寵物計算機：選寵物</a></li><li><a href="#calc/s-calc-1">依類型篩選</a></li><li><a href="#calc/s-calc-1">用名稱、ID 或別名搜尋</a></li><li><a href="#calc/s-calc-1">左鍵點一下選取想合成的寵物</a></li><li><a href="#calc/s-calc-1">確認：帶入計算機</a></li><li><a href="#calc/s-calc-1">取消</a></li><li><a href="#calc/s-calc-1">怎麼打開：按「寵物計算機」→ 按「＋」</a></li><li><a href="#calc/s-calc-2">寵物計算機：填目前等級</a></li><li><a href="#calc/s-calc-2">點圖示可換寵物</a></li><li><a href="#calc/s-calc-2">填主寵、副寵的目前等級</a></li><li><a href="#calc/s-calc-2">合成等級，以及合不合得出來</a></li><li><a href="#calc/s-calc-2">目前等級：直接打數字就會計算；超出範圍的會改回範圍內。每組公式分開填、分開算</a></li></ul></div>
+<div class="group"><h3>建立合成樹</h3><ul><li><a href="#build/s-tree-1">建立合成樹</a></li><li><a href="#build/s-tree-1">輸入想做的寵物</a></li><li><a href="#build/s-tree-1">點一下就開新頁籤長出合成樹</a></li><li><a href="#build/s-tree-1">新增合成樹：打名稱或別名 → 從下拉清單點選（只打字不點不會建立）</a></li><li><a href="#build/s-tree-2">看懂合成樹</a></li><li><a href="#build/s-tree-2">一個頁籤一棵樹；雙擊改名、× 關閉</a></li><li><a href="#build/s-tree-2">目標寵物。點頭像：展開或收合下面的材料</a></li><li><a href="#build/s-tree-2">這一步要用的合成道具與階級（1st／2nd／3rd）</a></li><li><a href="#build/s-tree-2">這棵樹用到的所有寵物與數量；點一下跳到樹上位置</a></li><li><a href="#build/s-tree-2">專注模式、小地圖、資訊卡</a></li><li><a href="#build/s-tree-enh">紫底＝強化寵物</a></li><li><a href="#build/s-tree-enh">紫底：整條分支都是為了做出這隻強化寵物</a></li><li><a href="#build/s-tree-enh">倍數：(A) 需要本體 2 隻＋強化石 1 顆；(B) 需要本體 4 隻＋強化石 3 顆。下面的材料數量已經乘好</a></li><li><a href="#build/s-tree-enh">合成道具與階級</a></li></ul></div>
+<div class="group"><h3>調整合成樹</h3><ul><li><a href="#adjust/s-tree-btn">寵物上的小按鈕</a></li><li><a href="#adjust/s-tree-btn">左鍵：展開／收合；已拆成子樹的那一格，點了會前往子樹</a></li><li><a href="#adjust/s-tree-btn">放大鏡：到做寵神器找這隻</a></li><li><a href="#adjust/s-tree-btn">鎖頭：固定這個分支的展開狀態</a></li><li><a href="#adjust/s-tree-btn">✔：這隻做好了</a></li><li><a href="#adjust/s-tree-3">工具列</a></li><li><a href="#adjust/s-tree-3">回到原本視角</a></li><li><a href="#adjust/s-tree-3">展開深度</a></li><li><a href="#adjust/s-tree-3">找某隻寵物在樹上的哪裡</a></li><li><a href="#adjust/s-tree-3">逐一找還沒完成的公式</a></li><li><a href="#adjust/s-tree-3">常用公式／常用路線</a></li><li><a href="#adjust/s-tree-3">子樹管理器</a></li><li><a href="#adjust/s-tree-3">展開深度：左邊選單切「層數」或「等級」；按 − ＋，或直接打數字後按 Enter</a></li><li><a href="#adjust/s-tree-3">層數：往下展開幾層（1～13）</a></li><li><a href="#adjust/s-tree-3">等級：主寵與副寵的初等都達到這個數字才繼續展開</a></li><li><a href="#adjust/s-tree-find">搜尋寵物位置</a></li><li><a href="#adjust/s-tree-find">打名稱的一部分</a></li><li><a href="#adjust/s-tree-find">上一個／下一個位置</a></li><li><a href="#adjust/s-tree-find">搜尋寵物位置：打幾個字 → 從清單點一隻 → 用右下角 ‹ › 一個一個看</a></li><li><a href="#adjust/s-tree-4">換公式</a></li><li><a href="#adjust/s-tree-4">選一組公式（☆ 設為常用）</a></li><li><a href="#adjust/s-tree-4">只換這一格</a></li><li><a href="#adjust/s-tree-4">樹上同名寵物全部換</a></li></ul></div>
+<div class="group"><h3>拆出子合成樹</h3><ul><li><a href="#sub/s-tree-6">拆出子合成樹：選擇寵物</a></li><li><a href="#sub/s-tree-6">在樹上按右鍵：只選這一個位置（再按一次取消）</a></li><li><a href="#sub/s-tree-6">在寵物一覽左鍵：選這種寵物的全部位置</a></li><li><a href="#sub/s-tree-6">只選最下層的位置</a></li><li><a href="#sub/s-tree-6">加入：只放進子樹管理器，之後要用再生成</a></li><li><a href="#sub/s-tree-6">生成：一次建立選好的子樹</a></li><li><a href="#sub/s-tree-6">結束選取</a></li><li><a href="#sub/s-tree-6">清單範圍選取：在一覽上右鍵點第一格，再右鍵點最後一格，中間全部選取</a></li><li><a href="#sub/s-tree-7">子樹管理器</a></li><li><a href="#sub/s-tree-7">拖標題列移動；— 收起</a></li><li><a href="#sub/s-tree-7">搜尋子樹</a></li><li><a href="#sub/s-tree-7">點一列，右邊換成那棵；勾方塊可一次改多棵</a></li><li><a href="#sub/s-tree-7">改錯了可復原</a></li><li><a href="#sub/s-tree-7">右邊的樹用法和主畫面一樣，資料和主樹連在一起</a></li><li><a href="#sub/s-tree-7">搜尋子樹：打寵物或上層寵物的名稱</a></li><li><a href="#sub/s-tree-7">切換子樹：點清單後按鍵盤 ↑ ↓</a></li><li><a href="#sub/s-tree-7">改名：在列上按右鍵</a></li></ul></div>
+<div class="group"><h3>做寵神器：算等級與材料</h3><ul><li><a href="#maker/s-maker-1">整頁總覽</a></li><li><a href="#maker/s-maker-1">每一格是一次合成：主寵＋副寵 → 結果</a></li><li><a href="#maker/s-maker-1">每隻要幾等；可改成實際等級後按 Enter</a></li><li><a href="#maker/s-maker-1">要準備的材料，準備好就打勾</a></li><li><a href="#maker/s-maker-1">只看目前這棵，或所有頁籤合計</a></li><li><a href="#maker/s-maker-2">上方工具</a></li><li><a href="#maker/s-maker-2">要做幾隻目標</a></li><li><a href="#maker/s-maker-2">推薦等級：找整棵樹都合得出來的目標等級</a></li><li><a href="#maker/s-maker-2">警示：紅＝合不出來、黃＝要練等、橘＝公式資料有誤</a></li><li><a href="#maker/s-maker-2">練等上限</a></li><li><a href="#maker/s-maker-2">跳到已完成區</a></li><li><a href="#maker/s-maker-2">× 隻：打數字按 Enter，所有公式與材料一起乘</a></li><li><a href="#maker/s-maker-2">練等上限：你最多願意練到幾等，打數字按 Enter</a></li><li><a href="#maker/s-maker-2">搜尋寵物位置：打名稱 → 點清單 → ‹ › 切換</a></li><li><a href="#maker/s-maker-lv">改等級</a></li><li><a href="#maker/s-maker-lv">目標寵物等級</a></li><li><a href="#maker/s-maker-lv">某一隻的等級</a></li><li><a href="#maker/s-maker-lv">找清單裡的寵物</a></li><li><a href="#maker/s-maker-lv">等級欄：改成你實際的等級後按 Enter，整棵樹重新計算</a></li><li><a href="#maker/s-maker-lv">橘框：代表是你自己填的；清空再按 Enter 就恢復自動</a></li><li><a href="#maker/s-maker-lv">灰字範圍：旁邊的數字範圍是這隻可用的等級</a></li><li><a href="#maker/s-maker-enh">紫底＝強化寵物</a></li><li><a href="#maker/s-maker-enh">紫底：強化寵物分支上的合成</a></li><li><a href="#maker/s-maker-enh">倍數：(A) 需要本體 ×2、(B) 需要本體 ×4</a></li><li><a href="#maker/s-maker-enh">要用的強化石數量</a></li><li><a href="#maker/s-maker-enh">合成道具階級</a></li><li><a href="#maker/s-maker-enh">設定公母</a></li><li><a href="#maker/s-maker-3">打勾完成</a></li><li><a href="#maker/s-maker-3">✔：整格合好，用到的材料一起算完成；↩ 取消</a></li><li><a href="#maker/s-maker-3">只合好一部分時填數量</a></li><li><a href="#maker/s-maker-3">完成的公式移到下方「已完成」區</a></li><li><a href="#maker/s-maker-3">已完成 □／N：打已經合好幾隻，按 Enter</a></li></ul></div>
+<div class="group"><h3>製作追蹤：照順序做</h3><ul><li><a href="#track/s-track-1">照順序做</a></li><li><a href="#track/s-track-1">選要追蹤的合成樹，或全部一起排</a></li><li><a href="#track/s-track-1">現在先做的；合好按 ✔</a></li><li><a href="#track/s-track-1">材料沒齊：先做別的</a></li><li><a href="#track/s-track-1">整批都好了</a></li><li><a href="#track/s-track-1">按錯了：復原上一步</a></li><li><a href="#track/s-track-1">清除進度</a></li><li><a href="#track/s-track-1">Lv. 欄：改成實際練到的等級，按 Enter 重新計算</a></li><li><a href="#track/s-track-2">調整順序：拖把手</a></li><li><a href="#track/s-track-2">先切到「接下來可以做」</a></li><li><a href="#track/s-track-2">按住這個把手（⋮⋮）上下拖</a></li><li><a href="#track/s-track-2">點一列：現在改做這個</a></li><li><a href="#track/s-track-3">拖曳中</a></li><li><a href="#track/s-track-3">拖到想要的位置放開</a></li><li><a href="#track/s-track-4">拖完之後</a></li><li><a href="#track/s-track-4">順序已照你排的</a></li><li><a href="#track/s-track-4">恢復推薦順序：改回原本的順序</a></li><li><a href="#track/s-track-5">還要做什麼</a></li><li><a href="#track/s-track-5">切到這裡</a></li><li><a href="#track/s-track-5">每一層還剩幾種、幾隻；點一層展開</a></li><li><a href="#track/s-track-6">還缺的材料</a></li><li><a href="#track/s-track-6">切到這裡</a></li><li><a href="#track/s-track-6">還要準備的寵物與合成道具</a></li></ul></div>
+<div class="group"><h3>GP 計算器：算成本</h3><ul><li><a href="#gp/s-gp-1">清單與一鍵加入價格表</a></li><li><a href="#gp/s-gp-1">每棵合成樹一個頁籤；「空白清單」可自己加寵物</a></li><li><a href="#gp/s-gp-1">搜尋寵物加入清單</a></li><li><a href="#gp/s-gp-1">還缺的材料與數量（可改）</a></li><li><a href="#gp/s-gp-1">把清單寵物一次加到價格表</a></li><li><a href="#gp/s-gp-1">加入清單：打名稱 → 點下拉清單</a></li><li><a href="#gp/s-gp-1">數量：打數字後按 Enter 或點別處</a></li><li><a href="#gp/s-gp-2">填價格、看成本</a></li><li><a href="#gp/s-gp-2">價格表：填一次就記住。可打 1500000、1.5kk、300k、2coin</a></li><li><a href="#gp/s-gp-2">直接搜尋寵物加入價格表</a></li><li><a href="#gp/s-gp-2">總成本</a></li><li><a href="#gp/s-gp-2">每項單價 × 數量</a></li><li><a href="#gp/s-gp-2">KK／Coin 顯示方式</a></li><li><a href="#gp/s-gp-2">售價：1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk 都可以</a></li><li><a href="#gp/s-gp-2">套用：按 Enter 或離開欄位</a></li><li><a href="#gp/s-gp-2">鍵盤：Tab 切換 K／KK／KKK；↑ ↓ 換上下格</a></li><li><a href="#gp/s-gp-3">查未設定價格</a></li><li><a href="#gp/s-gp-3">再按一次回價格表</a></li><li><a href="#gp/s-gp-3">只看清單用到的，或全部寵物</a></li><li><a href="#gp/s-gp-3">搜尋</a></li><li><a href="#gp/s-gp-3">搜尋未設定：打名稱、別名或等級</a></li></ul></div>
+<div class="group"><h3>公式比對：找最省的做法</h3><ul><li><a href="#compare/s-gp-4">公式比對</a></li><li><a href="#compare/s-gp-4">切到「公式比對」</a></li><li><a href="#compare/s-gp-4">比對哪一隻</a></li><li><a href="#compare/s-gp-4">點一下展開材料明細；最便宜的排最上面</a></li><li><a href="#compare/s-gp-4">打開浮動合成樹調整公式</a></li><li><a href="#compare/s-gp-4">把這組缺價的材料一次加入價格表</a></li><li><a href="#compare/s-gp-4">比對其他寵物：打名稱 → 點下拉清單</a></li><li><a href="#compare/s-gp-5">浮動合成樹：調整公式看價差</a></li><li><a href="#compare/s-gp-5">目前這組的總成本；層數一開始照合成樹</a></li><li><a href="#compare/s-gp-5">工具列：層數、搜尋位置、子樹管理器</a></li><li><a href="#compare/s-gp-5">點頭像：展開／收合</a></li><li><a href="#compare/s-gp-5">把缺價材料加入價格表、還原調整</a></li><li><a href="#compare/s-gp-5">關閉：回到公式比對</a></li><li><a href="#compare/s-gp-6">調整後的成本</a></li><li><a href="#compare/s-gp-6">成本自動重算，並顯示和調整前的差額</a></li><li><a href="#compare/s-gp-6">還原成原本的樹</a></li></ul></div>
+<div class="group"><h3>存檔與備份</h3><ul><li><a href="#save/s-save-1">兩個按鈕在哪裡</a></li><li><a href="#save/s-save-1">合成資料存取：存「進度」</a></li><li><a href="#save/s-save-1">使用者設定檔：存「設定」</a></li><li><a href="#save/s-save-2">存進度：合成資料存取</a></li><li><a href="#save/s-save-2">儲存檔案：下一步選頁籤與格式</a></li><li><a href="#save/s-save-2">開啟存檔：讀回之前的 .json</a></li><li><a href="#save/s-save-3">存進度：選頁籤、檔名、格式</a></li><li><a href="#save/s-save-3">勾選要存的合成樹頁籤</a></li><li><a href="#save/s-save-3">輸入檔名（不用打副檔名）</a></li><li><a href="#save/s-save-3">.json：要用來還原進度就按這個</a></li><li><a href="#save/s-save-3">PDF：只供閱讀，無法讀回</a></li><li><a href="#save/s-save-4">存設定：使用者設定檔</a></li><li><a href="#save/s-save-4">輸入檔名</a></li><li><a href="#save/s-save-4">匯出設定檔（下載 .json）</a></li><li><a href="#save/s-save-4">匯入：選之前匯出的設定檔，會取代目前設定</a></li></ul></div>
+</section>
+<section id="start" hidden>
+<h2><i>1</i>認識畫面</h2>
+<p class="what">左邊切換功能，右上角是每一頁都能用的工具。先認得這些位置，後面就不會迷路。</p>
 
-<article><h3>畫面配置</h3>
-<a href="assets/guide/start-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/start-1.jpg?v=my2dqenk" alt="畫面配置" width="1280" height="800" loading="lazy"></a>
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/start.mp4?v=mya368hl" poster="assets/guide/video/start.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-start-1"><h3>畫面配置</h3>
+<a href="assets/guide/start-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/start-1.jpg?v=mya368hl" alt="畫面配置" width="1280" height="800" loading="lazy"></a>
 <ol><li>六大功能切換</li><li>切換語言</li><li>便利貼：隨處可貼的筆記</li><li>寵物計算機：算某隻寵物的合成公式</li><li>合成資料存取：儲存／開啟合成樹存檔</li><li>使用者設定檔：匯出／匯入價格表、常用公式、別名等</li><li>動效強度：覺得卡就調低</li><li>Tip：看目前這頁的提示</li><li>使用教學：就是這一頁</li></ol></article>
-<article><h3>便利貼</h3>
-<a href="assets/guide/start-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/start-2.jpg?v=my2dqenk" alt="便利貼" width="1280" height="800" loading="lazy"></a>
+<article id="s-start-2"><h3>便利貼</h3>
+<a href="assets/guide/start-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/start-2.jpg?v=mya368hl" alt="便利貼" width="1280" height="800" loading="lazy"></a>
 <ol><li>按一下新增一張；按右鍵看清單</li><li>拖標題列移動、直接打字；在便利貼上按右鍵調大小、換顏色</li></ol><dl><dt>便利貼</dt><dd>直接打字就自動存；拖到合成樹上會跟著那隻寵物移動</dd></dl></article>
-<article><h3>寵物計算機：選寵物</h3>
-<a href="assets/guide/calc-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/calc-1.jpg?v=my2dqenk" alt="寵物計算機：選寵物" width="1280" height="800" loading="lazy"></a>
-<ol><li>依類型篩選</li><li>用名稱、ID 或別名搜尋</li><li>左鍵點一下選取想合成的寵物</li><li>確認：帶入計算機</li><li>取消</li></ol><dl><dt>怎麼打開</dt><dd>按「寵物計算機」→ 按「＋」</dd></dl></article>
-<article><h3>寵物計算機：填目前等級</h3><p class="note">每組合成公式都會列出來。最高等級自動帶入，算法和做寵神器相同（含上限提升藥水）。</p>
-<a href="assets/guide/calc-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/calc-2.jpg?v=my2dqenk" alt="寵物計算機：填目前等級" width="1280" height="800" loading="lazy"></a>
-<ol><li>點圖示可換寵物</li><li>填主寵、副寵的目前等級</li><li>合成等級，以及合不合得出來</li></ol><dl><dt>目前等級</dt><dd>直接打數字就會計算；超出範圍的會改回範圍內。每組公式分開填、分開算</dd></dl></article>
-<article><h3>Tip 使用說明</h3>
-<a href="assets/guide/start-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/start-4.jpg?v=my2dqenk" alt="Tip 使用說明" width="1280" height="800" loading="lazy"></a>
+<article id="s-start-4"><h3>Tip 使用說明</h3>
+<a href="assets/guide/start-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/start-4.jpg?v=mya368hl" alt="Tip 使用說明" width="1280" height="800" loading="lazy"></a>
 <ol><li>再按一次或按 Esc 關閉</li></ol></article>
-<h2 id="save">重要：兩種資料儲存</h2>
-<p>右上角有兩個儲存按鈕，存的東西不一樣，要分開存。</p>
+<p class="flow">➜ 接著從「想做哪一隻寵物」開始：到寵物圖鑑找牠。</p>
+<div class="pager"><span></span><a class="go" href="#dex">查寵物：寵物圖鑑 ›</a></div>
+</section>
+<section id="dex" hidden>
+<h2><i>2</i>查寵物：寵物圖鑑</h2>
+<p class="what">先找到你想做的那隻寵物，看牠的能力、合成公式，以及能不能直接在地圖上抓到。</p>
 
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/dex.mp4?v=mya368hl" poster="assets/guide/video/dex.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-dex-1"><h3>找寵物</h3>
+<a href="assets/guide/dex-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/dex-1.jpg?v=mya368hl" alt="找寵物" width="1280" height="800" loading="lazy"></a>
+<ol><li>輸入名稱、ID 或別名</li><li>依種族篩選</li><li>只看地圖上抓得到的</li></ol><dl><dt>搜尋框</dt><dd>打名稱的一部分、ID 或別名，清單即時篩選</dd></dl></article>
+<article id="s-dex-2"><h3>寵物卡片上的捷徑</h3>
+<a href="assets/guide/dex-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/dex-2.jpg?v=mya368hl" alt="寵物卡片上的捷徑" width="1280" height="800" loading="lazy"></a>
+<ol><li>點卡片看詳細資料</li><li>$：加入 GP 價格表</li><li>直接開一棵這隻的合成樹</li><li>綠色「可掉落」＝能在地圖上抓到</li></ol></article>
+<article id="s-dex-3"><h3>寵物詳細資料</h3>
+<a href="assets/guide/dex-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/dex-3.jpg?v=mya368hl" alt="寵物詳細資料" width="1280" height="800" loading="lazy"></a>
+<ol><li>幫寵物取別名，輸入後按 Enter，以後用別名也搜得到</li><li>返回清單</li><li>能力、合成公式、掉落地圖；裡面的寵物和地圖都能再點進去</li></ol><dl><dt>別名</dt><dd>打字後按 Enter；一隻可以加多個</dd><dt>名稱片段叫法</dt><dd>例如 neo＝超、garugon＝卡龍，搜「超卡龍」就找得到 Neo Garugon</dd></dl></article>
+<article id="s-dex-4"><h3>換頁</h3>
+<a href="assets/guide/dex-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/dex-4.jpg?v=mya368hl" alt="換頁" width="1280" height="800" loading="lazy"></a>
+<ol><li>換頁；點頁碼可直接輸入要去第幾頁</li></ol><dl><dt>頁碼</dt><dd>點頁碼格子打數字，按 Enter 跳頁</dd></dl></article>
+<p class="flow">➜ 抓得到的寵物不用合成：到地圖資訊看牠在哪裡。要合成的寵物，之後用合成樹展開。</p>
+<div class="pager"><a href="#start">‹ 認識畫面</a><a class="go" href="#map">找材料：地圖資訊 ›</a></div>
+</section>
+<section id="map" hidden>
+<h2><i>3</i>找材料：地圖資訊</h2>
+<p class="what">查每張地圖有哪些怪、掉什麼東西。合成材料要去哪裡抓，就在這裡查。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/map.mp4?v=mya368hl" poster="assets/guide/video/map.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-map-1"><h3>三種看法與搜尋</h3>
+<a href="assets/guide/map-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/map-1.jpg?v=mya368hl" alt="三種看法與搜尋" width="1280" height="800" loading="lazy"></a>
+<ol><li>地圖／掉落物／NPC 三種看法</li><li>限定搜尋範圍</li><li>地圖、怪物、掉落物、NPC、別名都能搜</li><li>只看有可掉落寵物的地圖</li><li>☆ 加入我的最愛</li><li>只看我的最愛</li></ol><dl><dt>搜尋框</dt><dd>打字即時篩選；左邊選單可限定只搜地圖、怪物、掉落物或 NPC</dd></dl></article>
+<article id="s-map-2"><h3>可掉落寵物地圖</h3>
+<a href="assets/guide/map-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/map-2.jpg?v=mya368hl" alt="可掉落寵物地圖" width="1280" height="800" loading="lazy"></a>
+<ol><li>打開後卡片會列出抓得到的寵物</li><li>依地圖編號或寵物等級排序</li></ol></article>
+<article id="s-map-3"><h3>地圖內容</h3>
+<a href="assets/guide/map-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/map-3.jpg?v=mya368hl" alt="地圖內容" width="1280" height="800" loading="lazy"></a>
+<ol><li>這張地圖的 NPC、怪物和掉落物；點怪物看它的資料</li><li>幫地圖取別名</li><li>返回清單</li></ol><dl><dt>地圖別名</dt><dd>打字後按 Enter</dd></dl></article>
+<article id="s-map-4"><h3>依掉落物查</h3>
+<a href="assets/guide/map-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/map-4.jpg?v=mya368hl" alt="依掉落物查" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到掉落物</li><li>點一個東西，看哪些怪會掉；也能取別名</li></ol></article>
+<article id="s-map-5"><h3>查 NPC</h3>
+<a href="assets/guide/map-5.jpg?v=mya368hl" target="_blank"><img src="assets/guide/map-5.jpg?v=mya368hl" alt="查 NPC" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到 NPC</li><li>看 NPC 在哪張地圖、哪個座標</li></ol></article>
+<p class="flow">➜ 知道材料哪裡抓以後，可以先用寵物計算機試算一次合成，或直接建立合成樹。</p>
+<div class="pager"><a href="#dex">‹ 查寵物：寵物圖鑑</a><a class="go" href="#calc">快速試算：寵物計算機 ›</a></div>
+</section>
+<section id="calc" hidden>
+<h2><i>4</i>快速試算：寵物計算機</h2>
+<p class="what">只想知道「手上這兩隻現在合得出來嗎」，不必建立整棵樹，用計算機最快。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/calc.mp4?v=mya368hl" poster="assets/guide/video/calc.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-calc-1"><h3>寵物計算機：選寵物</h3>
+<a href="assets/guide/calc-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/calc-1.jpg?v=mya368hl" alt="寵物計算機：選寵物" width="1280" height="800" loading="lazy"></a>
+<ol><li>依類型篩選</li><li>用名稱、ID 或別名搜尋</li><li>左鍵點一下選取想合成的寵物</li><li>確認：帶入計算機</li><li>取消</li></ol><dl><dt>怎麼打開</dt><dd>按「寵物計算機」→ 按「＋」</dd></dl></article>
+<article id="s-calc-2"><h3>寵物計算機：填目前等級</h3><p class="note">每組合成公式都會列出來。最高等級自動帶入，算法和做寵神器相同（含上限提升藥水）。</p>
+<a href="assets/guide/calc-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/calc-2.jpg?v=mya368hl" alt="寵物計算機：填目前等級" width="1280" height="800" loading="lazy"></a>
+<ol><li>點圖示可換寵物</li><li>填主寵、副寵的目前等級</li><li>合成等級，以及合不合得出來</li></ol><dl><dt>目前等級</dt><dd>直接打數字就會計算；超出範圍的會改回範圍內。每組公式分開填、分開算</dd></dl></article>
+<p class="flow">➜ 想一次看完整條合成路線，就建立合成樹。</p>
+<div class="pager"><a href="#map">‹ 找材料：地圖資訊</a><a class="go" href="#build">建立合成樹 ›</a></div>
+</section>
+<section id="build" hidden>
+<h2><i>5</i>建立合成樹</h2>
+<p class="what">選一隻想做的寵物，它需要的材料會一層一層長出來。這棵樹是後面所有功能的基礎。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/build.mp4?v=mya368hl" poster="assets/guide/video/build.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-tree-1"><h3>建立合成樹</h3>
+<a href="assets/guide/tree-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-1.jpg?v=mya368hl" alt="建立合成樹" width="1280" height="800" loading="lazy"></a>
+<ol><li>輸入想做的寵物</li><li>點一下就開新頁籤長出合成樹</li></ol><dl><dt>新增合成樹</dt><dd>打名稱或別名 → 從下拉清單點選（只打字不點不會建立）</dd></dl></article>
+<article id="s-tree-2"><h3>看懂合成樹</h3>
+<a href="assets/guide/tree-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-2.jpg?v=mya368hl" alt="看懂合成樹" width="1280" height="800" loading="lazy"></a>
+<ol><li>一個頁籤一棵樹；雙擊改名、× 關閉</li><li>目標寵物。點頭像：展開或收合下面的材料</li><li>這一步要用的合成道具與階級（1st／2nd／3rd）</li><li>這棵樹用到的所有寵物與數量；點一下跳到樹上位置</li><li>專注模式、小地圖、資訊卡</li></ol></article>
+<article id="s-tree-enh"><h3>紫底＝強化寵物</h3><p class="note">名稱後面有 (A)、(B) 的是強化寵物。紫底框住強化寵物，以及它底下整條合成分支。</p>
+<a href="assets/guide/tree-enh.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-enh.jpg?v=mya368hl" alt="紫底＝強化寵物" loading="lazy"></a>
+<ol><li>紫底：整條分支都是為了做出這隻強化寵物</li><li>倍數：(A) 需要本體 2 隻＋強化石 1 顆；(B) 需要本體 4 隻＋強化石 3 顆。下面的材料數量已經乘好</li><li>合成道具與階級</li></ol></article>
+<p class="flow">➜ 樹長好以後，可以換公式、調整展開層數。</p>
+<div class="pager"><a href="#calc">‹ 快速試算：寵物計算機</a><a class="go" href="#adjust">調整合成樹 ›</a></div>
+</section>
+<section id="adjust" hidden>
+<h2><i>6</i>調整合成樹</h2>
+<p class="what">同一隻寵物常有不只一種合法。換公式、調整展開深度、標記已完成，讓樹符合你的狀況。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/adjust.mp4?v=mya368hl" poster="assets/guide/video/adjust.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-tree-btn"><h3>寵物上的小按鈕</h3><p class="note">把滑鼠移到寵物上，按鈕才會出現。</p>
+<a href="assets/guide/tree-btn.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-btn.jpg?v=mya368hl" alt="寵物上的小按鈕" loading="lazy"></a>
+<ol><li>左鍵：展開／收合；已拆成子樹的那一格，點了會前往子樹</li><li>放大鏡：到做寵神器找這隻</li><li>鎖頭：固定這個分支的展開狀態</li><li>✔：這隻做好了</li></ol></article>
+<article id="s-tree-3"><h3>工具列</h3>
+<a href="assets/guide/tree-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-3.jpg?v=mya368hl" alt="工具列" width="1280" height="800" loading="lazy"></a>
+<ol><li>回到原本視角</li><li>展開深度</li><li>找某隻寵物在樹上的哪裡</li><li>逐一找還沒完成的公式</li><li>常用公式／常用路線</li><li>子樹管理器</li></ol><dl><dt>展開深度</dt><dd>左邊選單切「層數」或「等級」；按 − ＋，或直接打數字後按 Enter</dd><dt>層數</dt><dd>往下展開幾層（1～13）</dd><dt>等級</dt><dd>主寵與副寵的初等都達到這個數字才繼續展開</dd></dl></article>
+<article id="s-tree-find"><h3>搜尋寵物位置</h3>
+<a href="assets/guide/tree-find.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-find.jpg?v=mya368hl" alt="搜尋寵物位置" width="1280" height="800" loading="lazy"></a>
+<ol><li>打名稱的一部分</li><li>上一個／下一個位置</li></ol><dl><dt>搜尋寵物位置</dt><dd>打幾個字 → 從清單點一隻 → 用右下角 ‹ › 一個一個看</dd></dl></article>
+<article id="s-tree-4"><h3>換公式</h3><p class="note">頭像上方有「⇄」的寵物有兩組以上公式。</p>
+<a href="assets/guide/tree-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-4.jpg?v=mya368hl" alt="換公式" width="1280" height="800" loading="lazy"></a>
+<ol><li>選一組公式（☆ 設為常用）</li><li>只換這一格</li><li>樹上同名寵物全部換</li></ol></article>
+<p class="flow">➜ 樹太大看不清楚時，把分支拆成子樹。做寵神器和製作追蹤都會照你調整後的樹來算。</p>
+<div class="pager"><a href="#build">‹ 建立合成樹</a><a class="go" href="#sub">拆出子合成樹 ›</a></div>
+</section>
+<section id="sub" hidden>
+<h2><i>7</i>拆出子合成樹</h2>
+<p class="what">大的合成樹可以把其中幾個分支拆出去，一棵一棵慢慢看。子樹和主樹的資料是連在一起的。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/sub.mp4?v=mya368hl" poster="assets/guide/video/sub.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-tree-6"><h3>拆出子合成樹：選擇寵物</h3><p class="note">把太大的分支拆成子樹：打開「子樹管理器」按「選擇寵物」。管理器會先讓開，合成樹與寵物一覽都可以點。</p>
+<a href="assets/guide/tree-6.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-6.jpg?v=mya368hl" alt="拆出子合成樹：選擇寵物" width="1280" height="800" loading="lazy"></a>
+<ol><li>在樹上按右鍵：只選這一個位置（再按一次取消）</li><li>在寵物一覽左鍵：選這種寵物的全部位置</li><li>只選最下層的位置</li><li>加入：只放進子樹管理器，之後要用再生成</li><li>生成：一次建立選好的子樹</li><li>結束選取</li></ol><dl><dt>清單範圍選取</dt><dd>在一覽上右鍵點第一格，再右鍵點最後一格，中間全部選取</dd></dl></article>
+<article id="s-tree-7"><h3>子樹管理器</h3>
+<a href="assets/guide/tree-7.jpg?v=mya368hl" target="_blank"><img src="assets/guide/tree-7.jpg?v=mya368hl" alt="子樹管理器" width="1280" height="800" loading="lazy"></a>
+<ol><li>拖標題列移動；— 收起</li><li>搜尋子樹</li><li>點一列，右邊換成那棵；勾方塊可一次改多棵</li><li>改錯了可復原</li><li>右邊的樹用法和主畫面一樣，資料和主樹連在一起</li></ol><dl><dt>搜尋子樹</dt><dd>打寵物或上層寵物的名稱</dd><dt>切換子樹</dt><dd>點清單後按鍵盤 ↑ ↓</dd><dt>改名</dt><dd>在列上按右鍵</dd></dl></article>
+<p class="flow">➜ 整理好以後，到做寵神器看每隻寵物要幾等。</p>
+<div class="pager"><a href="#adjust">‹ 調整合成樹</a><a class="go" href="#maker">做寵神器：算等級與材料 ›</a></div>
+</section>
+<section id="maker" hidden>
+<h2><i>8</i>做寵神器：算等級與材料</h2>
+<p class="what">照著合成樹，列出每一次合成要用哪兩隻、各要幾等、還要準備哪些材料。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/maker.mp4?v=mya368hl" poster="assets/guide/video/maker.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-maker-1"><h3>整頁總覽</h3>
+<a href="assets/guide/maker-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/maker-1.jpg?v=mya368hl" alt="整頁總覽" width="1280" height="800" loading="lazy"></a>
+<ol><li>每一格是一次合成：主寵＋副寵 → 結果</li><li>每隻要幾等；可改成實際等級後按 Enter</li><li>要準備的材料，準備好就打勾</li><li>只看目前這棵，或所有頁籤合計</li></ol></article>
+<article id="s-maker-2"><h3>上方工具</h3>
+<a href="assets/guide/maker-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/maker-2.jpg?v=mya368hl" alt="上方工具" width="1280" height="800" loading="lazy"></a>
+<ol><li>要做幾隻目標</li><li>推薦等級：找整棵樹都合得出來的目標等級</li><li>警示：紅＝合不出來、黃＝要練等、橘＝公式資料有誤</li><li>練等上限</li><li>跳到已完成區</li></ol><dl><dt>× 隻</dt><dd>打數字按 Enter，所有公式與材料一起乘</dd><dt>練等上限</dt><dd>你最多願意練到幾等，打數字按 Enter</dd><dt>搜尋寵物位置</dt><dd>打名稱 → 點清單 → ‹ › 切換</dd></dl></article>
+<article id="s-maker-lv"><h3>改等級</h3>
+<a href="assets/guide/maker-lv.jpg?v=mya368hl" target="_blank"><img src="assets/guide/maker-lv.jpg?v=mya368hl" alt="改等級" width="1280" height="800" loading="lazy"></a>
+<ol><li>目標寵物等級</li><li>某一隻的等級</li><li>找清單裡的寵物</li></ol><dl><dt>等級欄</dt><dd>改成你實際的等級後按 Enter，整棵樹重新計算</dd><dt>橘框</dt><dd>代表是你自己填的；清空再按 Enter 就恢復自動</dd><dt>灰字範圍</dt><dd>旁邊的數字範圍是這隻可用的等級</dd></dl></article>
+<article id="s-maker-enh"><h3>紫底＝強化寵物</h3><p class="note">紫底的公式，是為了做出 (A)／(B) 強化寵物的那條分支。</p>
+<a href="assets/guide/maker-enh.jpg?v=mya368hl" target="_blank"><img src="assets/guide/maker-enh.jpg?v=mya368hl" alt="紫底＝強化寵物" loading="lazy"></a>
+<ol><li>紫底：強化寵物分支上的合成</li><li>倍數：(A) 需要本體 ×2、(B) 需要本體 ×4</li><li>要用的強化石數量</li><li>合成道具階級</li><li>設定公母</li></ol></article>
+<article id="s-maker-3"><h3>打勾完成</h3>
+<a href="assets/guide/maker-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/maker-3.jpg?v=mya368hl" alt="打勾完成" width="1280" height="800" loading="lazy"></a>
+<ol><li>✔：整格合好，用到的材料一起算完成；↩ 取消</li><li>只合好一部分時填數量</li><li>完成的公式移到下方「已完成」區</li></ol><dl><dt>已完成 □／N</dt><dd>打已經合好幾隻，按 Enter</dd></dl></article>
+<p class="flow">➜ 清單確認好以後，用製作追蹤一步一步照著做。</p>
+<div class="pager"><a href="#sub">‹ 拆出子合成樹</a><a class="go" href="#track">製作追蹤：照順序做 ›</a></div>
+</section>
+<section id="track" hidden>
+<h2><i>9</i>製作追蹤：照順序做</h2>
+<p class="what">只告訴你「現在先合哪一隻」。合好按勾，下一步自動出現。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/track.mp4?v=mya368hl" poster="assets/guide/video/track.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-track-1"><h3>照順序做</h3>
+<a href="assets/guide/track-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-1.jpg?v=mya368hl" alt="照順序做" width="1280" height="800" loading="lazy"></a>
+<ol><li>選要追蹤的合成樹，或全部一起排</li><li>現在先做的；合好按 ✔</li><li>材料沒齊：先做別的</li><li>整批都好了</li><li>按錯了：復原上一步</li><li>清除進度</li></ol><dl><dt>Lv. 欄</dt><dd>改成實際練到的等級，按 Enter 重新計算</dd></dl></article>
+<article id="s-track-2"><h3>調整順序：拖把手</h3><p class="note">順序調整在右邊「接下來可以做」分頁。</p>
+<a href="assets/guide/track-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-2.jpg?v=mya368hl" alt="調整順序：拖把手" width="1280" height="800" loading="lazy"></a>
+<ol><li>先切到「接下來可以做」</li><li>按住這個把手（⋮⋮）上下拖</li><li>點一列：現在改做這個</li></ol></article>
+<article id="s-track-3"><h3>拖曳中</h3>
+<a href="assets/guide/track-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-3.jpg?v=mya368hl" alt="拖曳中" width="1280" height="800" loading="lazy"></a>
+<ol><li>拖到想要的位置放開</li></ol></article>
+<article id="s-track-4"><h3>拖完之後</h3>
+<a href="assets/guide/track-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-4.jpg?v=mya368hl" alt="拖完之後" width="1280" height="800" loading="lazy"></a>
+<ol><li>順序已照你排的</li><li>恢復推薦順序：改回原本的順序</li></ol></article>
+<article id="s-track-5"><h3>還要做什麼</h3>
+<a href="assets/guide/track-5.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-5.jpg?v=mya368hl" alt="還要做什麼" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到這裡</li><li>每一層還剩幾種、幾隻；點一層展開</li></ol></article>
+<article id="s-track-6"><h3>還缺的材料</h3>
+<a href="assets/guide/track-6.jpg?v=mya368hl" target="_blank"><img src="assets/guide/track-6.jpg?v=mya368hl" alt="還缺的材料" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到這裡</li><li>還要準備的寵物與合成道具</li></ol></article>
+<p class="flow">➜ 想知道整棵樹總共要花多少錢，用 GP 計算器。</p>
+<div class="pager"><a href="#maker">‹ 做寵神器：算等級與材料</a><a class="go" href="#gp">GP 計算器：算成本 ›</a></div>
+</section>
+<section id="gp" hidden>
+<h2><i>10</i>GP 計算器：算成本</h2>
+<p class="what">填上材料的市價，算出做這隻寵物總共要花多少。價格填一次就會記住。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/gp.mp4?v=mya368hl" poster="assets/guide/video/gp.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-gp-1"><h3>清單與一鍵加入價格表</h3>
+<a href="assets/guide/gp-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-1.jpg?v=mya368hl" alt="清單與一鍵加入價格表" width="1280" height="800" loading="lazy"></a>
+<ol><li>每棵合成樹一個頁籤；「空白清單」可自己加寵物</li><li>搜尋寵物加入清單</li><li>還缺的材料與數量（可改）</li><li>把清單寵物一次加到價格表</li></ol><dl><dt>加入清單</dt><dd>打名稱 → 點下拉清單</dd><dt>數量</dt><dd>打數字後按 Enter 或點別處</dd></dl></article>
+<article id="s-gp-2"><h3>填價格、看成本</h3>
+<a href="assets/guide/gp-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-2.jpg?v=mya368hl" alt="填價格、看成本" width="1280" height="800" loading="lazy"></a>
+<ol><li>價格表：填一次就記住。可打 1500000、1.5kk、300k、2coin</li><li>直接搜尋寵物加入價格表</li><li>總成本</li><li>每項單價 × 數量</li><li>KK／Coin 顯示方式</li></ol><dl><dt>售價</dt><dd>1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk 都可以</dd><dt>套用</dt><dd>按 Enter 或離開欄位</dd><dt>鍵盤</dt><dd>Tab 切換 K／KK／KKK；↑ ↓ 換上下格</dd></dl></article>
+<article id="s-gp-3"><h3>查未設定價格</h3>
+<a href="assets/guide/gp-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-3.jpg?v=mya368hl" alt="查未設定價格" width="1280" height="800" loading="lazy"></a>
+<ol><li>再按一次回價格表</li><li>只看清單用到的，或全部寵物</li><li>搜尋</li></ol><dl><dt>搜尋未設定</dt><dd>打名稱、別名或等級</dd></dl></article>
+<p class="flow">➜ 同一隻寵物有好幾組公式時，用公式比對找最省的。</p>
+<div class="pager"><a href="#track">‹ 製作追蹤：照順序做</a><a class="go" href="#compare">公式比對：找最省的做法 ›</a></div>
+</section>
+<section id="compare" hidden>
+<h2><i>11</i>公式比對：找最省的做法</h2>
+<p class="what">把同一隻寵物的每組公式算出成本排在一起，最便宜的排最上面。可以打開浮動合成樹試著調整，不會改到原本的樹。</p>
+
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/compare.mp4?v=mya368hl" poster="assets/guide/video/compare.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-gp-4"><h3>公式比對</h3>
+<a href="assets/guide/gp-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-4.jpg?v=mya368hl" alt="公式比對" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到「公式比對」</li><li>比對哪一隻</li><li>點一下展開材料明細；最便宜的排最上面</li><li>打開浮動合成樹調整公式</li><li>把這組缺價的材料一次加入價格表</li></ol><dl><dt>比對其他寵物</dt><dd>打名稱 → 點下拉清單</dd></dl></article>
+<article id="s-gp-5"><h3>浮動合成樹：調整公式看價差</h3><p class="note">操作和「寵物合成樹」頁完全相同：展開收合、換公式、層數、子合成樹、子樹管理器。這裡的改動只用在公式比對，不會改到你原本的合成樹。</p>
+<a href="assets/guide/gp-5.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-5.jpg?v=mya368hl" alt="浮動合成樹：調整公式看價差" width="1280" height="800" loading="lazy"></a>
+<ol><li>目前這組的總成本；層數一開始照合成樹</li><li>工具列：層數、搜尋位置、子樹管理器</li><li>點頭像：展開／收合</li><li>把缺價材料加入價格表、還原調整</li><li>關閉：回到公式比對</li></ol></article>
+<article id="s-gp-6"><h3>調整後的成本</h3>
+<a href="assets/guide/gp-6.jpg?v=mya368hl" target="_blank"><img src="assets/guide/gp-6.jpg?v=mya368hl" alt="調整後的成本" width="1280" height="800" loading="lazy"></a>
+<ol><li>成本自動重算，並顯示和調整前的差額</li><li>還原成原本的樹</li></ol></article>
+<p class="flow">➜ 最後記得把進度和設定存起來。</p>
+<div class="pager"><a href="#gp">‹ GP 計算器：算成本</a><a class="go" href="#save">存檔與備份 ›</a></div>
+</section>
+<section id="save" hidden>
+<h2><i>12</i>存檔與備份（很重要）</h2>
+<p class="what">合成進度關掉網頁就會消失！離開前一定要存檔。存進度和存設定是兩個不同的按鈕。</p>
 <table><tr><th></th><th>合成資料存取（磁片圖示）</th><th>使用者設定檔（齒輪圖示）</th></tr>
 <tr><th>存什麼</th><td>合成樹、做寵神器與製作追蹤的進度</td><td>價格表、常用公式與路線、寵物／地圖／物品別名、便利貼、視窗位置、動效與介面偏好、語言</td></tr>
 <tr><th>關掉網頁後</th><td class="warn">不會保留！沒存檔就消失</td><td>自動留在這個瀏覽器（換瀏覽器或清除瀏覽器資料會消失）</td></tr>
 <tr><th>什麼時候存</th><td>每次離開前</td><td>偶爾備份、換電腦或換瀏覽器前</td></tr>
 <tr><th>怎麼讀回</th><td>合成資料存取 → 開啟存檔</td><td>使用者設定檔 → 選擇設定檔…</td></tr></table>
 <p class="note">兩邊的檔案都是 .json，但不能互相讀。建議檔名保留預設的前綴，才分得出來。GP 的自建清單、清單上改的數量、公式比對裡的調整，關掉網頁後不保留。</p>
-<article><h3>兩個按鈕在哪裡</h3>
-<a href="assets/guide/save-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/save-1.jpg?v=my2dqenk" alt="兩個按鈕在哪裡" width="1280" height="800" loading="lazy"></a>
+<h3 class="sub">▶ 示範操作</h3><video src="assets/guide/video/save.mp4?v=mya368hl" poster="assets/guide/video/save.jpg?v=mya368hl" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 畫面重點</h3>
+<article id="s-save-1"><h3>兩個按鈕在哪裡</h3>
+<a href="assets/guide/save-1.jpg?v=mya368hl" target="_blank"><img src="assets/guide/save-1.jpg?v=mya368hl" alt="兩個按鈕在哪裡" width="1280" height="800" loading="lazy"></a>
 <ol><li>合成資料存取：存「進度」</li><li>使用者設定檔：存「設定」</li></ol></article>
-<article><h3>存進度：合成資料存取</h3>
-<a href="assets/guide/save-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/save-2.jpg?v=my2dqenk" alt="存進度：合成資料存取" width="1280" height="800" loading="lazy"></a>
+<article id="s-save-2"><h3>存進度：合成資料存取</h3>
+<a href="assets/guide/save-2.jpg?v=mya368hl" target="_blank"><img src="assets/guide/save-2.jpg?v=mya368hl" alt="存進度：合成資料存取" width="1280" height="800" loading="lazy"></a>
 <ol><li>儲存檔案：下一步選頁籤與格式</li><li>開啟存檔：讀回之前的 .json</li></ol></article>
-<article><h3>存進度：選頁籤、檔名、格式</h3>
-<a href="assets/guide/save-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/save-3.jpg?v=my2dqenk" alt="存進度：選頁籤、檔名、格式" width="1280" height="800" loading="lazy"></a>
+<article id="s-save-3"><h3>存進度：選頁籤、檔名、格式</h3>
+<a href="assets/guide/save-3.jpg?v=mya368hl" target="_blank"><img src="assets/guide/save-3.jpg?v=mya368hl" alt="存進度：選頁籤、檔名、格式" width="1280" height="800" loading="lazy"></a>
 <ol><li>勾選要存的合成樹頁籤</li><li>輸入檔名（不用打副檔名）</li><li>.json：要用來還原進度就按這個</li><li>PDF：只供閱讀，無法讀回</li></ol></article>
-<article><h3>存設定：使用者設定檔</h3>
-<a href="assets/guide/save-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/save-4.jpg?v=my2dqenk" alt="存設定：使用者設定檔" width="1280" height="800" loading="lazy"></a>
+<article id="s-save-4"><h3>存設定：使用者設定檔</h3>
+<a href="assets/guide/save-4.jpg?v=mya368hl" target="_blank"><img src="assets/guide/save-4.jpg?v=mya368hl" alt="存設定：使用者設定檔" width="1280" height="800" loading="lazy"></a>
 <ol><li>輸入檔名</li><li>匯出設定檔（下載 .json）</li><li>匯入：選之前匯出的設定檔，會取代目前設定</li></ol></article>
-<h2 id="dex">一、寵物圖鑑</h2>
-<p>查寵物的能力、合成公式，以及哪裡抓得到。</p>
-
-<article><h3>找寵物</h3>
-<a href="assets/guide/dex-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/dex-1.jpg?v=my2dqenk" alt="找寵物" width="1280" height="800" loading="lazy"></a>
-<ol><li>輸入名稱、ID 或別名</li><li>依種族篩選</li><li>只看地圖上抓得到的</li></ol><dl><dt>搜尋框</dt><dd>打名稱的一部分、ID 或別名，清單即時篩選</dd></dl></article>
-<article><h3>寵物卡片上的捷徑</h3>
-<a href="assets/guide/dex-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/dex-2.jpg?v=my2dqenk" alt="寵物卡片上的捷徑" width="1280" height="800" loading="lazy"></a>
-<ol><li>點卡片看詳細資料</li><li>$：加入 GP 價格表</li><li>直接開一棵這隻的合成樹</li><li>綠色「可掉落」＝能在地圖上抓到</li></ol></article>
-<article><h3>換頁</h3>
-<a href="assets/guide/dex-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/dex-4.jpg?v=my2dqenk" alt="換頁" width="1280" height="800" loading="lazy"></a>
-<ol><li>換頁；點頁碼可直接輸入要去第幾頁</li></ol><dl><dt>頁碼</dt><dd>點頁碼格子打數字，按 Enter 跳頁</dd></dl></article>
-<article><h3>寵物詳細資料</h3>
-<a href="assets/guide/dex-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/dex-3.jpg?v=my2dqenk" alt="寵物詳細資料" width="1280" height="800" loading="lazy"></a>
-<ol><li>幫寵物取別名，輸入後按 Enter，以後用別名也搜得到</li><li>返回清單</li><li>能力、合成公式、掉落地圖；裡面的寵物和地圖都能再點進去</li></ol><dl><dt>別名</dt><dd>打字後按 Enter；一隻可以加多個</dd><dt>名稱片段叫法</dt><dd>例如 neo＝超、garugon＝卡龍，搜「超卡龍」就找得到 Neo Garugon</dd></dl></article>
-<h2 id="map">二、地圖資訊</h2>
-<p>查每張地圖有哪些怪、掉什麼、NPC 在哪裡。</p>
-
-<article><h3>三種看法與搜尋</h3>
-<a href="assets/guide/map-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/map-1.jpg?v=my2dqenk" alt="三種看法與搜尋" width="1280" height="800" loading="lazy"></a>
-<ol><li>地圖／掉落物／NPC 三種看法</li><li>限定搜尋範圍</li><li>地圖、怪物、掉落物、NPC、別名都能搜</li><li>只看有可掉落寵物的地圖</li><li>☆ 加入我的最愛</li><li>只看我的最愛</li></ol><dl><dt>搜尋框</dt><dd>打字即時篩選；左邊選單可限定只搜地圖、怪物、掉落物或 NPC</dd></dl></article>
-<article><h3>可掉落寵物地圖</h3>
-<a href="assets/guide/map-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/map-2.jpg?v=my2dqenk" alt="可掉落寵物地圖" width="1280" height="800" loading="lazy"></a>
-<ol><li>打開後卡片會列出抓得到的寵物</li><li>依地圖編號或寵物等級排序</li></ol></article>
-<article><h3>地圖內容</h3>
-<a href="assets/guide/map-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/map-3.jpg?v=my2dqenk" alt="地圖內容" width="1280" height="800" loading="lazy"></a>
-<ol><li>這張地圖的 NPC、怪物和掉落物；點怪物看它的資料</li><li>幫地圖取別名</li><li>返回清單</li></ol><dl><dt>地圖別名</dt><dd>打字後按 Enter</dd></dl></article>
-<article><h3>依掉落物查</h3>
-<a href="assets/guide/map-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/map-4.jpg?v=my2dqenk" alt="依掉落物查" width="1280" height="800" loading="lazy"></a>
-<ol><li>切到掉落物</li><li>點一個東西，看哪些怪會掉；也能取別名</li></ol></article>
-<article><h3>查 NPC</h3>
-<a href="assets/guide/map-5.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/map-5.jpg?v=my2dqenk" alt="查 NPC" width="1280" height="800" loading="lazy"></a>
-<ol><li>切到 NPC</li><li>看 NPC 在哪張地圖、哪個座標</li></ol></article>
-<h2 id="tree">三、寵物合成樹</h2>
-<p>選一隻想做的寵物，看它要用哪些寵物合出來。</p>
-
-<article><h3>建立合成樹</h3>
-<a href="assets/guide/tree-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-1.jpg?v=my2dqenk" alt="建立合成樹" width="1280" height="800" loading="lazy"></a>
-<ol><li>輸入想做的寵物</li><li>點一下就開新頁籤長出合成樹</li></ol><dl><dt>新增合成樹</dt><dd>打名稱或別名 → 從下拉清單點選（只打字不點不會建立）</dd></dl></article>
-<article><h3>看懂合成樹</h3>
-<a href="assets/guide/tree-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-2.jpg?v=my2dqenk" alt="看懂合成樹" width="1280" height="800" loading="lazy"></a>
-<ol><li>一個頁籤一棵樹；雙擊改名、× 關閉</li><li>目標寵物。點頭像：展開或收合下面的材料</li><li>這一步要用的合成道具與階級（1st／2nd／3rd）</li><li>這棵樹用到的所有寵物與數量；點一下跳到樹上位置</li><li>專注模式、小地圖、資訊卡</li></ol></article>
-<article><h3>紫底＝強化寵物</h3><p class="note">名稱後面有 (A)、(B) 的是強化寵物。紫底框住強化寵物，以及它底下整條合成分支。</p>
-<a href="assets/guide/tree-enh.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-enh.jpg?v=my2dqenk" alt="紫底＝強化寵物" loading="lazy"></a>
-<ol><li>紫底：整條分支都是為了做出這隻強化寵物</li><li>倍數：(A) 需要本體 2 隻＋強化石 1 顆；(B) 需要本體 4 隻＋強化石 3 顆。下面的材料數量已經乘好</li><li>合成道具與階級</li></ol></article>
-<article><h3>寵物上的小按鈕</h3><p class="note">把滑鼠移到寵物上，按鈕才會出現。</p>
-<a href="assets/guide/tree-btn.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-btn.jpg?v=my2dqenk" alt="寵物上的小按鈕" loading="lazy"></a>
-<ol><li>左鍵：展開／收合；已拆成子樹的那一格，點了會前往子樹</li><li>放大鏡：到做寵神器找這隻</li><li>鎖頭：固定這個分支的展開狀態</li><li>✔：這隻做好了</li></ol></article>
-<article><h3>工具列</h3>
-<a href="assets/guide/tree-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-3.jpg?v=my2dqenk" alt="工具列" width="1280" height="800" loading="lazy"></a>
-<ol><li>回到原本視角</li><li>展開深度</li><li>找某隻寵物在樹上的哪裡</li><li>逐一找還沒完成的公式</li><li>常用公式／常用路線</li><li>子樹管理器</li></ol><dl><dt>展開深度</dt><dd>左邊選單切「層數」或「等級」；按 − ＋，或直接打數字後按 Enter</dd><dt>層數</dt><dd>往下展開幾層（1～13）</dd><dt>等級</dt><dd>主寵與副寵的初等都達到這個數字才繼續展開</dd></dl></article>
-<article><h3>搜尋寵物位置</h3>
-<a href="assets/guide/tree-find.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-find.jpg?v=my2dqenk" alt="搜尋寵物位置" width="1280" height="800" loading="lazy"></a>
-<ol><li>打名稱的一部分</li><li>上一個／下一個位置</li></ol><dl><dt>搜尋寵物位置</dt><dd>打幾個字 → 從清單點一隻 → 用右下角 ‹ › 一個一個看</dd></dl></article>
-<article><h3>換公式</h3><p class="note">頭像上方有「⇄」的寵物有兩組以上公式。</p>
-<a href="assets/guide/tree-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-4.jpg?v=my2dqenk" alt="換公式" width="1280" height="800" loading="lazy"></a>
-<ol><li>選一組公式（☆ 設為常用）</li><li>只換這一格</li><li>樹上同名寵物全部換</li></ol></article>
-<article><h3>拆出子合成樹：選擇寵物</h3><p class="note">把太大的分支拆成子樹：打開「子樹管理器」按「選擇寵物」。管理器會先讓開，合成樹與寵物一覽都可以點。</p>
-<a href="assets/guide/tree-6.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-6.jpg?v=my2dqenk" alt="拆出子合成樹：選擇寵物" width="1280" height="800" loading="lazy"></a>
-<ol><li>在樹上按右鍵：只選這一個位置（再按一次取消）</li><li>在寵物一覽左鍵：選這種寵物的全部位置</li><li>只選最下層的位置</li><li>加入：只放進子樹管理器，之後要用再生成</li><li>生成：一次建立選好的子樹</li><li>結束選取</li></ol><dl><dt>清單範圍選取</dt><dd>在一覽上右鍵點第一格，再右鍵點最後一格，中間全部選取</dd></dl></article>
-<article><h3>子樹管理器</h3>
-<a href="assets/guide/tree-7.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/tree-7.jpg?v=my2dqenk" alt="子樹管理器" width="1280" height="800" loading="lazy"></a>
-<ol><li>拖標題列移動；— 收起</li><li>搜尋子樹</li><li>點一列，右邊換成那棵；勾方塊可一次改多棵</li><li>改錯了可復原</li><li>右邊的樹用法和主畫面一樣，資料和主樹連在一起</li></ol><dl><dt>搜尋子樹</dt><dd>打寵物或上層寵物的名稱</dd><dt>切換子樹</dt><dd>點清單後按鍵盤 ↑ ↓</dd><dt>改名</dt><dd>在列上按右鍵</dd></dl></article>
-<h2 id="maker">四、做寵神器</h2>
-<p>幫你算好每隻寵物要幾等、要準備哪些材料。資料和合成樹連動。</p>
-
-<article><h3>整頁總覽</h3>
-<a href="assets/guide/maker-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/maker-1.jpg?v=my2dqenk" alt="整頁總覽" width="1280" height="800" loading="lazy"></a>
-<ol><li>每一格是一次合成：主寵＋副寵 → 結果</li><li>每隻要幾等；可改成實際等級後按 Enter</li><li>要準備的材料，準備好就打勾</li><li>只看目前這棵，或所有頁籤合計</li></ol></article>
-<article><h3>上方工具</h3>
-<a href="assets/guide/maker-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/maker-2.jpg?v=my2dqenk" alt="上方工具" width="1280" height="800" loading="lazy"></a>
-<ol><li>要做幾隻目標</li><li>推薦等級：找整棵樹都合得出來的目標等級</li><li>警示：紅＝合不出來、黃＝要練等、橘＝公式資料有誤</li><li>練等上限</li><li>跳到已完成區</li></ol><dl><dt>× 隻</dt><dd>打數字按 Enter，所有公式與材料一起乘</dd><dt>練等上限</dt><dd>你最多願意練到幾等，打數字按 Enter</dd><dt>搜尋寵物位置</dt><dd>打名稱 → 點清單 → ‹ › 切換</dd></dl></article>
-<article><h3>改等級</h3>
-<a href="assets/guide/maker-lv.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/maker-lv.jpg?v=my2dqenk" alt="改等級" width="1280" height="800" loading="lazy"></a>
-<ol><li>目標寵物等級</li><li>某一隻的等級</li><li>找清單裡的寵物</li></ol><dl><dt>等級欄</dt><dd>改成你實際的等級後按 Enter，整棵樹重新計算</dd><dt>橘框</dt><dd>代表是你自己填的；清空再按 Enter 就恢復自動</dd><dt>灰字範圍</dt><dd>旁邊的數字範圍是這隻可用的等級</dd></dl></article>
-<article><h3>紫底＝強化寵物</h3><p class="note">紫底的公式，是為了做出 (A)／(B) 強化寵物的那條分支。</p>
-<a href="assets/guide/maker-enh.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/maker-enh.jpg?v=my2dqenk" alt="紫底＝強化寵物" loading="lazy"></a>
-<ol><li>紫底：強化寵物分支上的合成</li><li>倍數：(A) 需要本體 ×2、(B) 需要本體 ×4</li><li>要用的強化石數量</li><li>合成道具階級</li><li>設定公母</li></ol></article>
-<article><h3>打勾完成</h3>
-<a href="assets/guide/maker-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/maker-3.jpg?v=my2dqenk" alt="打勾完成" width="1280" height="800" loading="lazy"></a>
-<ol><li>✔：整格合好，用到的材料一起算完成；↩ 取消</li><li>只合好一部分時填數量</li><li>完成的公式移到下方「已完成」區</li></ol><dl><dt>已完成 □／N</dt><dd>打已經合好幾隻，按 Enter</dd></dl></article>
-<h2 id="track">五、製作追蹤</h2>
-<p>告訴你現在先合哪一隻，照著做、做完打勾就好。</p>
-
-<article><h3>照順序做</h3>
-<a href="assets/guide/track-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-1.jpg?v=my2dqenk" alt="照順序做" width="1280" height="800" loading="lazy"></a>
-<ol><li>選要追蹤的合成樹，或全部一起排</li><li>現在先做的；合好按 ✔</li><li>材料沒齊：先做別的</li><li>整批都好了</li><li>按錯了：復原上一步</li><li>清除進度</li></ol><dl><dt>Lv. 欄</dt><dd>改成實際練到的等級，按 Enter 重新計算</dd></dl></article>
-<article><h3>調整順序：拖把手</h3><p class="note">順序調整在右邊「接下來可以做」分頁。</p>
-<a href="assets/guide/track-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-2.jpg?v=my2dqenk" alt="調整順序：拖把手" width="1280" height="800" loading="lazy"></a>
-<ol><li>先切到「接下來可以做」</li><li>按住這個把手（⋮⋮）上下拖</li><li>點一列：現在改做這個</li></ol></article>
-<article><h3>拖曳中</h3>
-<a href="assets/guide/track-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-3.jpg?v=my2dqenk" alt="拖曳中" width="1280" height="800" loading="lazy"></a>
-<ol><li>拖到想要的位置放開</li></ol></article>
-<article><h3>拖完之後</h3>
-<a href="assets/guide/track-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-4.jpg?v=my2dqenk" alt="拖完之後" width="1280" height="800" loading="lazy"></a>
-<ol><li>順序已照你排的</li><li>恢復推薦順序：改回原本的順序</li></ol></article>
-<article><h3>還要做什麼</h3>
-<a href="assets/guide/track-5.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-5.jpg?v=my2dqenk" alt="還要做什麼" width="1280" height="800" loading="lazy"></a>
-<ol><li>切到這裡</li><li>每一層還剩幾種、幾隻；點一層展開</li></ol></article>
-<article><h3>還缺的材料</h3>
-<a href="assets/guide/track-6.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/track-6.jpg?v=my2dqenk" alt="還缺的材料" width="1280" height="800" loading="lazy"></a>
-<ol><li>切到這裡</li><li>還要準備的寵物與合成道具</li></ol></article>
-<h2 id="gp">六、GP 計算器</h2>
-<p>算出做這隻寵物總共要花多少 GP，並比較哪組公式比較省。</p>
-
-<article><h3>清單與一鍵加入價格表</h3>
-<a href="assets/guide/gp-1.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-1.jpg?v=my2dqenk" alt="清單與一鍵加入價格表" width="1280" height="800" loading="lazy"></a>
-<ol><li>每棵合成樹一個頁籤；「空白清單」可自己加寵物</li><li>搜尋寵物加入清單</li><li>還缺的材料與數量（可改）</li><li>把清單寵物一次加到價格表</li></ol><dl><dt>加入清單</dt><dd>打名稱 → 點下拉清單</dd><dt>數量</dt><dd>打數字後按 Enter 或點別處</dd></dl></article>
-<article><h3>填價格、看成本</h3>
-<a href="assets/guide/gp-2.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-2.jpg?v=my2dqenk" alt="填價格、看成本" width="1280" height="800" loading="lazy"></a>
-<ol><li>價格表：填一次就記住。可打 1500000、1.5kk、300k、2coin</li><li>直接搜尋寵物加入價格表</li><li>總成本</li><li>每項單價 × 數量</li><li>KK／Coin 顯示方式</li></ol><dl><dt>售價</dt><dd>1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk 都可以</dd><dt>套用</dt><dd>按 Enter 或離開欄位</dd><dt>鍵盤</dt><dd>Tab 切換 K／KK／KKK；↑ ↓ 換上下格</dd></dl></article>
-<article><h3>查未設定價格</h3>
-<a href="assets/guide/gp-3.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-3.jpg?v=my2dqenk" alt="查未設定價格" width="1280" height="800" loading="lazy"></a>
-<ol><li>再按一次回價格表</li><li>只看清單用到的，或全部寵物</li><li>搜尋</li></ol><dl><dt>搜尋未設定</dt><dd>打名稱、別名或等級</dd></dl></article>
-<article><h3>公式比對</h3>
-<a href="assets/guide/gp-4.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-4.jpg?v=my2dqenk" alt="公式比對" width="1280" height="800" loading="lazy"></a>
-<ol><li>切到「公式比對」</li><li>比對哪一隻</li><li>點一下展開材料明細；最便宜的排最上面</li><li>打開浮動合成樹調整公式</li><li>把這組缺價的材料一次加入價格表</li></ol><dl><dt>比對其他寵物</dt><dd>打名稱 → 點下拉清單</dd></dl></article>
-<article><h3>浮動合成樹：調整公式看價差</h3><p class="note">操作和「寵物合成樹」頁完全相同：展開收合、換公式、層數、子合成樹、子樹管理器。這裡的改動只用在公式比對，不會改到你原本的合成樹。</p>
-<a href="assets/guide/gp-5.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-5.jpg?v=my2dqenk" alt="浮動合成樹：調整公式看價差" width="1280" height="800" loading="lazy"></a>
-<ol><li>目前這組的總成本；層數一開始照合成樹</li><li>工具列：層數、搜尋位置、子樹管理器</li><li>點頭像：展開／收合</li><li>把缺價材料加入價格表、還原調整</li><li>關閉：回到公式比對</li></ol></article>
-<article><h3>調整後的成本</h3>
-<a href="assets/guide/gp-6.jpg?v=my2dqenk" target="_blank"><img src="assets/guide/gp-6.jpg?v=my2dqenk" alt="調整後的成本" width="1280" height="800" loading="lazy"></a>
-<ol><li>成本自動重算，並顯示和調整前的差額</li><li>還原成原本的樹</li></ol></article>
+<p class="flow">➜ 下次開網頁時，用「開啟存檔」讀回來，就能接著做。</p>
+<div class="pager"><a href="#compare">‹ 公式比對：找最省的做法</a><a class="go" href="#home">回到總覽</a></div>
+</section>
 </main>
+</div>
+<script>
+(() => {
+  const show = () => {
+    const [id, step] = location.hash.slice(1).split('/');
+    const cur = document.getElementById(id) && id ? id : 'home';
+    for (const s of document.querySelectorAll('main > section')) {
+      s.hidden = s.id !== cur;
+      const v = s.querySelector('video');
+      if (v) { if (s.hidden) v.pause(); else if (!step) v.play().catch(() => {}); }
+    }
+    for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', a.dataset.nav === cur);
+    document.querySelector('[data-nav].on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.querySelector('article.hit')?.classList.remove('hit');
+    const target = step && document.getElementById(step);
+    if (target) { target.classList.add('hit'); target.scrollIntoView(); }
+    else scrollTo(0, 0);
+  };
+  // 切換章節不增加瀏覽紀錄：分頁只有一筆紀錄時，瀏覽器才允許用按鈕關閉它
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    location.replace(a.getAttribute('href'));
+    show();
+  });
+  addEventListener('hashchange', show);
+  document.querySelector('button.close').addEventListener('click', () => {
+    window.close();
+    setTimeout(() => { location.href = 'index.html'; }, 300); // 瀏覽器不讓關（例如直接打網址進來）就回網站
+  });
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const g of document.querySelectorAll('.group')) {
+      let any = false;
+      for (const li of g.querySelectorAll('li')) { li.hidden = !li.textContent.toLowerCase().includes(q); any ||= !li.hidden; }
+      g.hidden = !any;
+    }
+  });
+  show();
+})();
+</script>
 </body>
 </html>

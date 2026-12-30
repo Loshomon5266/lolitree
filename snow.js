@@ -415,8 +415,22 @@
   const boots = byClass('hud-boot'), scans = byClass('hud-scanner'), coverSets = ['tip-bubble', 'tip-legend', 'tip-hint', 'hud-card', 'hud-busy'].map(byClass);
   let wasDrawing = false;
   let frame = 0, last = 0, scanAt = 0, cost = 0, scanGap = 400;
+  // 大型合成樹顯示中飄雪改為每秒 30 格（照樣飄，只是重畫次數減半）：合成樹很寬時，
+  // 全畫面飄雪每秒 60 格再加上持續的頁首動畫，顯示卡來不及會整片閃掉（2026-12-30 實測）
+  const BIG_TREE = 150; // 節點數
+  const treeBoxes = byClass('tree-nodes-container');
+  let big = false, bigAt = -1e9;
+  function bigTree(now) {
+    if (now - bigAt > 500) {
+      bigAt = now;
+      big = Array.prototype.some.call(treeBoxes, (c) => c.childElementCount > BIG_TREE && c.checkVisibility && c.checkVisibility({ visibilityProperty: true }));
+      root.classList.toggle('fx-big', big); // 頁首動畫跟著降格（render-perf.css）
+    }
+    return big;
+  }
   function tick(now) {
     frame = requestAnimationFrame(tick);
+    if (bigTree(now) && now - last < 30) return;
     const began = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;

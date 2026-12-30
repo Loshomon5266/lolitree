@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide｜Loli Tree ~~ Mixmaster wiki</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08111f; color: #dbeafe; font-family: "Outfit", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+  a { color: #a5f3fc; text-decoration: none; }
+  header { position: sticky; top: 0; z-index: 3; background: #07101d; border-bottom: 1px solid #155e75; padding: 8px 16px; display: flex; align-items: center; gap: 10px; }
+  header b { color: #67e8f9; font-size: 1.05rem; margin-right: auto; }
+  header a, header button { font: inherit; font-size: 0.88rem; color: #a5f3fc; background: none; border: 1px solid #22d3ee; border-radius: 8px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  header button.close { border-color: #ff3d81; color: #fff; background: #5b1231; }
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 12px 8px; box-sizing: border-box; border-right: 1px solid #1e3a52; }
+  nav a { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.35; }
+  nav a.on { background: #12334a; color: #fff; font-weight: 700; }
+  i { font-style: normal; flex: none; display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: #155e75; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 24px; text-align: center; }
+  nav a.on i { background: #ff3d81; }
+  main { padding: 16px 22px 60px; max-width: 1040px; }
+  h2 { display: flex; align-items: center; gap: 10px; color: #67e8f9; margin: 8px 0; }
+  h2 i { background: #ff3d81; }
+  h3.sub { color: #fbbf24; margin: 24px 0 8px; }
+  .what { font-size: 1.05rem; margin: 4px 0; }
+  .flow { border-left: 4px solid #22d3ee; background: #0b1626; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .pager a { border: 1px solid #155e75; border-radius: 10px; padding: 8px 16px; }
+  .pager a.go { background: #155e75; color: #fff; font-weight: 700; }
+  video, img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #1e3a52; }
+  video { aspect-ratio: 16 / 10; background: #000; }
+  article { margin: 14px 0 26px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 14px; scroll-margin-top: 64px; }
+  article.hit { border-color: #ff3d81; box-shadow: 0 0 0 2px #ff3d81; }
+  article h3 { margin: 0 0 8px; font-size: 1.02rem; }
+  ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n; }
+  ol li { counter-increment: n; display: flex; gap: 8px; margin: 4px 0; }
+  ol li::before { content: counter(n); flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #ff3d81; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 22px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
+  th, td { border: 1px solid #1e3a52; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { color: #67e8f9; background: #0b1626; }
+  td.warn { color: #fca5a5; font-weight: 700; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #155e75; border-radius: 8px; font-size: 0.9rem; }
+  dl::before { content: '⌨ Input and controls'; grid-column: 1 / -1; color: #67e8f9; font-weight: 700; }
+  dt { color: #fbbf24; font-weight: 700; } dd { margin: 0; }
+  .note { color: #fbbf24; font-size: 0.9rem; margin: 0 0 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .cards a { display: flex; gap: 10px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 12px; color: #dbeafe; }
+  .cards b { display: block; color: #67e8f9; }
+  .cards span { font-size: 0.85rem; line-height: 1.5; }
+  #q { width: 100%; box-sizing: border-box; font: inherit; color: #fff; background: #0b1626; border: 1px solid #22d3ee; border-radius: 10px; padding: 10px 14px; }
+  .group h3 { color: #fbbf24; margin: 20px 0 6px; }
+  .group ul { columns: 2 320px; margin: 0; padding-left: 18px; }
+  .group li { break-inside: avoid; margin: 3px 0; }
+  @media (max-width: 760px) {
+    .wrap { display: block; }
+    nav { position: static; height: auto; display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e3a52; }
+    nav a { flex: none; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header><b>Guide</b><a href="#home">Overview</a><a href="#index">Feature index</a><button type="button" class="close">✕ Close guide</button></header>
+<div class="wrap">
+<nav><a href="#start" data-nav="start"><i>1</i>Get to know the screen</a><a href="#dex" data-nav="dex"><i>2</i>Look up pets: Monster Dex</a><a href="#map" data-nav="map"><i>3</i>Find materials: Map Info</a><a href="#calc" data-nav="calc"><i>4</i>Quick check: Pet Calculator</a><a href="#build" data-nav="build"><i>5</i>Creating a MixTree</a><a href="#adjust" data-nav="adjust"><i>6</i>Adjust the MixTree</a><a href="#sub" data-nav="sub"><i>7</i>Split into sub-trees</a><a href="#maker" data-nav="maker"><i>8</i>Hench Maker: levels and materials</a><a href="#track" data-nav="track"><i>9</i>Craft Tracker: do it in order</a><a href="#gp" data-nav="gp"><i>10</i>GP Calculator: work out the cost</a><a href="#compare" data-nav="compare"><i>11</i>Formula comparison: find the cheapest way</a><a href="#save" data-nav="save"><i>12</i>Saving and backups</a></nav>
+<main>
+<section id="home" hidden>
+<h2>Follow these steps to make the pet you want</h2>
+<p>Open any step for an explanation and a demo video. To look up one small feature, use &quot;Feature index&quot; at the top right. The numbered red boxes match the notes below each picture. The phone layout differs slightly from the desktop pictures here.</p>
+<div class="cards"><a href="#start"><i>1</i><div><b>Get to know the screen</b><span>Switch features on the left; the tools at the top right work on every page. Learn these spots first and you will not get lost.</span></div></a><a href="#dex"><i>2</i><div><b>Look up pets: Monster Dex</b><span>First find the pet you want: its stats, its mixing formulas, and whether you can simply catch it on a map.</span></div></a><a href="#map"><i>3</i><div><b>Find materials: Map Info</b><span>See which monsters each map has and what they drop, so you know where to get your materials.</span></div></a><a href="#calc"><i>4</i><div><b>Quick check: Pet Calculator</b><span>To check whether the two pets you have can be mixed right now, the calculator is the fastest, no tree needed.</span></div></a><a href="#build"><i>5</i><div><b>Creating a MixTree</b><span>Pick the pet you want and its materials grow layer by layer. Every later feature builds on this tree.</span></div></a><a href="#adjust"><i>6</i><div><b>Adjust the MixTree</b><span>A pet often has more than one recipe. Switch formulas, change the depth and tick what you already have so the tree fits you.</span></div></a><a href="#sub"><i>7</i><div><b>Split into sub-trees</b><span>Split some branches of a big tree off and read them one at a time. Sub-trees stay linked to the main tree.</span></div></a><a href="#maker"><i>8</i><div><b>Hench Maker: levels and materials</b><span>From your tree it lists every mix: which two pets, what levels, and which materials to prepare.</span></div></a><a href="#track"><i>9</i><div><b>Craft Tracker: do it in order</b><span>It tells you only what to mix now. Tick it and the next step appears.</span></div></a><a href="#gp"><i>10</i><div><b>GP Calculator: work out the cost</b><span>Enter market prices to see the total cost of making the pet. Prices are remembered.</span></div></a><a href="#compare"><i>11</i><div><b>Formula comparison: find the cheapest way</b><span>Every formula of a pet is costed and listed together, cheapest first. Try changes in a floating tree without touching your own.</span></div></a><a href="#save"><i>12</i><div><b>Saving and backups</b><span>Mixing progress is lost when you close the page! Save before leaving. Progress and settings have two different buttons.</span></div></a></div>
+</section>
+<section id="index" hidden>
+<h2>Feature index</h2>
+<input id="q" type="search" placeholder="Type a keyword, e.g. price, alias, drag">
+<div class="group"><h3>Get to know the screen</h3><ul><li><a href="#start/s-start-1">Screen layout</a></li><li><a href="#start/s-start-1">Switch between the six features</a></li><li><a href="#start/s-start-1">Change language</a></li><li><a href="#start/s-start-1">Sticky Note: a note you can place anywhere</a></li><li><a href="#start/s-start-1">Monster calculator: check the mix formulas of one monster</a></li><li><a href="#start/s-start-1">MixTree Data: save or open a MixTree save file</a></li><li><a href="#start/s-start-1">User Settings File: export or import your price list, favorite formulas, aliases and more</a></li><li><a href="#start/s-start-1">Animation level: lower it if the page feels slow</a></li><li><a href="#start/s-start-1">Tip: hints for the current page</a></li><li><a href="#start/s-start-1">Guide: this page</a></li><li><a href="#start/s-start-2">Sticky Note</a></li><li><a href="#start/s-start-2">Click to add a note; right-click for the note list</a></li><li><a href="#start/s-start-2">Drag the title bar to move, type directly; right-click the note to change size and color</a></li><li><a href="#start/s-start-2">Sticky Note：Typing saves automatically; drop it on the MixTree and it follows that monster</a></li><li><a href="#start/s-start-4">Using Tip</a></li><li><a href="#start/s-start-4">Press again or press Esc to close</a></li></ul></div>
+<div class="group"><h3>Look up pets: Monster Dex</h3><ul><li><a href="#dex/s-dex-1">Finding a monster</a></li><li><a href="#dex/s-dex-1">Enter a name, ID or alias</a></li><li><a href="#dex/s-dex-1">Filter by monster type</a></li><li><a href="#dex/s-dex-1">Show only monsters catchable on maps</a></li><li><a href="#dex/s-dex-1">Search box：Type part of a name, an ID or an alias; the list filters instantly</a></li><li><a href="#dex/s-dex-2">Shortcuts on monster cards</a></li><li><a href="#dex/s-dex-2">Click a card for details</a></li><li><a href="#dex/s-dex-2">$: Add to GP price list</a></li><li><a href="#dex/s-dex-2">Open a MixTree for this monster</a></li><li><a href="#dex/s-dex-2">Green &quot;Catchable&quot; = can be caught on a map</a></li><li><a href="#dex/s-dex-3">Monster details</a></li><li><a href="#dex/s-dex-3">Give the monster an alias and press Enter; you can then search by that alias</a></li><li><a href="#dex/s-dex-3">Back to the list</a></li><li><a href="#dex/s-dex-3">Stats, mix formulas and drop maps; the monsters and maps shown here can be clicked too</a></li><li><a href="#dex/s-dex-3">Alias：Type and press Enter; one monster can have several</a></li><li><a href="#dex/s-dex-3">Name fragment aliases：For example, with neo = 超 and garugon = 卡龍, searching 超卡龍 finds Neo Garugon</a></li><li><a href="#dex/s-dex-4">Changing pages</a></li><li><a href="#dex/s-dex-4">Change pages; click the page number to type the page you want</a></li><li><a href="#dex/s-dex-4">Page number：Click the page box, type a number and press Enter</a></li></ul></div>
+<div class="group"><h3>Find materials: Map Info</h3><ul><li><a href="#map/s-map-1">Three views and search</a></li><li><a href="#map/s-map-1">Three views: Maps / Drops / NPC</a></li><li><a href="#map/s-map-1">Limit the search scope</a></li><li><a href="#map/s-map-1">Search maps, monsters, drops, NPCs and aliases</a></li><li><a href="#map/s-map-1">Show only maps with catchable monsters</a></li><li><a href="#map/s-map-1">☆ Add to favorites</a></li><li><a href="#map/s-map-1">Show favorites only</a></li><li><a href="#map/s-map-1">Search box：Results filter as you type; the menu on the left limits the search to maps, monsters, drops or NPCs</a></li><li><a href="#map/s-map-2">Maps with catchable monsters</a></li><li><a href="#map/s-map-2">When on, each card lists the monsters you can catch</a></li><li><a href="#map/s-map-2">Sort by map ID or monster level</a></li><li><a href="#map/s-map-3">Map contents</a></li><li><a href="#map/s-map-3">NPCs, monsters and drops on this map; click a monster to see its data</a></li><li><a href="#map/s-map-3">Give the map an alias</a></li><li><a href="#map/s-map-3">Back to the list</a></li><li><a href="#map/s-map-3">Map alias：Type and press Enter</a></li><li><a href="#map/s-map-4">Searching by drop</a></li><li><a href="#map/s-map-4">Switch to Drops</a></li><li><a href="#map/s-map-4">Click an item to see which monsters drop it; you can also give it an alias</a></li><li><a href="#map/s-map-5">Looking up NPCs</a></li><li><a href="#map/s-map-5">Switch to NPC</a></li><li><a href="#map/s-map-5">See which map and coordinates each NPC is at</a></li></ul></div>
+<div class="group"><h3>Quick check: Pet Calculator</h3><ul><li><a href="#calc/s-calc-1">Monster calculator: choose a monster</a></li><li><a href="#calc/s-calc-1">Filter by type</a></li><li><a href="#calc/s-calc-1">Search by name, ID or alias</a></li><li><a href="#calc/s-calc-1">Left-click the monster you want to mix</a></li><li><a href="#calc/s-calc-1">OK: load it into the calculator</a></li><li><a href="#calc/s-calc-1">Cancel</a></li><li><a href="#calc/s-calc-1">How to open：Press &quot;Monster calculator&quot;, then &quot;＋&quot;</a></li><li><a href="#calc/s-calc-2">Monster calculator: enter current levels</a></li><li><a href="#calc/s-calc-2">Click the icon to change monster</a></li><li><a href="#calc/s-calc-2">Enter the current level of Main and Sub</a></li><li><a href="#calc/s-calc-2">The resulting level, and whether it can be mixed</a></li><li><a href="#calc/s-calc-2">Current level：Type a number to calculate; values out of range are brought back into range. Each formula is filled in and calculated separately</a></li></ul></div>
+<div class="group"><h3>Creating a MixTree</h3><ul><li><a href="#build/s-tree-1">Creating a MixTree</a></li><li><a href="#build/s-tree-1">Type the monster you want</a></li><li><a href="#build/s-tree-1">Click to open a new tab with its MixTree</a></li><li><a href="#build/s-tree-1">Adding a MixTree：Type a name or alias, then click it in the dropdown (typing alone does not create it)</a></li><li><a href="#build/s-tree-2">Reading the MixTree</a></li><li><a href="#build/s-tree-2">One tree per tab; double-click to rename, × to close</a></li><li><a href="#build/s-tree-2">The target monster. Click a portrait to expand or collapse its materials</a></li><li><a href="#build/s-tree-2">The mix item and grade needed for this step (1st / 2nd / 3rd)</a></li><li><a href="#build/s-tree-2">All monsters used by this tree, with quantities; click one to jump to it</a></li><li><a href="#build/s-tree-2">Focus mode, minimap, info card</a></li><li><a href="#build/s-tree-enh">Purple background = enhanced monster</a></li><li><a href="#build/s-tree-enh">Purple: the whole branch is for making this enhanced monster</a></li><li><a href="#build/s-tree-enh">Multiplier: (A) needs 2 of the base monster + 1 upgrade stone; (B) needs 4 + 3 stones. Material quantities below are already multiplied</a></li><li><a href="#build/s-tree-enh">Mix item and grade</a></li></ul></div>
+<div class="group"><h3>Adjust the MixTree</h3><ul><li><a href="#adjust/s-tree-btn">Small buttons on a monster</a></li><li><a href="#adjust/s-tree-btn">Left-click: expand or collapse; if the spot is split into a sub-tree, clicking goes to the sub-tree</a></li><li><a href="#adjust/s-tree-btn">Magnifier: find this monster in Hench Maker</a></li><li><a href="#adjust/s-tree-btn">Lock: keep this branch expanded or collapsed as it is</a></li><li><a href="#adjust/s-tree-btn">✔: this monster is done</a></li><li><a href="#adjust/s-tree-3">Toolbar</a></li><li><a href="#adjust/s-tree-3">Reset the view</a></li><li><a href="#adjust/s-tree-3">Expand depth</a></li><li><a href="#adjust/s-tree-3">Find where a monster is in the tree</a></li><li><a href="#adjust/s-tree-3">Step through unfinished formulas</a></li><li><a href="#adjust/s-tree-3">Favorite formulas / routes</a></li><li><a href="#adjust/s-tree-3">Sub-tree Manager</a></li><li><a href="#adjust/s-tree-3">Expand depth：Choose &quot;Depth&quot; or &quot;Level&quot; in the menu; use − ＋ or type a number and press Enter</a></li><li><a href="#adjust/s-tree-3">Depth：How many layers to expand (1–13)</a></li><li><a href="#adjust/s-tree-3">Level：Expands further only while both Main and Sub have a base level of at least this number</a></li><li><a href="#adjust/s-tree-find">Find monster position</a></li><li><a href="#adjust/s-tree-find">Type part of the name</a></li><li><a href="#adjust/s-tree-find">Previous / next position</a></li><li><a href="#adjust/s-tree-find">Find monster position：Type a few letters, pick a monster from the list, then step through with ‹ › at the bottom right</a></li><li><a href="#adjust/s-tree-4">Changing formulas</a></li><li><a href="#adjust/s-tree-4">Pick a formula (☆ marks it as a favorite)</a></li><li><a href="#adjust/s-tree-4">Change this spot only</a></li><li><a href="#adjust/s-tree-4">Change every monster with the same name in the tree</a></li></ul></div>
+<div class="group"><h3>Split into sub-trees</h3><ul><li><a href="#sub/s-tree-6">Splitting into Sub MixTrees: select monsters</a></li><li><a href="#sub/s-tree-6">Right-click in the tree: select only this spot (right-click again to undo)</a></li><li><a href="#sub/s-tree-6">Left-click in the monster list: select every spot of that monster</a></li><li><a href="#sub/s-tree-6">Select only the bottom-layer spots</a></li><li><a href="#sub/s-tree-6">Add: put them into the Sub-tree Manager only, generate later when needed</a></li><li><a href="#sub/s-tree-6">Generate: create all selected sub-trees at once</a></li><li><a href="#sub/s-tree-6">Finish selecting</a></li><li><a href="#sub/s-tree-6">Range selection in the list：Right-click the first row, then right-click the last row in the list to select everything between</a></li><li><a href="#sub/s-tree-7">Sub-tree Manager</a></li><li><a href="#sub/s-tree-7">Drag the title bar to move; — to collapse</a></li><li><a href="#sub/s-tree-7">Search sub-trees</a></li><li><a href="#sub/s-tree-7">Click a row to show that tree on the right; tick boxes to change several at once</a></li><li><a href="#sub/s-tree-7">Undo a mistake</a></li><li><a href="#sub/s-tree-7">The tree on the right works the same as the main screen, and its data is linked to the main tree</a></li><li><a href="#sub/s-tree-7">Search sub-trees：Type the name of the monster or its parent</a></li><li><a href="#sub/s-tree-7">Switching sub-trees：Click the list, then use the ↑ ↓ keys</a></li><li><a href="#sub/s-tree-7">Rename：Right-click a row</a></li></ul></div>
+<div class="group"><h3>Hench Maker: levels and materials</h3><ul><li><a href="#maker/s-maker-1">Page overview</a></li><li><a href="#maker/s-maker-1">Each card is one mix: Main + Sub → Result</a></li><li><a href="#maker/s-maker-1">Level for each monster; change it to your actual level and press Enter</a></li><li><a href="#maker/s-maker-1">Materials to prepare; tick them when ready</a></li><li><a href="#maker/s-maker-1">Current tree only, or the total of all tabs</a></li><li><a href="#maker/s-maker-2">Top tools</a></li><li><a href="#maker/s-maker-2">How many targets to make</a></li><li><a href="#maker/s-maker-2">Recommend level: finds a target level at which the whole tree can be mixed</a></li><li><a href="#maker/s-maker-2">Warnings: red = cannot be mixed, yellow = needs training, orange = formula data error</a></li><li><a href="#maker/s-maker-2">Training cap</a></li><li><a href="#maker/s-maker-2">Jump to the Done section</a></li><li><a href="#maker/s-maker-2">× monsters：Type a number and press Enter; all formulas and materials are multiplied</a></li><li><a href="#maker/s-maker-2">Training cap：The highest level you are willing to train to; type it and press Enter</a></li><li><a href="#maker/s-maker-2">Find monster position：Type a name, click it in the list, then use ‹ ›</a></li><li><a href="#maker/s-maker-lv">Changing levels</a></li><li><a href="#maker/s-maker-lv">Target monster level</a></li><li><a href="#maker/s-maker-lv">Level of one monster</a></li><li><a href="#maker/s-maker-lv">Find a monster in the list</a></li><li><a href="#maker/s-maker-lv">Level field：Enter your actual level and press Enter; the whole tree is recalculated</a></li><li><a href="#maker/s-maker-lv">Orange border：Means you typed it yourself; clear it and press Enter to return to automatic</a></li><li><a href="#maker/s-maker-lv">Grey range：The number range beside it is the levels this monster can use</a></li><li><a href="#maker/s-maker-enh">Purple background = enhanced monster</a></li><li><a href="#maker/s-maker-enh">Purple: a mix on an enhanced monster branch</a></li><li><a href="#maker/s-maker-enh">Multiplier: (A) needs base monster ×2, (B) needs ×4</a></li><li><a href="#maker/s-maker-enh">Number of upgrade stones needed</a></li><li><a href="#maker/s-maker-enh">Mix item grade</a></li><li><a href="#maker/s-maker-enh">Set the gender</a></li><li><a href="#maker/s-maker-3">Marking as done</a></li><li><a href="#maker/s-maker-3">✔: the whole card is mixed and its materials count as done; ↩ undoes it</a></li><li><a href="#maker/s-maker-3">Enter the quantity if only some are mixed</a></li><li><a href="#maker/s-maker-3">Finished formulas move to the &quot;Done&quot; section below</a></li><li><a href="#maker/s-maker-3">Done □ / N：Type how many you have mixed and press Enter</a></li></ul></div>
+<div class="group"><h3>Craft Tracker: do it in order</h3><ul><li><a href="#track/s-track-1">Working in order</a></li><li><a href="#track/s-track-1">Choose a tree to track, or queue them all together</a></li><li><a href="#track/s-track-1">Do this now; press ✔ when mixed</a></li><li><a href="#track/s-track-1">Missing materials: do something else first</a></li><li><a href="#track/s-track-1">The whole batch is done</a></li><li><a href="#track/s-track-1">Pressed by mistake: undo the last step</a></li><li><a href="#track/s-track-1">Clear progress</a></li><li><a href="#track/s-track-1">Lv. field：Enter the level you actually reached and press Enter to recalculate</a></li><li><a href="#track/s-track-2">Reordering: drag the handle</a></li><li><a href="#track/s-track-2">First switch to &quot;Can do next&quot;</a></li><li><a href="#track/s-track-2">Hold this handle (⋮⋮) and drag up or down</a></li><li><a href="#track/s-track-2">Click a row to do this one now</a></li><li><a href="#track/s-track-3">While dragging</a></li><li><a href="#track/s-track-3">Drag to the position you want and release</a></li><li><a href="#track/s-track-4">After dragging</a></li><li><a href="#track/s-track-4">The order now follows your arrangement</a></li><li><a href="#track/s-track-4">Restore recommended order: go back to the original order</a></li><li><a href="#track/s-track-5">What is left to do</a></li><li><a href="#track/s-track-5">Switch here</a></li><li><a href="#track/s-track-5">Kinds and monsters left in each layer; click a layer to expand</a></li><li><a href="#track/s-track-6">Missing materials</a></li><li><a href="#track/s-track-6">Switch here</a></li><li><a href="#track/s-track-6">Monsters and mix items you still need</a></li></ul></div>
+<div class="group"><h3>GP Calculator: work out the cost</h3><ul><li><a href="#gp/s-gp-1">The list and adding all to the price list</a></li><li><a href="#gp/s-gp-1">One tab per MixTree; on &quot;Blank list&quot; you can add monsters yourself</a></li><li><a href="#gp/s-gp-1">Search for monsters to add to the list</a></li><li><a href="#gp/s-gp-1">Missing materials and quantities (editable)</a></li><li><a href="#gp/s-gp-1">Add all monsters in the list to the price list</a></li><li><a href="#gp/s-gp-1">Adding to the list：Type a name, then click it in the dropdown</a></li><li><a href="#gp/s-gp-1">Quantity：Type a number, then press Enter or click elsewhere</a></li><li><a href="#gp/s-gp-2">Entering prices and seeing the cost</a></li><li><a href="#gp/s-gp-2">Price list: enter once and it is remembered. You can type 1500000, 1.5kk, 300k or 2coin</a></li><li><a href="#gp/s-gp-2">Search a monster to add it to the price list</a></li><li><a href="#gp/s-gp-2">Total cost</a></li><li><a href="#gp/s-gp-2">Unit price × quantity for each item</a></li><li><a href="#gp/s-gp-2">KK / Coin display</a></li><li><a href="#gp/s-gp-2">Price：1500000, 1,500,000, 1.5kk, 300k, 2coin and 2coin+350kk all work</a></li><li><a href="#gp/s-gp-2">Apply：Press Enter or leave the field</a></li><li><a href="#gp/s-gp-2">Keyboard：Tab switches K / KK / KKK; ↑ ↓ to switch rows</a></li><li><a href="#gp/s-gp-3">Finding unset prices</a></li><li><a href="#gp/s-gp-3">Press again to go back to the price list</a></li><li><a href="#gp/s-gp-3">Only those used by the list, or all monsters</a></li><li><a href="#gp/s-gp-3">Search</a></li><li><a href="#gp/s-gp-3">Searching unset prices：Type a name, alias or level</a></li></ul></div>
+<div class="group"><h3>Formula comparison: find the cheapest way</h3><ul><li><a href="#compare/s-gp-4">Formula comparison</a></li><li><a href="#compare/s-gp-4">Switch to &quot;Formula comparison&quot;</a></li><li><a href="#compare/s-gp-4">Which monster to compare</a></li><li><a href="#compare/s-gp-4">Click to see the materials; the cheapest is listed first</a></li><li><a href="#compare/s-gp-4">Open a floating MixTree to adjust formulas</a></li><li><a href="#compare/s-gp-4">Add this formula's unpriced materials to the price list</a></li><li><a href="#compare/s-gp-4">Comparing another monster：Type a name, then click it in the dropdown</a></li><li><a href="#compare/s-gp-5">Floating MixTree: adjust formulas and compare cost</a></li><li><a href="#compare/s-gp-5">Total cost of the current formula; the depth starts the same as your MixTree</a></li><li><a href="#compare/s-gp-5">Toolbar: depth, find position, Sub-tree Manager</a></li><li><a href="#compare/s-gp-5">Click a portrait: expand or collapse</a></li><li><a href="#compare/s-gp-5">Add unpriced materials to the price list, undo changes</a></li><li><a href="#compare/s-gp-5">Close: return to formula comparison</a></li><li><a href="#compare/s-gp-6">Cost after changes</a></li><li><a href="#compare/s-gp-6">The cost is recalculated and the difference from before is shown</a></li><li><a href="#compare/s-gp-6">Restore the original tree</a></li></ul></div>
+<div class="group"><h3>Saving and backups</h3><ul><li><a href="#save/s-save-1">Where the two buttons are</a></li><li><a href="#save/s-save-1">MixTree Data: saves your &quot;progress&quot;</a></li><li><a href="#save/s-save-1">User Settings File: saves your &quot;settings&quot;</a></li><li><a href="#save/s-save-2">Saving progress: MixTree Data</a></li><li><a href="#save/s-save-2">Save file: choose tabs and format next</a></li><li><a href="#save/s-save-2">Open Save: load an earlier .json</a></li><li><a href="#save/s-save-3">Saving progress: tabs, file name and format</a></li><li><a href="#save/s-save-3">Tick the MixTree tabs to save</a></li><li><a href="#save/s-save-3">Enter a file name (no extension needed)</a></li><li><a href="#save/s-save-3">.json: choose this if you want to restore your progress later</a></li><li><a href="#save/s-save-3">PDF: for reading only, cannot be loaded back</a></li><li><a href="#save/s-save-4">Saving settings: User Settings File</a></li><li><a href="#save/s-save-4">Enter a file name</a></li><li><a href="#save/s-save-4">Export settings file (downloads a .json)</a></li><li><a href="#save/s-save-4">Import: choose an exported settings file; it replaces your current settings</a></li></ul></div>
+</section>
+<section id="start" hidden>
+<h2><i>1</i>Get to know the screen</h2>
+<p class="what">Switch features on the left; the tools at the top right work on every page. Learn these spots first and you will not get lost.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/start.mp4?v=mya36at8" poster="assets/guide/en/video/start.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-start-1"><h3>Screen layout</h3>
+<a href="assets/guide/en/start-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/start-1.jpg?v=mya36at8" alt="Screen layout" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch between the six features</li><li>Change language</li><li>Sticky Note: a note you can place anywhere</li><li>Monster calculator: check the mix formulas of one monster</li><li>MixTree Data: save or open a MixTree save file</li><li>User Settings File: export or import your price list, favorite formulas, aliases and more</li><li>Animation level: lower it if the page feels slow</li><li>Tip: hints for the current page</li><li>Guide: this page</li></ol></article>
+<article id="s-start-2"><h3>Sticky Note</h3>
+<a href="assets/guide/en/start-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/start-2.jpg?v=mya36at8" alt="Sticky Note" width="1280" height="800" loading="lazy"></a>
+<ol><li>Click to add a note; right-click for the note list</li><li>Drag the title bar to move, type directly; right-click the note to change size and color</li></ol><dl><dt>Sticky Note</dt><dd>Typing saves automatically; drop it on the MixTree and it follows that monster</dd></dl></article>
+<article id="s-start-4"><h3>Using Tip</h3>
+<a href="assets/guide/en/start-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/start-4.jpg?v=mya36at8" alt="Using Tip" width="1280" height="800" loading="lazy"></a>
+<ol><li>Press again or press Esc to close</li></ol></article>
+<p class="flow">➜ Start from &quot;which pet do I want to make&quot;: look it up in the Monster Dex.</p>
+<div class="pager"><span></span><a class="go" href="#dex">Look up pets: Monster Dex ›</a></div>
+</section>
+<section id="dex" hidden>
+<h2><i>2</i>Look up pets: Monster Dex</h2>
+<p class="what">First find the pet you want: its stats, its mixing formulas, and whether you can simply catch it on a map.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/dex.mp4?v=mya36at8" poster="assets/guide/en/video/dex.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-dex-1"><h3>Finding a monster</h3>
+<a href="assets/guide/en/dex-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/dex-1.jpg?v=mya36at8" alt="Finding a monster" width="1280" height="800" loading="lazy"></a>
+<ol><li>Enter a name, ID or alias</li><li>Filter by monster type</li><li>Show only monsters catchable on maps</li></ol><dl><dt>Search box</dt><dd>Type part of a name, an ID or an alias; the list filters instantly</dd></dl></article>
+<article id="s-dex-2"><h3>Shortcuts on monster cards</h3>
+<a href="assets/guide/en/dex-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/dex-2.jpg?v=mya36at8" alt="Shortcuts on monster cards" width="1280" height="800" loading="lazy"></a>
+<ol><li>Click a card for details</li><li>$: Add to GP price list</li><li>Open a MixTree for this monster</li><li>Green &quot;Catchable&quot; = can be caught on a map</li></ol></article>
+<article id="s-dex-3"><h3>Monster details</h3>
+<a href="assets/guide/en/dex-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/dex-3.jpg?v=mya36at8" alt="Monster details" width="1280" height="800" loading="lazy"></a>
+<ol><li>Give the monster an alias and press Enter; you can then search by that alias</li><li>Back to the list</li><li>Stats, mix formulas and drop maps; the monsters and maps shown here can be clicked too</li></ol><dl><dt>Alias</dt><dd>Type and press Enter; one monster can have several</dd><dt>Name fragment aliases</dt><dd>For example, with neo = 超 and garugon = 卡龍, searching 超卡龍 finds Neo Garugon</dd></dl></article>
+<article id="s-dex-4"><h3>Changing pages</h3>
+<a href="assets/guide/en/dex-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/dex-4.jpg?v=mya36at8" alt="Changing pages" width="1280" height="800" loading="lazy"></a>
+<ol><li>Change pages; click the page number to type the page you want</li></ol><dl><dt>Page number</dt><dd>Click the page box, type a number and press Enter</dd></dl></article>
+<p class="flow">➜ Pets you can catch need no mixing: see where on Map Info. For pets you must mix, expand them in a MixTree.</p>
+<div class="pager"><a href="#start">‹ Get to know the screen</a><a class="go" href="#map">Find materials: Map Info ›</a></div>
+</section>
+<section id="map" hidden>
+<h2><i>3</i>Find materials: Map Info</h2>
+<p class="what">See which monsters each map has and what they drop, so you know where to get your materials.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/map.mp4?v=mya36at8" poster="assets/guide/en/video/map.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-map-1"><h3>Three views and search</h3>
+<a href="assets/guide/en/map-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/map-1.jpg?v=mya36at8" alt="Three views and search" width="1280" height="800" loading="lazy"></a>
+<ol><li>Three views: Maps / Drops / NPC</li><li>Limit the search scope</li><li>Search maps, monsters, drops, NPCs and aliases</li><li>Show only maps with catchable monsters</li><li>☆ Add to favorites</li><li>Show favorites only</li></ol><dl><dt>Search box</dt><dd>Results filter as you type; the menu on the left limits the search to maps, monsters, drops or NPCs</dd></dl></article>
+<article id="s-map-2"><h3>Maps with catchable monsters</h3>
+<a href="assets/guide/en/map-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/map-2.jpg?v=mya36at8" alt="Maps with catchable monsters" width="1280" height="800" loading="lazy"></a>
+<ol><li>When on, each card lists the monsters you can catch</li><li>Sort by map ID or monster level</li></ol></article>
+<article id="s-map-3"><h3>Map contents</h3>
+<a href="assets/guide/en/map-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/map-3.jpg?v=mya36at8" alt="Map contents" width="1280" height="800" loading="lazy"></a>
+<ol><li>NPCs, monsters and drops on this map; click a monster to see its data</li><li>Give the map an alias</li><li>Back to the list</li></ol><dl><dt>Map alias</dt><dd>Type and press Enter</dd></dl></article>
+<article id="s-map-4"><h3>Searching by drop</h3>
+<a href="assets/guide/en/map-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/map-4.jpg?v=mya36at8" alt="Searching by drop" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch to Drops</li><li>Click an item to see which monsters drop it; you can also give it an alias</li></ol></article>
+<article id="s-map-5"><h3>Looking up NPCs</h3>
+<a href="assets/guide/en/map-5.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/map-5.jpg?v=mya36at8" alt="Looking up NPCs" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch to NPC</li><li>See which map and coordinates each NPC is at</li></ol></article>
+<p class="flow">➜ Once you know where to get materials, test one mix with the Pet Calculator, or go straight to a MixTree.</p>
+<div class="pager"><a href="#dex">‹ Look up pets: Monster Dex</a><a class="go" href="#calc">Quick check: Pet Calculator ›</a></div>
+</section>
+<section id="calc" hidden>
+<h2><i>4</i>Quick check: Pet Calculator</h2>
+<p class="what">To check whether the two pets you have can be mixed right now, the calculator is the fastest, no tree needed.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/calc.mp4?v=mya36at8" poster="assets/guide/en/video/calc.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-calc-1"><h3>Monster calculator: choose a monster</h3>
+<a href="assets/guide/en/calc-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/calc-1.jpg?v=mya36at8" alt="Monster calculator: choose a monster" width="1280" height="800" loading="lazy"></a>
+<ol><li>Filter by type</li><li>Search by name, ID or alias</li><li>Left-click the monster you want to mix</li><li>OK: load it into the calculator</li><li>Cancel</li></ol><dl><dt>How to open</dt><dd>Press &quot;Monster calculator&quot;, then &quot;＋&quot;</dd></dl></article>
+<article id="s-calc-2"><h3>Monster calculator: enter current levels</h3><p class="note">Every mix formula is listed. Max levels are filled in automatically, calculated the same way as in Hench Maker (including the level-cap potion).</p>
+<a href="assets/guide/en/calc-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/calc-2.jpg?v=mya36at8" alt="Monster calculator: enter current levels" width="1280" height="800" loading="lazy"></a>
+<ol><li>Click the icon to change monster</li><li>Enter the current level of Main and Sub</li><li>The resulting level, and whether it can be mixed</li></ol><dl><dt>Current level</dt><dd>Type a number to calculate; values out of range are brought back into range. Each formula is filled in and calculated separately</dd></dl></article>
+<p class="flow">➜ To see the whole mixing route at once, create a MixTree.</p>
+<div class="pager"><a href="#map">‹ Find materials: Map Info</a><a class="go" href="#build">Creating a MixTree ›</a></div>
+</section>
+<section id="build" hidden>
+<h2><i>5</i>Creating a MixTree</h2>
+<p class="what">Pick the pet you want and its materials grow layer by layer. Every later feature builds on this tree.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/build.mp4?v=mya36at8" poster="assets/guide/en/video/build.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-tree-1"><h3>Creating a MixTree</h3>
+<a href="assets/guide/en/tree-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-1.jpg?v=mya36at8" alt="Creating a MixTree" width="1280" height="800" loading="lazy"></a>
+<ol><li>Type the monster you want</li><li>Click to open a new tab with its MixTree</li></ol><dl><dt>Adding a MixTree</dt><dd>Type a name or alias, then click it in the dropdown (typing alone does not create it)</dd></dl></article>
+<article id="s-tree-2"><h3>Reading the MixTree</h3>
+<a href="assets/guide/en/tree-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-2.jpg?v=mya36at8" alt="Reading the MixTree" width="1280" height="800" loading="lazy"></a>
+<ol><li>One tree per tab; double-click to rename, × to close</li><li>The target monster. Click a portrait to expand or collapse its materials</li><li>The mix item and grade needed for this step (1st / 2nd / 3rd)</li><li>All monsters used by this tree, with quantities; click one to jump to it</li><li>Focus mode, minimap, info card</li></ol></article>
+<article id="s-tree-enh"><h3>Purple background = enhanced monster</h3><p class="note">Monsters with (A) or (B) after the name are enhanced. The purple frame covers the enhanced monster and its whole mix branch below.</p>
+<a href="assets/guide/en/tree-enh.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-enh.jpg?v=mya36at8" alt="Purple background = enhanced monster" loading="lazy"></a>
+<ol><li>Purple: the whole branch is for making this enhanced monster</li><li>Multiplier: (A) needs 2 of the base monster + 1 upgrade stone; (B) needs 4 + 3 stones. Material quantities below are already multiplied</li><li>Mix item and grade</li></ol></article>
+<p class="flow">➜ Once the tree is there, you can switch formulas and change how deep it opens.</p>
+<div class="pager"><a href="#calc">‹ Quick check: Pet Calculator</a><a class="go" href="#adjust">Adjust the MixTree ›</a></div>
+</section>
+<section id="adjust" hidden>
+<h2><i>6</i>Adjust the MixTree</h2>
+<p class="what">A pet often has more than one recipe. Switch formulas, change the depth and tick what you already have so the tree fits you.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/adjust.mp4?v=mya36at8" poster="assets/guide/en/video/adjust.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-tree-btn"><h3>Small buttons on a monster</h3><p class="note">The buttons appear when you hover over a monster.</p>
+<a href="assets/guide/en/tree-btn.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-btn.jpg?v=mya36at8" alt="Small buttons on a monster" loading="lazy"></a>
+<ol><li>Left-click: expand or collapse; if the spot is split into a sub-tree, clicking goes to the sub-tree</li><li>Magnifier: find this monster in Hench Maker</li><li>Lock: keep this branch expanded or collapsed as it is</li><li>✔: this monster is done</li></ol></article>
+<article id="s-tree-3"><h3>Toolbar</h3>
+<a href="assets/guide/en/tree-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-3.jpg?v=mya36at8" alt="Toolbar" width="1280" height="800" loading="lazy"></a>
+<ol><li>Reset the view</li><li>Expand depth</li><li>Find where a monster is in the tree</li><li>Step through unfinished formulas</li><li>Favorite formulas / routes</li><li>Sub-tree Manager</li></ol><dl><dt>Expand depth</dt><dd>Choose &quot;Depth&quot; or &quot;Level&quot; in the menu; use − ＋ or type a number and press Enter</dd><dt>Depth</dt><dd>How many layers to expand (1–13)</dd><dt>Level</dt><dd>Expands further only while both Main and Sub have a base level of at least this number</dd></dl></article>
+<article id="s-tree-find"><h3>Find monster position</h3>
+<a href="assets/guide/en/tree-find.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-find.jpg?v=mya36at8" alt="Find monster position" width="1280" height="800" loading="lazy"></a>
+<ol><li>Type part of the name</li><li>Previous / next position</li></ol><dl><dt>Find monster position</dt><dd>Type a few letters, pick a monster from the list, then step through with ‹ › at the bottom right</dd></dl></article>
+<article id="s-tree-4"><h3>Changing formulas</h3><p class="note">Monsters with &quot;⇄&quot; above the portrait have two or more formulas.</p>
+<a href="assets/guide/en/tree-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-4.jpg?v=mya36at8" alt="Changing formulas" width="1280" height="800" loading="lazy"></a>
+<ol><li>Pick a formula (☆ marks it as a favorite)</li><li>Change this spot only</li><li>Change every monster with the same name in the tree</li></ol></article>
+<p class="flow">➜ If the tree gets too big, split branches into sub-trees. Hench Maker and Craft Tracker follow your adjusted tree.</p>
+<div class="pager"><a href="#build">‹ Creating a MixTree</a><a class="go" href="#sub">Split into sub-trees ›</a></div>
+</section>
+<section id="sub" hidden>
+<h2><i>7</i>Split into sub-trees</h2>
+<p class="what">Split some branches of a big tree off and read them one at a time. Sub-trees stay linked to the main tree.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/sub.mp4?v=mya36at8" poster="assets/guide/en/video/sub.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-tree-6"><h3>Splitting into Sub MixTrees: select monsters</h3><p class="note">Split a large branch into sub-trees: open &quot;Sub-tree Manager&quot; and press &quot;Select monsters&quot;. The manager steps aside so you can click both the tree and the monster list.</p>
+<a href="assets/guide/en/tree-6.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-6.jpg?v=mya36at8" alt="Splitting into Sub MixTrees: select monsters" width="1280" height="800" loading="lazy"></a>
+<ol><li>Right-click in the tree: select only this spot (right-click again to undo)</li><li>Left-click in the monster list: select every spot of that monster</li><li>Select only the bottom-layer spots</li><li>Add: put them into the Sub-tree Manager only, generate later when needed</li><li>Generate: create all selected sub-trees at once</li><li>Finish selecting</li></ol><dl><dt>Range selection in the list</dt><dd>Right-click the first row, then right-click the last row in the list to select everything between</dd></dl></article>
+<article id="s-tree-7"><h3>Sub-tree Manager</h3>
+<a href="assets/guide/en/tree-7.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/tree-7.jpg?v=mya36at8" alt="Sub-tree Manager" width="1280" height="800" loading="lazy"></a>
+<ol><li>Drag the title bar to move; — to collapse</li><li>Search sub-trees</li><li>Click a row to show that tree on the right; tick boxes to change several at once</li><li>Undo a mistake</li><li>The tree on the right works the same as the main screen, and its data is linked to the main tree</li></ol><dl><dt>Search sub-trees</dt><dd>Type the name of the monster or its parent</dd><dt>Switching sub-trees</dt><dd>Click the list, then use the ↑ ↓ keys</dd><dt>Rename</dt><dd>Right-click a row</dd></dl></article>
+<p class="flow">➜ When it is tidy, open Hench Maker to see what level each pet needs.</p>
+<div class="pager"><a href="#adjust">‹ Adjust the MixTree</a><a class="go" href="#maker">Hench Maker: levels and materials ›</a></div>
+</section>
+<section id="maker" hidden>
+<h2><i>8</i>Hench Maker: levels and materials</h2>
+<p class="what">From your tree it lists every mix: which two pets, what levels, and which materials to prepare.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/maker.mp4?v=mya36at8" poster="assets/guide/en/video/maker.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-maker-1"><h3>Page overview</h3>
+<a href="assets/guide/en/maker-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/maker-1.jpg?v=mya36at8" alt="Page overview" width="1280" height="800" loading="lazy"></a>
+<ol><li>Each card is one mix: Main + Sub → Result</li><li>Level for each monster; change it to your actual level and press Enter</li><li>Materials to prepare; tick them when ready</li><li>Current tree only, or the total of all tabs</li></ol></article>
+<article id="s-maker-2"><h3>Top tools</h3>
+<a href="assets/guide/en/maker-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/maker-2.jpg?v=mya36at8" alt="Top tools" width="1280" height="800" loading="lazy"></a>
+<ol><li>How many targets to make</li><li>Recommend level: finds a target level at which the whole tree can be mixed</li><li>Warnings: red = cannot be mixed, yellow = needs training, orange = formula data error</li><li>Training cap</li><li>Jump to the Done section</li></ol><dl><dt>× monsters</dt><dd>Type a number and press Enter; all formulas and materials are multiplied</dd><dt>Training cap</dt><dd>The highest level you are willing to train to; type it and press Enter</dd><dt>Find monster position</dt><dd>Type a name, click it in the list, then use ‹ ›</dd></dl></article>
+<article id="s-maker-lv"><h3>Changing levels</h3>
+<a href="assets/guide/en/maker-lv.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/maker-lv.jpg?v=mya36at8" alt="Changing levels" width="1280" height="800" loading="lazy"></a>
+<ol><li>Target monster level</li><li>Level of one monster</li><li>Find a monster in the list</li></ol><dl><dt>Level field</dt><dd>Enter your actual level and press Enter; the whole tree is recalculated</dd><dt>Orange border</dt><dd>Means you typed it yourself; clear it and press Enter to return to automatic</dd><dt>Grey range</dt><dd>The number range beside it is the levels this monster can use</dd></dl></article>
+<article id="s-maker-enh"><h3>Purple background = enhanced monster</h3><p class="note">Purple formulas belong to the branch that makes an (A) / (B) enhanced monster.</p>
+<a href="assets/guide/en/maker-enh.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/maker-enh.jpg?v=mya36at8" alt="Purple background = enhanced monster" loading="lazy"></a>
+<ol><li>Purple: a mix on an enhanced monster branch</li><li>Multiplier: (A) needs base monster ×2, (B) needs ×4</li><li>Number of upgrade stones needed</li><li>Mix item grade</li><li>Set the gender</li></ol></article>
+<article id="s-maker-3"><h3>Marking as done</h3>
+<a href="assets/guide/en/maker-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/maker-3.jpg?v=mya36at8" alt="Marking as done" width="1280" height="800" loading="lazy"></a>
+<ol><li>✔: the whole card is mixed and its materials count as done; ↩ undoes it</li><li>Enter the quantity if only some are mixed</li><li>Finished formulas move to the &quot;Done&quot; section below</li></ol><dl><dt>Done □ / N</dt><dd>Type how many you have mixed and press Enter</dd></dl></article>
+<p class="flow">➜ When the list looks right, follow it step by step with Craft Tracker.</p>
+<div class="pager"><a href="#sub">‹ Split into sub-trees</a><a class="go" href="#track">Craft Tracker: do it in order ›</a></div>
+</section>
+<section id="track" hidden>
+<h2><i>9</i>Craft Tracker: do it in order</h2>
+<p class="what">It tells you only what to mix now. Tick it and the next step appears.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/track.mp4?v=mya36at8" poster="assets/guide/en/video/track.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-track-1"><h3>Working in order</h3>
+<a href="assets/guide/en/track-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-1.jpg?v=mya36at8" alt="Working in order" width="1280" height="800" loading="lazy"></a>
+<ol><li>Choose a tree to track, or queue them all together</li><li>Do this now; press ✔ when mixed</li><li>Missing materials: do something else first</li><li>The whole batch is done</li><li>Pressed by mistake: undo the last step</li><li>Clear progress</li></ol><dl><dt>Lv. field</dt><dd>Enter the level you actually reached and press Enter to recalculate</dd></dl></article>
+<article id="s-track-2"><h3>Reordering: drag the handle</h3><p class="note">Reordering is on the &quot;Can do next&quot; tab at the right.</p>
+<a href="assets/guide/en/track-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-2.jpg?v=mya36at8" alt="Reordering: drag the handle" width="1280" height="800" loading="lazy"></a>
+<ol><li>First switch to &quot;Can do next&quot;</li><li>Hold this handle (⋮⋮) and drag up or down</li><li>Click a row to do this one now</li></ol></article>
+<article id="s-track-3"><h3>While dragging</h3>
+<a href="assets/guide/en/track-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-3.jpg?v=mya36at8" alt="While dragging" width="1280" height="800" loading="lazy"></a>
+<ol><li>Drag to the position you want and release</li></ol></article>
+<article id="s-track-4"><h3>After dragging</h3>
+<a href="assets/guide/en/track-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-4.jpg?v=mya36at8" alt="After dragging" width="1280" height="800" loading="lazy"></a>
+<ol><li>The order now follows your arrangement</li><li>Restore recommended order: go back to the original order</li></ol></article>
+<article id="s-track-5"><h3>What is left to do</h3>
+<a href="assets/guide/en/track-5.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-5.jpg?v=mya36at8" alt="What is left to do" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch here</li><li>Kinds and monsters left in each layer; click a layer to expand</li></ol></article>
+<article id="s-track-6"><h3>Missing materials</h3>
+<a href="assets/guide/en/track-6.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/track-6.jpg?v=mya36at8" alt="Missing materials" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch here</li><li>Monsters and mix items you still need</li></ol></article>
+<p class="flow">➜ To know the total cost of the tree, use the GP Calculator.</p>
+<div class="pager"><a href="#maker">‹ Hench Maker: levels and materials</a><a class="go" href="#gp">GP Calculator: work out the cost ›</a></div>
+</section>
+<section id="gp" hidden>
+<h2><i>10</i>GP Calculator: work out the cost</h2>
+<p class="what">Enter market prices to see the total cost of making the pet. Prices are remembered.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/gp.mp4?v=mya36at8" poster="assets/guide/en/video/gp.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-gp-1"><h3>The list and adding all to the price list</h3>
+<a href="assets/guide/en/gp-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-1.jpg?v=mya36at8" alt="The list and adding all to the price list" width="1280" height="800" loading="lazy"></a>
+<ol><li>One tab per MixTree; on &quot;Blank list&quot; you can add monsters yourself</li><li>Search for monsters to add to the list</li><li>Missing materials and quantities (editable)</li><li>Add all monsters in the list to the price list</li></ol><dl><dt>Adding to the list</dt><dd>Type a name, then click it in the dropdown</dd><dt>Quantity</dt><dd>Type a number, then press Enter or click elsewhere</dd></dl></article>
+<article id="s-gp-2"><h3>Entering prices and seeing the cost</h3>
+<a href="assets/guide/en/gp-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-2.jpg?v=mya36at8" alt="Entering prices and seeing the cost" width="1280" height="800" loading="lazy"></a>
+<ol><li>Price list: enter once and it is remembered. You can type 1500000, 1.5kk, 300k or 2coin</li><li>Search a monster to add it to the price list</li><li>Total cost</li><li>Unit price × quantity for each item</li><li>KK / Coin display</li></ol><dl><dt>Price</dt><dd>1500000, 1,500,000, 1.5kk, 300k, 2coin and 2coin+350kk all work</dd><dt>Apply</dt><dd>Press Enter or leave the field</dd><dt>Keyboard</dt><dd>Tab switches K / KK / KKK; ↑ ↓ to switch rows</dd></dl></article>
+<article id="s-gp-3"><h3>Finding unset prices</h3>
+<a href="assets/guide/en/gp-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-3.jpg?v=mya36at8" alt="Finding unset prices" width="1280" height="800" loading="lazy"></a>
+<ol><li>Press again to go back to the price list</li><li>Only those used by the list, or all monsters</li><li>Search</li></ol><dl><dt>Searching unset prices</dt><dd>Type a name, alias or level</dd></dl></article>
+<p class="flow">➜ When a pet has several formulas, compare them to find the cheapest.</p>
+<div class="pager"><a href="#track">‹ Craft Tracker: do it in order</a><a class="go" href="#compare">Formula comparison: find the cheapest way ›</a></div>
+</section>
+<section id="compare" hidden>
+<h2><i>11</i>Formula comparison: find the cheapest way</h2>
+<p class="what">Every formula of a pet is costed and listed together, cheapest first. Try changes in a floating tree without touching your own.</p>
+
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/compare.mp4?v=mya36at8" poster="assets/guide/en/video/compare.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-gp-4"><h3>Formula comparison</h3>
+<a href="assets/guide/en/gp-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-4.jpg?v=mya36at8" alt="Formula comparison" width="1280" height="800" loading="lazy"></a>
+<ol><li>Switch to &quot;Formula comparison&quot;</li><li>Which monster to compare</li><li>Click to see the materials; the cheapest is listed first</li><li>Open a floating MixTree to adjust formulas</li><li>Add this formula's unpriced materials to the price list</li></ol><dl><dt>Comparing another monster</dt><dd>Type a name, then click it in the dropdown</dd></dl></article>
+<article id="s-gp-5"><h3>Floating MixTree: adjust formulas and compare cost</h3><p class="note">It works exactly like the &quot;MixTree&quot; page: expand and collapse, change formulas, depth, Sub MixTrees and the Sub-tree Manager. Changes here are used only for formula comparison and do not alter your own MixTree.</p>
+<a href="assets/guide/en/gp-5.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-5.jpg?v=mya36at8" alt="Floating MixTree: adjust formulas and compare cost" width="1280" height="800" loading="lazy"></a>
+<ol><li>Total cost of the current formula; the depth starts the same as your MixTree</li><li>Toolbar: depth, find position, Sub-tree Manager</li><li>Click a portrait: expand or collapse</li><li>Add unpriced materials to the price list, undo changes</li><li>Close: return to formula comparison</li></ol></article>
+<article id="s-gp-6"><h3>Cost after changes</h3>
+<a href="assets/guide/en/gp-6.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/gp-6.jpg?v=mya36at8" alt="Cost after changes" width="1280" height="800" loading="lazy"></a>
+<ol><li>The cost is recalculated and the difference from before is shown</li><li>Restore the original tree</li></ol></article>
+<p class="flow">➜ Finally, remember to save your progress and settings.</p>
+<div class="pager"><a href="#gp">‹ GP Calculator: work out the cost</a><a class="go" href="#save">Saving and backups ›</a></div>
+</section>
+<section id="save" hidden>
+<h2><i>12</i>Saving and backups (important)</h2>
+<p class="what">Mixing progress is lost when you close the page! Save before leaving. Progress and settings have two different buttons.</p>
+<table><tr><th></th><th>MixTree Data (disk icon)</th><th>User Settings File (gear icon)</th></tr>
+<tr><th>What it stores</th><td>Progress of MixTrees, Hench Maker and Craft Tracker</td><td>Price list, favorite formulas and routes, monster / map / item aliases, sticky notes, window positions, motion and interface preferences, language</td></tr>
+<tr><th>After closing the page</th><td class="warn">Not kept! Lost unless you saved it</td><td>Stays in this browser automatically (lost if you change browser or clear browser data)</td></tr>
+<tr><th>When to save</th><td>Every time before you leave</td><td>As an occasional backup, or before changing computer or browser</td></tr>
+<tr><th>How to load it back</th><td>MixTree Data → Open Save</td><td>User Settings File → Choose settings file…</td></tr></table>
+<p class="note">Both files are .json but they cannot read each other. Keep the default file name prefix so you can tell them apart. Custom GP lists, quantities changed in a list and adjustments made in formula comparison are not kept after closing the page.</p>
+<h3 class="sub">▶ Demo</h3><video src="assets/guide/en/video/save.mp4?v=mya36at8" poster="assets/guide/en/video/save.jpg?v=mya36at8" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 Key points on screen</h3>
+<article id="s-save-1"><h3>Where the two buttons are</h3>
+<a href="assets/guide/en/save-1.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/save-1.jpg?v=mya36at8" alt="Where the two buttons are" width="1280" height="800" loading="lazy"></a>
+<ol><li>MixTree Data: saves your &quot;progress&quot;</li><li>User Settings File: saves your &quot;settings&quot;</li></ol></article>
+<article id="s-save-2"><h3>Saving progress: MixTree Data</h3>
+<a href="assets/guide/en/save-2.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/save-2.jpg?v=mya36at8" alt="Saving progress: MixTree Data" width="1280" height="800" loading="lazy"></a>
+<ol><li>Save file: choose tabs and format next</li><li>Open Save: load an earlier .json</li></ol></article>
+<article id="s-save-3"><h3>Saving progress: tabs, file name and format</h3>
+<a href="assets/guide/en/save-3.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/save-3.jpg?v=mya36at8" alt="Saving progress: tabs, file name and format" width="1280" height="800" loading="lazy"></a>
+<ol><li>Tick the MixTree tabs to save</li><li>Enter a file name (no extension needed)</li><li>.json: choose this if you want to restore your progress later</li><li>PDF: for reading only, cannot be loaded back</li></ol></article>
+<article id="s-save-4"><h3>Saving settings: User Settings File</h3>
+<a href="assets/guide/en/save-4.jpg?v=mya36at8" target="_blank"><img src="assets/guide/en/save-4.jpg?v=mya36at8" alt="Saving settings: User Settings File" width="1280" height="800" loading="lazy"></a>
+<ol><li>Enter a file name</li><li>Export settings file (downloads a .json)</li><li>Import: choose an exported settings file; it replaces your current settings</li></ol></article>
+<p class="flow">➜ Next time, load it with &quot;Open Save&quot; and carry on.</p>
+<div class="pager"><a href="#compare">‹ Formula comparison: find the cheapest way</a><a class="go" href="#home">Back to overview</a></div>
+</section>
+</main>
+</div>
+<script>
+(() => {
+  const show = () => {
+    const [id, step] = location.hash.slice(1).split('/');
+    const cur = document.getElementById(id) && id ? id : 'home';
+    for (const s of document.querySelectorAll('main > section')) {
+      s.hidden = s.id !== cur;
+      const v = s.querySelector('video');
+      if (v) { if (s.hidden) v.pause(); else if (!step) v.play().catch(() => {}); }
+    }
+    for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', a.dataset.nav === cur);
+    document.querySelector('[data-nav].on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.querySelector('article.hit')?.classList.remove('hit');
+    const target = step && document.getElementById(step);
+    if (target) { target.classList.add('hit'); target.scrollIntoView(); }
+    else scrollTo(0, 0);
+  };
+  // 切換章節不增加瀏覽紀錄：分頁只有一筆紀錄時，瀏覽器才允許用按鈕關閉它
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    location.replace(a.getAttribute('href'));
+    show();
+  });
+  addEventListener('hashchange', show);
+  document.querySelector('button.close').addEventListener('click', () => {
+    window.close();
+    setTimeout(() => { location.href = 'index.html'; }, 300); // 瀏覽器不讓關（例如直接打網址進來）就回網站
+  });
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const g of document.querySelectorAll('.group')) {
+      let any = false;
+      for (const li of g.querySelectorAll('li')) { li.hidden = !li.textContent.toLowerCase().includes(q); any ||= !li.hidden; }
+      g.hidden = !any;
+    }
+  });
+  show();
+})();
+</script>
+</body>
+</html>

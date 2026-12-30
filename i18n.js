@@ -44,6 +44,9 @@ window.I18N_DATA = {"header.note":{"zh-TW":"便利貼","zh-CN":"便利贴","en":
     document.documentElement.lang = HTML_LANG[lang];
     const sel = document.getElementById('lang-select');
     if (sel) sel.value = lang;
+    // 使用教學每種語言一頁（_tools/make-guide.mjs 產生）
+    const guide = document.getElementById('btn-guide');
+    if (guide) guide.setAttribute('href', lang === 'zh-TW' ? 'guide.html' : `guide.${lang}.html`);
   }
 
   function setLang(l) {

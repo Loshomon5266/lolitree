@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使い方｜Loli Tree ~~ Mixmaster wiki</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08111f; color: #dbeafe; font-family: "Outfit", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+  a { color: #a5f3fc; text-decoration: none; }
+  header { position: sticky; top: 0; z-index: 3; background: #07101d; border-bottom: 1px solid #155e75; padding: 8px 16px; display: flex; align-items: center; gap: 10px; }
+  header b { color: #67e8f9; font-size: 1.05rem; margin-right: auto; }
+  header a, header button { font: inherit; font-size: 0.88rem; color: #a5f3fc; background: none; border: 1px solid #22d3ee; border-radius: 8px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  header button.close { border-color: #ff3d81; color: #fff; background: #5b1231; }
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 12px 8px; box-sizing: border-box; border-right: 1px solid #1e3a52; }
+  nav a { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.35; }
+  nav a.on { background: #12334a; color: #fff; font-weight: 700; }
+  i { font-style: normal; flex: none; display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: #155e75; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 24px; text-align: center; }
+  nav a.on i { background: #ff3d81; }
+  main { padding: 16px 22px 60px; max-width: 1040px; }
+  h2 { display: flex; align-items: center; gap: 10px; color: #67e8f9; margin: 8px 0; }
+  h2 i { background: #ff3d81; }
+  h3.sub { color: #fbbf24; margin: 24px 0 8px; }
+  .what { font-size: 1.05rem; margin: 4px 0; }
+  .flow { border-left: 4px solid #22d3ee; background: #0b1626; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .pager a { border: 1px solid #155e75; border-radius: 10px; padding: 8px 16px; }
+  .pager a.go { background: #155e75; color: #fff; font-weight: 700; }
+  video, img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #1e3a52; }
+  video { aspect-ratio: 16 / 10; background: #000; }
+  article { margin: 14px 0 26px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 14px; scroll-margin-top: 64px; }
+  article.hit { border-color: #ff3d81; box-shadow: 0 0 0 2px #ff3d81; }
+  article h3 { margin: 0 0 8px; font-size: 1.02rem; }
+  ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n; }
+  ol li { counter-increment: n; display: flex; gap: 8px; margin: 4px 0; }
+  ol li::before { content: counter(n); flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #ff3d81; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 22px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
+  th, td { border: 1px solid #1e3a52; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { color: #67e8f9; background: #0b1626; }
+  td.warn { color: #fca5a5; font-weight: 700; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #155e75; border-radius: 8px; font-size: 0.9rem; }
+  dl::before { content: '⌨ 入力と操作方法'; grid-column: 1 / -1; color: #67e8f9; font-weight: 700; }
+  dt { color: #fbbf24; font-weight: 700; } dd { margin: 0; }
+  .note { color: #fbbf24; font-size: 0.9rem; margin: 0 0 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .cards a { display: flex; gap: 10px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 12px; color: #dbeafe; }
+  .cards b { display: block; color: #67e8f9; }
+  .cards span { font-size: 0.85rem; line-height: 1.5; }
+  #q { width: 100%; box-sizing: border-box; font: inherit; color: #fff; background: #0b1626; border: 1px solid #22d3ee; border-radius: 10px; padding: 10px 14px; }
+  .group h3 { color: #fbbf24; margin: 20px 0 6px; }
+  .group ul { columns: 2 320px; margin: 0; padding-left: 18px; }
+  .group li { break-inside: avoid; margin: 3px 0; }
+  @media (max-width: 760px) {
+    .wrap { display: block; }
+    nav { position: static; height: auto; display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e3a52; }
+    nav a { flex: none; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header><b>使い方</b><a href="#home">一覧</a><a href="#index">機能索引</a><button type="button" class="close">✕ 使い方を閉じる</button></header>
+<div class="wrap">
+<nav><a href="#start" data-nav="start"><i>1</i>画面の見方</a><a href="#dex" data-nav="dex"><i>2</i>モンスターを調べる：図鑑</a><a href="#map" data-nav="map"><i>3</i>素材を探す：マップ情報</a><a href="#calc" data-nav="calc"><i>4</i>かんたん試算：モンスター計算機</a><a href="#build" data-nav="build"><i>5</i>ミックスツリーを作る</a><a href="#adjust" data-nav="adjust"><i>6</i>ツリーを調整する</a><a href="#sub" data-nav="sub"><i>7</i>サブツリーに分割</a><a href="#maker" data-nav="maker"><i>8</i>製作器：レベルと素材を計算</a><a href="#track" data-nav="track"><i>9</i>製作トラッカー：順番に作る</a><a href="#gp" data-nav="gp"><i>10</i>GP 計算機：費用を計算</a><a href="#compare" data-nav="compare"><i>11</i>公式比較：一番安い作り方</a><a href="#save" data-nav="save"><i>12</i>保存とバックアップ</a></nav>
+<main>
+<section id="home" hidden>
+<h2>この順番で進めれば、欲しいモンスターが作れます</h2>
+<p>各ステップを開くと説明とデモ動画が見られます。小さな機能だけ調べたいときは右上の「機能索引」を使ってください。画像の赤枠の番号は下の説明に対応しています。スマホ版の配置はここのPC版画像と少し異なります。</p>
+<div class="cards"><a href="#start"><i>1</i><div><b>画面の見方</b><span>左側で機能を切り替え、右上のツールはどのページでも使えます。まず場所を覚えると迷いません。</span></div></a><a href="#dex"><i>2</i><div><b>モンスターを調べる：図鑑</b><span>まず作りたいモンスターを探し、能力・ミックス公式・マップで捕まえられるかを確認します。</span></div></a><a href="#map"><i>3</i><div><b>素材を探す：マップ情報</b><span>各マップのモンスターとドロップを確認。素材の入手場所はここで調べます。</span></div></a><a href="#calc"><i>4</i><div><b>かんたん試算：モンスター計算機</b><span>手持ちの2体が今ミックスできるかだけなら、ツリーを作らず計算機が一番早いです。</span></div></a><a href="#build"><i>5</i><div><b>ミックスツリーを作る</b><span>作りたいモンスターを選ぶと素材が段階的に展開されます。以降の機能はすべてこのツリーが土台です。</span></div></a><a href="#adjust"><i>6</i><div><b>ツリーを調整する</b><span>作り方が複数あるモンスターも多いです。公式の変更、深さの調整、完成チェックで自分の状況に合わせます。</span></div></a><a href="#sub"><i>7</i><div><b>サブツリーに分割</b><span>大きなツリーは枝を切り出して1つずつ確認できます。サブツリーはメインと連動します。</span></div></a><a href="#maker"><i>8</i><div><b>製作器：レベルと素材を計算</b><span>ツリーをもとに、各ミックスの2体・必要レベル・素材を一覧にします。</span></div></a><a href="#track"><i>9</i><div><b>製作トラッカー：順番に作る</b><span>「今どれをミックスするか」だけを表示。チェックすると次が出ます。</span></div></a><a href="#gp"><i>10</i><div><b>GP 計算機：費用を計算</b><span>素材の相場を入力すると総費用が分かります。価格は保存されます。</span></div></a><a href="#compare"><i>11</i><div><b>公式比較：一番安い作り方</b><span>各公式の費用を並べ、安い順に表示します。浮動ツリーで試しても元のツリーは変わりません。</span></div></a><a href="#save"><i>12</i><div><b>保存とバックアップ</b><span>ミックスの進捗はページを閉じると消えます！離れる前に必ず保存を。進捗と設定は別のボタンです。</span></div></a></div>
+</section>
+<section id="index" hidden>
+<h2>機能索引</h2>
+<input id="q" type="search" placeholder="キーワードを入力（例：価格、別名、ドラッグ）">
+<div class="group"><h3>画面の見方</h3><ul><li><a href="#start/s-start-1">画面の構成</a></li><li><a href="#start/s-start-1">6つの機能を切り替える</a></li><li><a href="#start/s-start-1">言語を切り替える</a></li><li><a href="#start/s-start-1">付箋：どこにでも貼れるメモ</a></li><li><a href="#start/s-start-1">モンスター計算機：1体のミックス公式を計算</a></li><li><a href="#start/s-start-1">ミックスデータ：ミックスツリーのセーブを保存／読み込み</a></li><li><a href="#start/s-start-1">ユーザー設定ファイル：価格表、お気に入りミックス公式、別名などを書き出し／読み込み</a></li><li><a href="#start/s-start-1">アニメーションの強さ：重いと感じたら下げる</a></li><li><a href="#start/s-start-1">Tip：今のページのヒントを見る</a></li><li><a href="#start/s-start-1">使い方：このページです</a></li><li><a href="#start/s-start-2">付箋</a></li><li><a href="#start/s-start-2">クリックで1枚追加、右クリックで一覧</a></li><li><a href="#start/s-start-2">タイトルバーをドラッグで移動、そのまま入力。付箋を右クリックでサイズと色を変更</a></li><li><a href="#start/s-start-2">付箋：入力すると自動保存。ミックスツリーに置くとそのモンスターに付いて動きます</a></li><li><a href="#start/s-start-4">Tipの使い方</a></li><li><a href="#start/s-start-4">もう一度押すか Esc で閉じる</a></li></ul></div>
+<div class="group"><h3>モンスターを調べる：図鑑</h3><ul><li><a href="#dex/s-dex-1">モンスターを探す</a></li><li><a href="#dex/s-dex-1">名前・ID・別名を入力</a></li><li><a href="#dex/s-dex-1">種族で絞り込む</a></li><li><a href="#dex/s-dex-1">マップで入手できるものだけ表示</a></li><li><a href="#dex/s-dex-1">検索欄：名前の一部・ID・別名を入力すると、すぐに絞り込まれます</a></li><li><a href="#dex/s-dex-2">モンスターカードのショートカット</a></li><li><a href="#dex/s-dex-2">カードをクリックすると詳細を表示</a></li><li><a href="#dex/s-dex-2">$：GP価格表に追加</a></li><li><a href="#dex/s-dex-2">このモンスターのミックスツリーを開く</a></li><li><a href="#dex/s-dex-2">緑の「ドロップ可」＝マップで入手できます</a></li><li><a href="#dex/s-dex-3">モンスターの詳細</a></li><li><a href="#dex/s-dex-3">別名を入力して Enter。以後は別名でも検索できます</a></li><li><a href="#dex/s-dex-3">一覧に戻る</a></li><li><a href="#dex/s-dex-3">能力、ミックス公式、ドロップマップ。中のモンスターやマップもクリックできます</a></li><li><a href="#dex/s-dex-3">別名：入力して Enter。1体に複数追加できます</a></li><li><a href="#dex/s-dex-3">名前の断片の呼び方：例：neo＝超、garugon＝卡龍 と登録すると、「超卡龍」で Neo Garugon が見つかります</a></li><li><a href="#dex/s-dex-4">ページ切り替え</a></li><li><a href="#dex/s-dex-4">ページを切り替え。ページ番号をクリックすると直接入力できます</a></li><li><a href="#dex/s-dex-4">ページ番号：ページ番号の欄に数字を入力して Enter</a></li></ul></div>
+<div class="group"><h3>素材を探す：マップ情報</h3><ul><li><a href="#map/s-map-1">3つの見方と検索</a></li><li><a href="#map/s-map-1">マップ／ドロップ品／NPC の3つの見方</a></li><li><a href="#map/s-map-1">検索範囲を限定</a></li><li><a href="#map/s-map-1">マップ、モンスター、ドロップ品、NPC、別名を検索できます</a></li><li><a href="#map/s-map-1">入手できるモンスターがいるマップだけ表示</a></li><li><a href="#map/s-map-1">☆ お気に入りに追加</a></li><li><a href="#map/s-map-1">お気に入りだけ表示</a></li><li><a href="#map/s-map-1">検索欄：入力するとすぐ絞り込み。左のメニューでマップ・モンスター・ドロップ品・NPC に限定できます</a></li><li><a href="#map/s-map-2">ドロップペットのあるマップ</a></li><li><a href="#map/s-map-2">オンにすると、カードに入手できるモンスターが表示されます</a></li><li><a href="#map/s-map-2">マップ番号またはモンスターのレベルで並べ替え</a></li><li><a href="#map/s-map-3">マップの内容</a></li><li><a href="#map/s-map-3">このマップのNPC、モンスター、ドロップ品。モンスターをクリックするとデータを表示</a></li><li><a href="#map/s-map-3">マップに別名を付ける</a></li><li><a href="#map/s-map-3">一覧に戻る</a></li><li><a href="#map/s-map-3">マップの別名：入力して Enter</a></li><li><a href="#map/s-map-4">ドロップ品から調べる</a></li><li><a href="#map/s-map-4">ドロップ品に切り替え</a></li><li><a href="#map/s-map-4">アイテムをクリックすると落とすモンスターを表示。別名も付けられます</a></li><li><a href="#map/s-map-5">NPCを調べる</a></li><li><a href="#map/s-map-5">NPC に切り替え</a></li><li><a href="#map/s-map-5">NPCがいるマップと座標を確認</a></li></ul></div>
+<div class="group"><h3>かんたん試算：モンスター計算機</h3><ul><li><a href="#calc/s-calc-1">モンスター計算機：モンスターを選ぶ</a></li><li><a href="#calc/s-calc-1">種族で絞り込む</a></li><li><a href="#calc/s-calc-1">名前・ID・別名で検索</a></li><li><a href="#calc/s-calc-1">作りたいモンスターを左クリックで選択</a></li><li><a href="#calc/s-calc-1">決定：計算機に反映</a></li><li><a href="#calc/s-calc-1">キャンセル</a></li><li><a href="#calc/s-calc-1">開き方：「モンスター計算機」を押す → 「＋」を押す</a></li><li><a href="#calc/s-calc-2">モンスター計算機：現在のレベルを入力</a></li><li><a href="#calc/s-calc-2">アイコンをクリックするとモンスターを変更</a></li><li><a href="#calc/s-calc-2">メインとサブの現在のレベルを入力</a></li><li><a href="#calc/s-calc-2">ミックス結果のレベルと、作成できるかどうか</a></li><li><a href="#calc/s-calc-2">現在のレベル：数字を入力するとすぐ計算。範囲外の値は範囲内に直されます。公式ごとに別々に入力・計算します</a></li></ul></div>
+<div class="group"><h3>ミックスツリーを作る</h3><ul><li><a href="#build/s-tree-1">ミックスツリーを作る</a></li><li><a href="#build/s-tree-1">作りたいモンスターを入力</a></li><li><a href="#build/s-tree-1">クリックすると新しいタブにミックスツリーが表示されます</a></li><li><a href="#build/s-tree-1">ミックスツリーの追加：名前か別名を入力 → 候補をクリック（入力だけでは作成されません）</a></li><li><a href="#build/s-tree-2">ミックスツリーの見方</a></li><li><a href="#build/s-tree-2">1タブに1ツリー。ダブルクリックで名前変更、×で閉じる</a></li><li><a href="#build/s-tree-2">目標モンスター。アイコンをクリックすると下の素材を展開／折りたたみ</a></li><li><a href="#build/s-tree-2">この工程で使うミックスアイテムと段階（1st／2nd／3rd）</a></li><li><a href="#build/s-tree-2">このツリーで使う全モンスターと数量。クリックするとツリー上の位置へ移動</a></li><li><a href="#build/s-tree-2">フォーカスモード、ミニマップ、情報カード</a></li><li><a href="#build/s-tree-enh">紫の背景＝強化モンスター</a></li><li><a href="#build/s-tree-enh">紫：この分岐全体は、この強化モンスターを作るためのものです</a></li><li><a href="#build/s-tree-enh">倍数：(A) は本体2体＋強化石1個、(B) は本体4体＋強化石3個。下の素材数は掛け算済みです</a></li><li><a href="#build/s-tree-enh">ミックスアイテムと段階</a></li></ul></div>
+<div class="group"><h3>ツリーを調整する</h3><ul><li><a href="#adjust/s-tree-btn">モンスター上の小さなボタン</a></li><li><a href="#adjust/s-tree-btn">左クリック：展開／折りたたみ。サブツリーに分けた場所はサブツリーへ移動</a></li><li><a href="#adjust/s-tree-btn">虫眼鏡：モンスター製作器でこのモンスターを探す</a></li><li><a href="#adjust/s-tree-btn">鍵：この分岐の展開状態を固定</a></li><li><a href="#adjust/s-tree-btn">✔：このモンスターは完成</a></li><li><a href="#adjust/s-tree-3">ツールバー</a></li><li><a href="#adjust/s-tree-3">表示位置を元に戻す</a></li><li><a href="#adjust/s-tree-3">展開する深さ</a></li><li><a href="#adjust/s-tree-3">モンスターがツリーのどこにあるか探す</a></li><li><a href="#adjust/s-tree-3">未完成の公式を順番に表示</a></li><li><a href="#adjust/s-tree-3">お気に入りミックス公式／ルート</a></li><li><a href="#adjust/s-tree-3">サブツリー管理</a></li><li><a href="#adjust/s-tree-3">展開する深さ：左のメニューで「階層」か「レベル」を選択。−＋を押すか、数字を入力して Enter</a></li><li><a href="#adjust/s-tree-3">階層：下に何段展開するか（1～13）</a></li><li><a href="#adjust/s-tree-3">レベル：メインとサブの基本Lvがどちらもこの数値以上の場合のみ、さらに展開します</a></li><li><a href="#adjust/s-tree-find">モンスターの位置を検索</a></li><li><a href="#adjust/s-tree-find">名前の一部を入力</a></li><li><a href="#adjust/s-tree-find">前／次の位置</a></li><li><a href="#adjust/s-tree-find">モンスターの位置を検索：数文字入力 → 一覧から選択 → 右下の ‹ › で順に確認</a></li><li><a href="#adjust/s-tree-4">ミックス公式の変更</a></li><li><a href="#adjust/s-tree-4">公式を選ぶ（☆でお気に入りに登録）</a></li><li><a href="#adjust/s-tree-4">この場所だけ変更</a></li><li><a href="#adjust/s-tree-4">ツリー内の同名モンスターをすべて変更</a></li></ul></div>
+<div class="group"><h3>サブツリーに分割</h3><ul><li><a href="#sub/s-tree-6">サブミックスツリーに分ける：モンスターを選択</a></li><li><a href="#sub/s-tree-6">ツリー上で右クリック：この場所だけ選択（もう一度で解除）</a></li><li><a href="#sub/s-tree-6">一覧で左クリック：そのモンスターの全ての場所を選択</a></li><li><a href="#sub/s-tree-6">最下層の場所だけ選択</a></li><li><a href="#sub/s-tree-6">追加：サブツリー管理に入れるだけ。必要になったら後で生成</a></li><li><a href="#sub/s-tree-6">生成：選んだサブツリーをまとめて作成</a></li><li><a href="#sub/s-tree-6">選択を終了</a></li><li><a href="#sub/s-tree-6">一覧の範囲選択：一覧で最初の行を右クリック、次に最後の行を右クリックすると、間がすべて選択されます</a></li><li><a href="#sub/s-tree-7">サブツリー管理</a></li><li><a href="#sub/s-tree-7">タイトルバーをドラッグで移動。—で閉じる</a></li><li><a href="#sub/s-tree-7">サブツリーを検索</a></li><li><a href="#sub/s-tree-7">行をクリックすると右側がそのツリーに切り替わります。チェックで複数をまとめて変更</a></li><li><a href="#sub/s-tree-7">間違えたら元に戻せます</a></li><li><a href="#sub/s-tree-7">右側のツリーの使い方はメイン画面と同じで、データはメインツリーと連動します</a></li><li><a href="#sub/s-tree-7">サブツリーを検索：モンスターか上位モンスターの名前を入力</a></li><li><a href="#sub/s-tree-7">サブツリーの切り替え：一覧をクリックしてから ↑ ↓ キー</a></li><li><a href="#sub/s-tree-7">名前変更：行を右クリック</a></li></ul></div>
+<div class="group"><h3>製作器：レベルと素材を計算</h3><ul><li><a href="#maker/s-maker-1">ページ全体</a></li><li><a href="#maker/s-maker-1">1枠が1回のミックス：メイン＋サブ → 結果</a></li><li><a href="#maker/s-maker-1">各モンスターのレベル。実際のレベルに変えて Enter</a></li><li><a href="#maker/s-maker-1">用意する素材。用意できたらチェック</a></li><li><a href="#maker/s-maker-1">現在のツリーだけか、すべてのタブの合計か</a></li><li><a href="#maker/s-maker-2">上部のツール</a></li><li><a href="#maker/s-maker-2">目標を何体作るか</a></li><li><a href="#maker/s-maker-2">レベルを推奨：ツリー全体が作成できる目標レベルを探します</a></li><li><a href="#maker/s-maker-2">警告：赤＝作成不可、黄＝レベル上げが必要、橙＝ミックス公式のデータ誤り</a></li><li><a href="#maker/s-maker-2">レベル上げ上限</a></li><li><a href="#maker/s-maker-2">完了欄へ移動</a></li><li><a href="#maker/s-maker-2">× 体：数字を入力して Enter。すべての公式と素材が倍になります</a></li><li><a href="#maker/s-maker-2">レベル上げ上限：どこまでレベル上げするかの上限。数字を入力して Enter</a></li><li><a href="#maker/s-maker-2">モンスターの位置を検索：名前を入力 → 一覧をクリック → ‹ › で切り替え</a></li><li><a href="#maker/s-maker-lv">レベルの変更</a></li><li><a href="#maker/s-maker-lv">目標モンスターのレベル</a></li><li><a href="#maker/s-maker-lv">各モンスターのレベル</a></li><li><a href="#maker/s-maker-lv">一覧のモンスターを探す</a></li><li><a href="#maker/s-maker-lv">レベル欄：実際のレベルを入力して Enter。ツリー全体を再計算します</a></li><li><a href="#maker/s-maker-lv">橙の枠：自分で入力した値です。空にして Enter で自動に戻ります</a></li><li><a href="#maker/s-maker-lv">灰色の範囲：横の数値の範囲が、このモンスターで使えるレベルです</a></li><li><a href="#maker/s-maker-enh">紫の背景＝強化モンスター</a></li><li><a href="#maker/s-maker-enh">紫：強化モンスターの分岐にあるミックス</a></li><li><a href="#maker/s-maker-enh">倍数：(A) は本体×2、(B) は本体×4</a></li><li><a href="#maker/s-maker-enh">必要な強化石の数</a></li><li><a href="#maker/s-maker-enh">ミックスアイテムの段階</a></li><li><a href="#maker/s-maker-enh">性別を設定</a></li><li><a href="#maker/s-maker-3">完了にする</a></li><li><a href="#maker/s-maker-3">✔：この枠がすべてミックス済みになり、使った素材も完了扱い。↩で取り消し</a></li><li><a href="#maker/s-maker-3">一部だけできた場合は数量を入力</a></li><li><a href="#maker/s-maker-3">完了した公式は下の「完了」欄へ移動</a></li><li><a href="#maker/s-maker-3">完了 □／N：できた数を入力して Enter</a></li></ul></div>
+<div class="group"><h3>製作トラッカー：順番に作る</h3><ul><li><a href="#track/s-track-1">順番に作る</a></li><li><a href="#track/s-track-1">追跡するツリーを選ぶか、まとめて並べます</a></li><li><a href="#track/s-track-1">今作るもの。できたら ✔</a></li><li><a href="#track/s-track-1">素材が足りない：先に別のことをする</a></li><li><a href="#track/s-track-1">まとめて完了</a></li><li><a href="#track/s-track-1">間違えた場合：直前の操作を元に戻す</a></li><li><a href="#track/s-track-1">進捗をクリア</a></li><li><a href="#track/s-track-1">Lv. 欄：実際に上げたレベルを入力して Enter で再計算</a></li><li><a href="#track/s-track-2">順番の変更：ハンドルをドラッグ</a></li><li><a href="#track/s-track-2">まず「次にできること」に切り替え</a></li><li><a href="#track/s-track-2">このハンドル（⋮⋮）を押したまま上下にドラッグ</a></li><li><a href="#track/s-track-2">行をクリック：今これを作る</a></li><li><a href="#track/s-track-3">ドラッグ中</a></li><li><a href="#track/s-track-3">好きな位置で離します</a></li><li><a href="#track/s-track-4">ドラッグした後</a></li><li><a href="#track/s-track-4">並べた順番になりました</a></li><li><a href="#track/s-track-4">おすすめの順序に戻す：元の順番に戻ります</a></li><li><a href="#track/s-track-5">残っていること</a></li><li><a href="#track/s-track-5">ここに切り替え</a></li><li><a href="#track/s-track-5">各階層の残りの種類と数。階層をクリックで展開</a></li><li><a href="#track/s-track-6">不足している素材</a></li><li><a href="#track/s-track-6">ここに切り替え</a></li><li><a href="#track/s-track-6">まだ必要なモンスターとミックスアイテム</a></li></ul></div>
+<div class="group"><h3>GP 計算機：費用を計算</h3><ul><li><a href="#gp/s-gp-1">リストと、価格表への一括追加</a></li><li><a href="#gp/s-gp-1">ミックスツリーごとに1タブ。「空のリスト」には自分でモンスターを追加できます</a></li><li><a href="#gp/s-gp-1">モンスターを検索してリストに追加</a></li><li><a href="#gp/s-gp-1">不足している素材と数量（変更可）</a></li><li><a href="#gp/s-gp-1">リストのモンスターをまとめて価格表に追加</a></li><li><a href="#gp/s-gp-1">リストに追加：名前を入力 → 候補をクリック</a></li><li><a href="#gp/s-gp-1">数量：数字を入力して Enter、または他の場所をクリック</a></li><li><a href="#gp/s-gp-2">価格を入力してコストを確認</a></li><li><a href="#gp/s-gp-2">価格表：一度入力すれば記憶されます。1500000、1.5kk、300k、2coin の形式で入力可</a></li><li><a href="#gp/s-gp-2">モンスターを検索して価格表に追加</a></li><li><a href="#gp/s-gp-2">合計コスト</a></li><li><a href="#gp/s-gp-2">各項目の単価 × 数量</a></li><li><a href="#gp/s-gp-2">KK／Coin 表示</a></li><li><a href="#gp/s-gp-2">価格：1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk いずれも可</a></li><li><a href="#gp/s-gp-2">適用：Enter を押すか、欄から離れる</a></li><li><a href="#gp/s-gp-2">キーボード：Tab で K／KK／KKK を切り替え、↑ ↓ で上下の欄へ移動</a></li><li><a href="#gp/s-gp-3">未設定の価格を探す</a></li><li><a href="#gp/s-gp-3">もう一度押すと価格表に戻る</a></li><li><a href="#gp/s-gp-3">リストで使用中のものか、すべてのモンスター</a></li><li><a href="#gp/s-gp-3">検索</a></li><li><a href="#gp/s-gp-3">未設定を検索：名前・別名・レベルを入力</a></li></ul></div>
+<div class="group"><h3>公式比較：一番安い作り方</h3><ul><li><a href="#compare/s-gp-4">ミックス公式の比較</a></li><li><a href="#compare/s-gp-4">「ミックス公式の比較」に切り替え</a></li><li><a href="#compare/s-gp-4">比較するモンスター</a></li><li><a href="#compare/s-gp-4">クリックで素材の内訳を表示。最安が一番上</a></li><li><a href="#compare/s-gp-4">フローティングツリーを開いて公式を調整</a></li><li><a href="#compare/s-gp-4">この公式の価格未設定の素材をまとめて価格表に追加</a></li><li><a href="#compare/s-gp-4">他のモンスターを比較：名前を入力 → 候補をクリック</a></li><li><a href="#compare/s-gp-5">フローティングツリー：公式を変えて価格差を確認</a></li><li><a href="#compare/s-gp-5">現在の公式の合計コスト。階層は最初ミックスツリーと同じです</a></li><li><a href="#compare/s-gp-5">ツールバー：階層、位置検索、サブツリー管理</a></li><li><a href="#compare/s-gp-5">アイコンをクリック：展開／折りたたみ</a></li><li><a href="#compare/s-gp-5">価格未設定の素材を価格表に追加、調整を戻す</a></li><li><a href="#compare/s-gp-5">閉じる：公式の比較に戻ります</a></li><li><a href="#compare/s-gp-6">調整後のコスト</a></li><li><a href="#compare/s-gp-6">コストは自動で再計算され、調整前との差額が表示されます</a></li><li><a href="#compare/s-gp-6">元のツリーに戻す</a></li></ul></div>
+<div class="group"><h3>保存とバックアップ</h3><ul><li><a href="#save/s-save-1">2つのボタンの場所</a></li><li><a href="#save/s-save-1">ミックスデータ：「進捗」を保存</a></li><li><a href="#save/s-save-1">ユーザー設定ファイル：「設定」を保存</a></li><li><a href="#save/s-save-2">進捗の保存：ミックスデータ</a></li><li><a href="#save/s-save-2">ファイルを保存：次にタブと形式を選びます</a></li><li><a href="#save/s-save-2">セーブを開く：以前の .json を読み込む</a></li><li><a href="#save/s-save-3">進捗の保存：タブ・ファイル名・形式を選ぶ</a></li><li><a href="#save/s-save-3">保存するミックスツリーのタブにチェック</a></li><li><a href="#save/s-save-3">ファイル名を入力（拡張子は不要）</a></li><li><a href="#save/s-save-3">.json：あとで進捗を復元するならこちら</a></li><li><a href="#save/s-save-3">PDF：閲覧専用。読み込みはできません</a></li><li><a href="#save/s-save-4">設定の保存：ユーザー設定ファイル</a></li><li><a href="#save/s-save-4">ファイル名を入力</a></li><li><a href="#save/s-save-4">設定ファイルを書き出す（.json をダウンロード）</a></li><li><a href="#save/s-save-4">読み込み：以前書き出した設定ファイルを選ぶと、現在の設定が置き換わります</a></li></ul></div>
+</section>
+<section id="start" hidden>
+<h2><i>1</i>画面の見方</h2>
+<p class="what">左側で機能を切り替え、右上のツールはどのページでも使えます。まず場所を覚えると迷いません。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/start.mp4?v=mya36bz0" poster="assets/guide/ja/video/start.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-start-1"><h3>画面の構成</h3>
+<a href="assets/guide/ja/start-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/start-1.jpg?v=mya36bz0" alt="画面の構成" width="1280" height="800" loading="lazy"></a>
+<ol><li>6つの機能を切り替える</li><li>言語を切り替える</li><li>付箋：どこにでも貼れるメモ</li><li>モンスター計算機：1体のミックス公式を計算</li><li>ミックスデータ：ミックスツリーのセーブを保存／読み込み</li><li>ユーザー設定ファイル：価格表、お気に入りミックス公式、別名などを書き出し／読み込み</li><li>アニメーションの強さ：重いと感じたら下げる</li><li>Tip：今のページのヒントを見る</li><li>使い方：このページです</li></ol></article>
+<article id="s-start-2"><h3>付箋</h3>
+<a href="assets/guide/ja/start-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/start-2.jpg?v=mya36bz0" alt="付箋" width="1280" height="800" loading="lazy"></a>
+<ol><li>クリックで1枚追加、右クリックで一覧</li><li>タイトルバーをドラッグで移動、そのまま入力。付箋を右クリックでサイズと色を変更</li></ol><dl><dt>付箋</dt><dd>入力すると自動保存。ミックスツリーに置くとそのモンスターに付いて動きます</dd></dl></article>
+<article id="s-start-4"><h3>Tipの使い方</h3>
+<a href="assets/guide/ja/start-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/start-4.jpg?v=mya36bz0" alt="Tipの使い方" width="1280" height="800" loading="lazy"></a>
+<ol><li>もう一度押すか Esc で閉じる</li></ol></article>
+<p class="flow">➜ 次は「どのモンスターを作りたいか」から。図鑑で探しましょう。</p>
+<div class="pager"><span></span><a class="go" href="#dex">モンスターを調べる：図鑑 ›</a></div>
+</section>
+<section id="dex" hidden>
+<h2><i>2</i>モンスターを調べる：図鑑</h2>
+<p class="what">まず作りたいモンスターを探し、能力・ミックス公式・マップで捕まえられるかを確認します。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/dex.mp4?v=mya36bz0" poster="assets/guide/ja/video/dex.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-dex-1"><h3>モンスターを探す</h3>
+<a href="assets/guide/ja/dex-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/dex-1.jpg?v=mya36bz0" alt="モンスターを探す" width="1280" height="800" loading="lazy"></a>
+<ol><li>名前・ID・別名を入力</li><li>種族で絞り込む</li><li>マップで入手できるものだけ表示</li></ol><dl><dt>検索欄</dt><dd>名前の一部・ID・別名を入力すると、すぐに絞り込まれます</dd></dl></article>
+<article id="s-dex-2"><h3>モンスターカードのショートカット</h3>
+<a href="assets/guide/ja/dex-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/dex-2.jpg?v=mya36bz0" alt="モンスターカードのショートカット" width="1280" height="800" loading="lazy"></a>
+<ol><li>カードをクリックすると詳細を表示</li><li>$：GP価格表に追加</li><li>このモンスターのミックスツリーを開く</li><li>緑の「ドロップ可」＝マップで入手できます</li></ol></article>
+<article id="s-dex-3"><h3>モンスターの詳細</h3>
+<a href="assets/guide/ja/dex-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/dex-3.jpg?v=mya36bz0" alt="モンスターの詳細" width="1280" height="800" loading="lazy"></a>
+<ol><li>別名を入力して Enter。以後は別名でも検索できます</li><li>一覧に戻る</li><li>能力、ミックス公式、ドロップマップ。中のモンスターやマップもクリックできます</li></ol><dl><dt>別名</dt><dd>入力して Enter。1体に複数追加できます</dd><dt>名前の断片の呼び方</dt><dd>例：neo＝超、garugon＝卡龍 と登録すると、「超卡龍」で Neo Garugon が見つかります</dd></dl></article>
+<article id="s-dex-4"><h3>ページ切り替え</h3>
+<a href="assets/guide/ja/dex-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/dex-4.jpg?v=mya36bz0" alt="ページ切り替え" width="1280" height="800" loading="lazy"></a>
+<ol><li>ページを切り替え。ページ番号をクリックすると直接入力できます</li></ol><dl><dt>ページ番号</dt><dd>ページ番号の欄に数字を入力して Enter</dd></dl></article>
+<p class="flow">➜ 捕まえられるモンスターはミックス不要。場所はマップ情報で確認し、ミックスが必要ならツリーで展開します。</p>
+<div class="pager"><a href="#start">‹ 画面の見方</a><a class="go" href="#map">素材を探す：マップ情報 ›</a></div>
+</section>
+<section id="map" hidden>
+<h2><i>3</i>素材を探す：マップ情報</h2>
+<p class="what">各マップのモンスターとドロップを確認。素材の入手場所はここで調べます。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/map.mp4?v=mya36bz0" poster="assets/guide/ja/video/map.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-map-1"><h3>3つの見方と検索</h3>
+<a href="assets/guide/ja/map-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/map-1.jpg?v=mya36bz0" alt="3つの見方と検索" width="1280" height="800" loading="lazy"></a>
+<ol><li>マップ／ドロップ品／NPC の3つの見方</li><li>検索範囲を限定</li><li>マップ、モンスター、ドロップ品、NPC、別名を検索できます</li><li>入手できるモンスターがいるマップだけ表示</li><li>☆ お気に入りに追加</li><li>お気に入りだけ表示</li></ol><dl><dt>検索欄</dt><dd>入力するとすぐ絞り込み。左のメニューでマップ・モンスター・ドロップ品・NPC に限定できます</dd></dl></article>
+<article id="s-map-2"><h3>ドロップペットのあるマップ</h3>
+<a href="assets/guide/ja/map-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/map-2.jpg?v=mya36bz0" alt="ドロップペットのあるマップ" width="1280" height="800" loading="lazy"></a>
+<ol><li>オンにすると、カードに入手できるモンスターが表示されます</li><li>マップ番号またはモンスターのレベルで並べ替え</li></ol></article>
+<article id="s-map-3"><h3>マップの内容</h3>
+<a href="assets/guide/ja/map-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/map-3.jpg?v=mya36bz0" alt="マップの内容" width="1280" height="800" loading="lazy"></a>
+<ol><li>このマップのNPC、モンスター、ドロップ品。モンスターをクリックするとデータを表示</li><li>マップに別名を付ける</li><li>一覧に戻る</li></ol><dl><dt>マップの別名</dt><dd>入力して Enter</dd></dl></article>
+<article id="s-map-4"><h3>ドロップ品から調べる</h3>
+<a href="assets/guide/ja/map-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/map-4.jpg?v=mya36bz0" alt="ドロップ品から調べる" width="1280" height="800" loading="lazy"></a>
+<ol><li>ドロップ品に切り替え</li><li>アイテムをクリックすると落とすモンスターを表示。別名も付けられます</li></ol></article>
+<article id="s-map-5"><h3>NPCを調べる</h3>
+<a href="assets/guide/ja/map-5.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/map-5.jpg?v=mya36bz0" alt="NPCを調べる" width="1280" height="800" loading="lazy"></a>
+<ol><li>NPC に切り替え</li><li>NPCがいるマップと座標を確認</li></ol></article>
+<p class="flow">➜ 入手場所が分かったら、計算機で1回分を試算するか、すぐツリーを作ります。</p>
+<div class="pager"><a href="#dex">‹ モンスターを調べる：図鑑</a><a class="go" href="#calc">かんたん試算：モンスター計算機 ›</a></div>
+</section>
+<section id="calc" hidden>
+<h2><i>4</i>かんたん試算：モンスター計算機</h2>
+<p class="what">手持ちの2体が今ミックスできるかだけなら、ツリーを作らず計算機が一番早いです。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/calc.mp4?v=mya36bz0" poster="assets/guide/ja/video/calc.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-calc-1"><h3>モンスター計算機：モンスターを選ぶ</h3>
+<a href="assets/guide/ja/calc-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/calc-1.jpg?v=mya36bz0" alt="モンスター計算機：モンスターを選ぶ" width="1280" height="800" loading="lazy"></a>
+<ol><li>種族で絞り込む</li><li>名前・ID・別名で検索</li><li>作りたいモンスターを左クリックで選択</li><li>決定：計算機に反映</li><li>キャンセル</li></ol><dl><dt>開き方</dt><dd>「モンスター計算機」を押す → 「＋」を押す</dd></dl></article>
+<article id="s-calc-2"><h3>モンスター計算機：現在のレベルを入力</h3><p class="note">すべてのミックス公式が表示されます。限界レベルは自動入力され、計算方法はモンスター製作器と同じです（上限アップ薬を含む）。</p>
+<a href="assets/guide/ja/calc-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/calc-2.jpg?v=mya36bz0" alt="モンスター計算機：現在のレベルを入力" width="1280" height="800" loading="lazy"></a>
+<ol><li>アイコンをクリックするとモンスターを変更</li><li>メインとサブの現在のレベルを入力</li><li>ミックス結果のレベルと、作成できるかどうか</li></ol><dl><dt>現在のレベル</dt><dd>数字を入力するとすぐ計算。範囲外の値は範囲内に直されます。公式ごとに別々に入力・計算します</dd></dl></article>
+<p class="flow">➜ ミックス経路全体を見たいときはツリーを作ります。</p>
+<div class="pager"><a href="#map">‹ 素材を探す：マップ情報</a><a class="go" href="#build">ミックスツリーを作る ›</a></div>
+</section>
+<section id="build" hidden>
+<h2><i>5</i>ミックスツリーを作る</h2>
+<p class="what">作りたいモンスターを選ぶと素材が段階的に展開されます。以降の機能はすべてこのツリーが土台です。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/build.mp4?v=mya36bz0" poster="assets/guide/ja/video/build.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-tree-1"><h3>ミックスツリーを作る</h3>
+<a href="assets/guide/ja/tree-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-1.jpg?v=mya36bz0" alt="ミックスツリーを作る" width="1280" height="800" loading="lazy"></a>
+<ol><li>作りたいモンスターを入力</li><li>クリックすると新しいタブにミックスツリーが表示されます</li></ol><dl><dt>ミックスツリーの追加</dt><dd>名前か別名を入力 → 候補をクリック（入力だけでは作成されません）</dd></dl></article>
+<article id="s-tree-2"><h3>ミックスツリーの見方</h3>
+<a href="assets/guide/ja/tree-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-2.jpg?v=mya36bz0" alt="ミックスツリーの見方" width="1280" height="800" loading="lazy"></a>
+<ol><li>1タブに1ツリー。ダブルクリックで名前変更、×で閉じる</li><li>目標モンスター。アイコンをクリックすると下の素材を展開／折りたたみ</li><li>この工程で使うミックスアイテムと段階（1st／2nd／3rd）</li><li>このツリーで使う全モンスターと数量。クリックするとツリー上の位置へ移動</li><li>フォーカスモード、ミニマップ、情報カード</li></ol></article>
+<article id="s-tree-enh"><h3>紫の背景＝強化モンスター</h3><p class="note">名前の後に (A)・(B) が付くのは強化モンスターです。紫の枠は、強化モンスターとその下のミックス分岐全体を示します。</p>
+<a href="assets/guide/ja/tree-enh.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-enh.jpg?v=mya36bz0" alt="紫の背景＝強化モンスター" loading="lazy"></a>
+<ol><li>紫：この分岐全体は、この強化モンスターを作るためのものです</li><li>倍数：(A) は本体2体＋強化石1個、(B) は本体4体＋強化石3個。下の素材数は掛け算済みです</li><li>ミックスアイテムと段階</li></ol></article>
+<p class="flow">➜ ツリーができたら、公式の変更や展開する深さを調整できます。</p>
+<div class="pager"><a href="#calc">‹ かんたん試算：モンスター計算機</a><a class="go" href="#adjust">ツリーを調整する ›</a></div>
+</section>
+<section id="adjust" hidden>
+<h2><i>6</i>ツリーを調整する</h2>
+<p class="what">作り方が複数あるモンスターも多いです。公式の変更、深さの調整、完成チェックで自分の状況に合わせます。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/adjust.mp4?v=mya36bz0" poster="assets/guide/ja/video/adjust.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-tree-btn"><h3>モンスター上の小さなボタン</h3><p class="note">ボタンはモンスターにマウスを乗せると表示されます。</p>
+<a href="assets/guide/ja/tree-btn.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-btn.jpg?v=mya36bz0" alt="モンスター上の小さなボタン" loading="lazy"></a>
+<ol><li>左クリック：展開／折りたたみ。サブツリーに分けた場所はサブツリーへ移動</li><li>虫眼鏡：モンスター製作器でこのモンスターを探す</li><li>鍵：この分岐の展開状態を固定</li><li>✔：このモンスターは完成</li></ol></article>
+<article id="s-tree-3"><h3>ツールバー</h3>
+<a href="assets/guide/ja/tree-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-3.jpg?v=mya36bz0" alt="ツールバー" width="1280" height="800" loading="lazy"></a>
+<ol><li>表示位置を元に戻す</li><li>展開する深さ</li><li>モンスターがツリーのどこにあるか探す</li><li>未完成の公式を順番に表示</li><li>お気に入りミックス公式／ルート</li><li>サブツリー管理</li></ol><dl><dt>展開する深さ</dt><dd>左のメニューで「階層」か「レベル」を選択。−＋を押すか、数字を入力して Enter</dd><dt>階層</dt><dd>下に何段展開するか（1～13）</dd><dt>レベル</dt><dd>メインとサブの基本Lvがどちらもこの数値以上の場合のみ、さらに展開します</dd></dl></article>
+<article id="s-tree-find"><h3>モンスターの位置を検索</h3>
+<a href="assets/guide/ja/tree-find.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-find.jpg?v=mya36bz0" alt="モンスターの位置を検索" width="1280" height="800" loading="lazy"></a>
+<ol><li>名前の一部を入力</li><li>前／次の位置</li></ol><dl><dt>モンスターの位置を検索</dt><dd>数文字入力 → 一覧から選択 → 右下の ‹ › で順に確認</dd></dl></article>
+<article id="s-tree-4"><h3>ミックス公式の変更</h3><p class="note">アイコンの上に「⇄」があるモンスターには公式が2つ以上あります。</p>
+<a href="assets/guide/ja/tree-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-4.jpg?v=mya36bz0" alt="ミックス公式の変更" width="1280" height="800" loading="lazy"></a>
+<ol><li>公式を選ぶ（☆でお気に入りに登録）</li><li>この場所だけ変更</li><li>ツリー内の同名モンスターをすべて変更</li></ol></article>
+<p class="flow">➜ ツリーが大きすぎたらサブツリーに分割を。製作器とトラッカーは調整後のツリーで計算します。</p>
+<div class="pager"><a href="#build">‹ ミックスツリーを作る</a><a class="go" href="#sub">サブツリーに分割 ›</a></div>
+</section>
+<section id="sub" hidden>
+<h2><i>7</i>サブツリーに分割</h2>
+<p class="what">大きなツリーは枝を切り出して1つずつ確認できます。サブツリーはメインと連動します。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/sub.mp4?v=mya36bz0" poster="assets/guide/ja/video/sub.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-tree-6"><h3>サブミックスツリーに分ける：モンスターを選択</h3><p class="note">大きな分岐はサブツリーに分けます。「サブツリー管理」を開いて「モンスターを選択」を押すと、管理画面が退いてツリーと一覧の両方をクリックできます。</p>
+<a href="assets/guide/ja/tree-6.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-6.jpg?v=mya36bz0" alt="サブミックスツリーに分ける：モンスターを選択" width="1280" height="800" loading="lazy"></a>
+<ol><li>ツリー上で右クリック：この場所だけ選択（もう一度で解除）</li><li>一覧で左クリック：そのモンスターの全ての場所を選択</li><li>最下層の場所だけ選択</li><li>追加：サブツリー管理に入れるだけ。必要になったら後で生成</li><li>生成：選んだサブツリーをまとめて作成</li><li>選択を終了</li></ol><dl><dt>一覧の範囲選択</dt><dd>一覧で最初の行を右クリック、次に最後の行を右クリックすると、間がすべて選択されます</dd></dl></article>
+<article id="s-tree-7"><h3>サブツリー管理</h3>
+<a href="assets/guide/ja/tree-7.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/tree-7.jpg?v=mya36bz0" alt="サブツリー管理" width="1280" height="800" loading="lazy"></a>
+<ol><li>タイトルバーをドラッグで移動。—で閉じる</li><li>サブツリーを検索</li><li>行をクリックすると右側がそのツリーに切り替わります。チェックで複数をまとめて変更</li><li>間違えたら元に戻せます</li><li>右側のツリーの使い方はメイン画面と同じで、データはメインツリーと連動します</li></ol><dl><dt>サブツリーを検索</dt><dd>モンスターか上位モンスターの名前を入力</dd><dt>サブツリーの切り替え</dt><dd>一覧をクリックしてから ↑ ↓ キー</dd><dt>名前変更</dt><dd>行を右クリック</dd></dl></article>
+<p class="flow">➜ 整理できたら、製作器で各モンスターの必要レベルを確認します。</p>
+<div class="pager"><a href="#adjust">‹ ツリーを調整する</a><a class="go" href="#maker">製作器：レベルと素材を計算 ›</a></div>
+</section>
+<section id="maker" hidden>
+<h2><i>8</i>製作器：レベルと素材を計算</h2>
+<p class="what">ツリーをもとに、各ミックスの2体・必要レベル・素材を一覧にします。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/maker.mp4?v=mya36bz0" poster="assets/guide/ja/video/maker.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-maker-1"><h3>ページ全体</h3>
+<a href="assets/guide/ja/maker-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/maker-1.jpg?v=mya36bz0" alt="ページ全体" width="1280" height="800" loading="lazy"></a>
+<ol><li>1枠が1回のミックス：メイン＋サブ → 結果</li><li>各モンスターのレベル。実際のレベルに変えて Enter</li><li>用意する素材。用意できたらチェック</li><li>現在のツリーだけか、すべてのタブの合計か</li></ol></article>
+<article id="s-maker-2"><h3>上部のツール</h3>
+<a href="assets/guide/ja/maker-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/maker-2.jpg?v=mya36bz0" alt="上部のツール" width="1280" height="800" loading="lazy"></a>
+<ol><li>目標を何体作るか</li><li>レベルを推奨：ツリー全体が作成できる目標レベルを探します</li><li>警告：赤＝作成不可、黄＝レベル上げが必要、橙＝ミックス公式のデータ誤り</li><li>レベル上げ上限</li><li>完了欄へ移動</li></ol><dl><dt>× 体</dt><dd>数字を入力して Enter。すべての公式と素材が倍になります</dd><dt>レベル上げ上限</dt><dd>どこまでレベル上げするかの上限。数字を入力して Enter</dd><dt>モンスターの位置を検索</dt><dd>名前を入力 → 一覧をクリック → ‹ › で切り替え</dd></dl></article>
+<article id="s-maker-lv"><h3>レベルの変更</h3>
+<a href="assets/guide/ja/maker-lv.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/maker-lv.jpg?v=mya36bz0" alt="レベルの変更" width="1280" height="800" loading="lazy"></a>
+<ol><li>目標モンスターのレベル</li><li>各モンスターのレベル</li><li>一覧のモンスターを探す</li></ol><dl><dt>レベル欄</dt><dd>実際のレベルを入力して Enter。ツリー全体を再計算します</dd><dt>橙の枠</dt><dd>自分で入力した値です。空にして Enter で自動に戻ります</dd><dt>灰色の範囲</dt><dd>横の数値の範囲が、このモンスターで使えるレベルです</dd></dl></article>
+<article id="s-maker-enh"><h3>紫の背景＝強化モンスター</h3><p class="note">紫の公式は、(A)／(B) 強化モンスターを作る分岐です。</p>
+<a href="assets/guide/ja/maker-enh.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/maker-enh.jpg?v=mya36bz0" alt="紫の背景＝強化モンスター" loading="lazy"></a>
+<ol><li>紫：強化モンスターの分岐にあるミックス</li><li>倍数：(A) は本体×2、(B) は本体×4</li><li>必要な強化石の数</li><li>ミックスアイテムの段階</li><li>性別を設定</li></ol></article>
+<article id="s-maker-3"><h3>完了にする</h3>
+<a href="assets/guide/ja/maker-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/maker-3.jpg?v=mya36bz0" alt="完了にする" width="1280" height="800" loading="lazy"></a>
+<ol><li>✔：この枠がすべてミックス済みになり、使った素材も完了扱い。↩で取り消し</li><li>一部だけできた場合は数量を入力</li><li>完了した公式は下の「完了」欄へ移動</li></ol><dl><dt>完了 □／N</dt><dd>できた数を入力して Enter</dd></dl></article>
+<p class="flow">➜ 内容を確認したら、製作トラッカーで順に進めます。</p>
+<div class="pager"><a href="#sub">‹ サブツリーに分割</a><a class="go" href="#track">製作トラッカー：順番に作る ›</a></div>
+</section>
+<section id="track" hidden>
+<h2><i>9</i>製作トラッカー：順番に作る</h2>
+<p class="what">「今どれをミックスするか」だけを表示。チェックすると次が出ます。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/track.mp4?v=mya36bz0" poster="assets/guide/ja/video/track.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-track-1"><h3>順番に作る</h3>
+<a href="assets/guide/ja/track-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-1.jpg?v=mya36bz0" alt="順番に作る" width="1280" height="800" loading="lazy"></a>
+<ol><li>追跡するツリーを選ぶか、まとめて並べます</li><li>今作るもの。できたら ✔</li><li>素材が足りない：先に別のことをする</li><li>まとめて完了</li><li>間違えた場合：直前の操作を元に戻す</li><li>進捗をクリア</li></ol><dl><dt>Lv. 欄</dt><dd>実際に上げたレベルを入力して Enter で再計算</dd></dl></article>
+<article id="s-track-2"><h3>順番の変更：ハンドルをドラッグ</h3><p class="note">順番の変更は右側の「次にできること」タブで行います。</p>
+<a href="assets/guide/ja/track-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-2.jpg?v=mya36bz0" alt="順番の変更：ハンドルをドラッグ" width="1280" height="800" loading="lazy"></a>
+<ol><li>まず「次にできること」に切り替え</li><li>このハンドル（⋮⋮）を押したまま上下にドラッグ</li><li>行をクリック：今これを作る</li></ol></article>
+<article id="s-track-3"><h3>ドラッグ中</h3>
+<a href="assets/guide/ja/track-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-3.jpg?v=mya36bz0" alt="ドラッグ中" width="1280" height="800" loading="lazy"></a>
+<ol><li>好きな位置で離します</li></ol></article>
+<article id="s-track-4"><h3>ドラッグした後</h3>
+<a href="assets/guide/ja/track-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-4.jpg?v=mya36bz0" alt="ドラッグした後" width="1280" height="800" loading="lazy"></a>
+<ol><li>並べた順番になりました</li><li>おすすめの順序に戻す：元の順番に戻ります</li></ol></article>
+<article id="s-track-5"><h3>残っていること</h3>
+<a href="assets/guide/ja/track-5.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-5.jpg?v=mya36bz0" alt="残っていること" width="1280" height="800" loading="lazy"></a>
+<ol><li>ここに切り替え</li><li>各階層の残りの種類と数。階層をクリックで展開</li></ol></article>
+<article id="s-track-6"><h3>不足している素材</h3>
+<a href="assets/guide/ja/track-6.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/track-6.jpg?v=mya36bz0" alt="不足している素材" width="1280" height="800" loading="lazy"></a>
+<ol><li>ここに切り替え</li><li>まだ必要なモンスターとミックスアイテム</li></ol></article>
+<p class="flow">➜ ツリー全体の費用は GP 計算機で調べます。</p>
+<div class="pager"><a href="#maker">‹ 製作器：レベルと素材を計算</a><a class="go" href="#gp">GP 計算機：費用を計算 ›</a></div>
+</section>
+<section id="gp" hidden>
+<h2><i>10</i>GP 計算機：費用を計算</h2>
+<p class="what">素材の相場を入力すると総費用が分かります。価格は保存されます。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/gp.mp4?v=mya36bz0" poster="assets/guide/ja/video/gp.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-gp-1"><h3>リストと、価格表への一括追加</h3>
+<a href="assets/guide/ja/gp-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-1.jpg?v=mya36bz0" alt="リストと、価格表への一括追加" width="1280" height="800" loading="lazy"></a>
+<ol><li>ミックスツリーごとに1タブ。「空のリスト」には自分でモンスターを追加できます</li><li>モンスターを検索してリストに追加</li><li>不足している素材と数量（変更可）</li><li>リストのモンスターをまとめて価格表に追加</li></ol><dl><dt>リストに追加</dt><dd>名前を入力 → 候補をクリック</dd><dt>数量</dt><dd>数字を入力して Enter、または他の場所をクリック</dd></dl></article>
+<article id="s-gp-2"><h3>価格を入力してコストを確認</h3>
+<a href="assets/guide/ja/gp-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-2.jpg?v=mya36bz0" alt="価格を入力してコストを確認" width="1280" height="800" loading="lazy"></a>
+<ol><li>価格表：一度入力すれば記憶されます。1500000、1.5kk、300k、2coin の形式で入力可</li><li>モンスターを検索して価格表に追加</li><li>合計コスト</li><li>各項目の単価 × 数量</li><li>KK／Coin 表示</li></ol><dl><dt>価格</dt><dd>1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk いずれも可</dd><dt>適用</dt><dd>Enter を押すか、欄から離れる</dd><dt>キーボード</dt><dd>Tab で K／KK／KKK を切り替え、↑ ↓ で上下の欄へ移動</dd></dl></article>
+<article id="s-gp-3"><h3>未設定の価格を探す</h3>
+<a href="assets/guide/ja/gp-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-3.jpg?v=mya36bz0" alt="未設定の価格を探す" width="1280" height="800" loading="lazy"></a>
+<ol><li>もう一度押すと価格表に戻る</li><li>リストで使用中のものか、すべてのモンスター</li><li>検索</li></ol><dl><dt>未設定を検索</dt><dd>名前・別名・レベルを入力</dd></dl></article>
+<p class="flow">➜ 公式が複数あるときは公式比較で最安を探します。</p>
+<div class="pager"><a href="#track">‹ 製作トラッカー：順番に作る</a><a class="go" href="#compare">公式比較：一番安い作り方 ›</a></div>
+</section>
+<section id="compare" hidden>
+<h2><i>11</i>公式比較：一番安い作り方</h2>
+<p class="what">各公式の費用を並べ、安い順に表示します。浮動ツリーで試しても元のツリーは変わりません。</p>
+
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/compare.mp4?v=mya36bz0" poster="assets/guide/ja/video/compare.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-gp-4"><h3>ミックス公式の比較</h3>
+<a href="assets/guide/ja/gp-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-4.jpg?v=mya36bz0" alt="ミックス公式の比較" width="1280" height="800" loading="lazy"></a>
+<ol><li>「ミックス公式の比較」に切り替え</li><li>比較するモンスター</li><li>クリックで素材の内訳を表示。最安が一番上</li><li>フローティングツリーを開いて公式を調整</li><li>この公式の価格未設定の素材をまとめて価格表に追加</li></ol><dl><dt>他のモンスターを比較</dt><dd>名前を入力 → 候補をクリック</dd></dl></article>
+<article id="s-gp-5"><h3>フローティングツリー：公式を変えて価格差を確認</h3><p class="note">操作は「ミックスツリー」ページと同じです（展開、公式変更、階層、サブミックスツリー、サブツリー管理）。ここでの変更は公式比較にだけ使われ、元のミックスツリーは変わりません。</p>
+<a href="assets/guide/ja/gp-5.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-5.jpg?v=mya36bz0" alt="フローティングツリー：公式を変えて価格差を確認" width="1280" height="800" loading="lazy"></a>
+<ol><li>現在の公式の合計コスト。階層は最初ミックスツリーと同じです</li><li>ツールバー：階層、位置検索、サブツリー管理</li><li>アイコンをクリック：展開／折りたたみ</li><li>価格未設定の素材を価格表に追加、調整を戻す</li><li>閉じる：公式の比較に戻ります</li></ol></article>
+<article id="s-gp-6"><h3>調整後のコスト</h3>
+<a href="assets/guide/ja/gp-6.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/gp-6.jpg?v=mya36bz0" alt="調整後のコスト" width="1280" height="800" loading="lazy"></a>
+<ol><li>コストは自動で再計算され、調整前との差額が表示されます</li><li>元のツリーに戻す</li></ol></article>
+<p class="flow">➜ 最後に進捗と設定の保存を忘れずに。</p>
+<div class="pager"><a href="#gp">‹ GP 計算機：費用を計算</a><a class="go" href="#save">保存とバックアップ ›</a></div>
+</section>
+<section id="save" hidden>
+<h2><i>12</i>保存とバックアップ（重要）</h2>
+<p class="what">ミックスの進捗はページを閉じると消えます！離れる前に必ず保存を。進捗と設定は別のボタンです。</p>
+<table><tr><th></th><th>ミックスデータ（ディスクのアイコン）</th><th>ユーザー設定ファイル（歯車のアイコン）</th></tr>
+<tr><th>保存する内容</th><td>ミックスツリー、モンスター製作器、製作トラッカーの進捗</td><td>価格表、お気に入りの公式とルート、モンスター／マップ／アイテムの別名、付箋、ウィンドウ位置、アニメーションと画面の設定、言語</td></tr>
+<tr><th>ページを閉じた後</th><td class="warn">残りません！保存しないと消えます</td><td>このブラウザに自動で残ります（ブラウザを変えるかデータを消すと失われます）</td></tr>
+<tr><th>保存するタイミング</th><td>離れる前に毎回</td><td>ときどきバックアップ、PCやブラウザを変える前</td></tr>
+<tr><th>読み込み方</th><td>ミックスデータ → セーブを開く</td><td>ユーザー設定ファイル → 設定ファイルを選ぶ…</td></tr></table>
+<p class="note">どちらも .json ですが、互いに読み込めません。区別できるよう、ファイル名の初期の接頭辞は残すのがおすすめです。GPの自作リスト、リストで変えた数量、公式比較での調整は、ページを閉じると残りません。</p>
+<h3 class="sub">▶ 操作デモ</h3><video src="assets/guide/ja/video/save.mp4?v=mya36bz0" poster="assets/guide/ja/video/save.jpg?v=mya36bz0" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面のポイント</h3>
+<article id="s-save-1"><h3>2つのボタンの場所</h3>
+<a href="assets/guide/ja/save-1.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/save-1.jpg?v=mya36bz0" alt="2つのボタンの場所" width="1280" height="800" loading="lazy"></a>
+<ol><li>ミックスデータ：「進捗」を保存</li><li>ユーザー設定ファイル：「設定」を保存</li></ol></article>
+<article id="s-save-2"><h3>進捗の保存：ミックスデータ</h3>
+<a href="assets/guide/ja/save-2.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/save-2.jpg?v=mya36bz0" alt="進捗の保存：ミックスデータ" width="1280" height="800" loading="lazy"></a>
+<ol><li>ファイルを保存：次にタブと形式を選びます</li><li>セーブを開く：以前の .json を読み込む</li></ol></article>
+<article id="s-save-3"><h3>進捗の保存：タブ・ファイル名・形式を選ぶ</h3>
+<a href="assets/guide/ja/save-3.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/save-3.jpg?v=mya36bz0" alt="進捗の保存：タブ・ファイル名・形式を選ぶ" width="1280" height="800" loading="lazy"></a>
+<ol><li>保存するミックスツリーのタブにチェック</li><li>ファイル名を入力（拡張子は不要）</li><li>.json：あとで進捗を復元するならこちら</li><li>PDF：閲覧専用。読み込みはできません</li></ol></article>
+<article id="s-save-4"><h3>設定の保存：ユーザー設定ファイル</h3>
+<a href="assets/guide/ja/save-4.jpg?v=mya36bz0" target="_blank"><img src="assets/guide/ja/save-4.jpg?v=mya36bz0" alt="設定の保存：ユーザー設定ファイル" width="1280" height="800" loading="lazy"></a>
+<ol><li>ファイル名を入力</li><li>設定ファイルを書き出す（.json をダウンロード）</li><li>読み込み：以前書き出した設定ファイルを選ぶと、現在の設定が置き換わります</li></ol></article>
+<p class="flow">➜ 次回は「セーブを開く」で読み込めば続きから始められます。</p>
+<div class="pager"><a href="#compare">‹ 公式比較：一番安い作り方</a><a class="go" href="#home">一覧に戻る</a></div>
+</section>
+</main>
+</div>
+<script>
+(() => {
+  const show = () => {
+    const [id, step] = location.hash.slice(1).split('/');
+    const cur = document.getElementById(id) && id ? id : 'home';
+    for (const s of document.querySelectorAll('main > section')) {
+      s.hidden = s.id !== cur;
+      const v = s.querySelector('video');
+      if (v) { if (s.hidden) v.pause(); else if (!step) v.play().catch(() => {}); }
+    }
+    for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', a.dataset.nav === cur);
+    document.querySelector('[data-nav].on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.querySelector('article.hit')?.classList.remove('hit');
+    const target = step && document.getElementById(step);
+    if (target) { target.classList.add('hit'); target.scrollIntoView(); }
+    else scrollTo(0, 0);
+  };
+  // 切換章節不增加瀏覽紀錄：分頁只有一筆紀錄時，瀏覽器才允許用按鈕關閉它
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    location.replace(a.getAttribute('href'));
+    show();
+  });
+  addEventListener('hashchange', show);
+  document.querySelector('button.close').addEventListener('click', () => {
+    window.close();
+    setTimeout(() => { location.href = 'index.html'; }, 300); // 瀏覽器不讓關（例如直接打網址進來）就回網站
+  });
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const g of document.querySelectorAll('.group')) {
+      let any = false;
+      for (const li of g.querySelectorAll('li')) { li.hidden = !li.textContent.toLowerCase().includes(q); any ||= !li.hidden; }
+      g.hidden = !any;
+    }
+  });
+  show();
+})();
+</script>
+</body>
+</html>

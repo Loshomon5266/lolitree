@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使用教学｜Loli Tree ~~ Mixmaster wiki</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08111f; color: #dbeafe; font-family: "Outfit", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+  a { color: #a5f3fc; text-decoration: none; }
+  header { position: sticky; top: 0; z-index: 3; background: #07101d; border-bottom: 1px solid #155e75; padding: 8px 16px; display: flex; align-items: center; gap: 10px; }
+  header b { color: #67e8f9; font-size: 1.05rem; margin-right: auto; }
+  header a, header button { font: inherit; font-size: 0.88rem; color: #a5f3fc; background: none; border: 1px solid #22d3ee; border-radius: 8px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  header button.close { border-color: #ff3d81; color: #fff; background: #5b1231; }
+  .wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; padding: 12px 8px; box-sizing: border-box; border-right: 1px solid #1e3a52; }
+  nav a { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.35; }
+  nav a.on { background: #12334a; color: #fff; font-weight: 700; }
+  i { font-style: normal; flex: none; display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: #155e75; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 24px; text-align: center; }
+  nav a.on i { background: #ff3d81; }
+  main { padding: 16px 22px 60px; max-width: 1040px; }
+  h2 { display: flex; align-items: center; gap: 10px; color: #67e8f9; margin: 8px 0; }
+  h2 i { background: #ff3d81; }
+  h3.sub { color: #fbbf24; margin: 24px 0 8px; }
+  .what { font-size: 1.05rem; margin: 4px 0; }
+  .flow { border-left: 4px solid #22d3ee; background: #0b1626; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .pager a { border: 1px solid #155e75; border-radius: 10px; padding: 8px 16px; }
+  .pager a.go { background: #155e75; color: #fff; font-weight: 700; }
+  video, img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #1e3a52; }
+  video { aspect-ratio: 16 / 10; background: #000; }
+  article { margin: 14px 0 26px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 14px; scroll-margin-top: 64px; }
+  article.hit { border-color: #ff3d81; box-shadow: 0 0 0 2px #ff3d81; }
+  article h3 { margin: 0 0 8px; font-size: 1.02rem; }
+  ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n; }
+  ol li { counter-increment: n; display: flex; gap: 8px; margin: 4px 0; }
+  ol li::before { content: counter(n); flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: #ff3d81; color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 22px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
+  th, td { border: 1px solid #1e3a52; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { color: #67e8f9; background: #0b1626; }
+  td.warn { color: #fca5a5; font-weight: 700; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #155e75; border-radius: 8px; font-size: 0.9rem; }
+  dl::before { content: '⌨ 输入与操作方式'; grid-column: 1 / -1; color: #67e8f9; font-weight: 700; }
+  dt { color: #fbbf24; font-weight: 700; } dd { margin: 0; }
+  .note { color: #fbbf24; font-size: 0.9rem; margin: 0 0 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .cards a { display: flex; gap: 10px; background: #0b1626; border: 1px solid #1e3a52; border-radius: 12px; padding: 12px; color: #dbeafe; }
+  .cards b { display: block; color: #67e8f9; }
+  .cards span { font-size: 0.85rem; line-height: 1.5; }
+  #q { width: 100%; box-sizing: border-box; font: inherit; color: #fff; background: #0b1626; border: 1px solid #22d3ee; border-radius: 10px; padding: 10px 14px; }
+  .group h3 { color: #fbbf24; margin: 20px 0 6px; }
+  .group ul { columns: 2 320px; margin: 0; padding-left: 18px; }
+  .group li { break-inside: avoid; margin: 3px 0; }
+  @media (max-width: 760px) {
+    .wrap { display: block; }
+    nav { position: static; height: auto; display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e3a52; }
+    nav a { flex: none; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header><b>使用教学</b><a href="#home">总览</a><a href="#index">功能索引</a><button type="button" class="close">✕ 关闭教学</button></header>
+<div class="wrap">
+<nav><a href="#start" data-nav="start"><i>1</i>认识画面</a><a href="#dex" data-nav="dex"><i>2</i>查宠物：宠物图鉴</a><a href="#map" data-nav="map"><i>3</i>找材料：地图资讯</a><a href="#calc" data-nav="calc"><i>4</i>快速试算：宠物计算器</a><a href="#build" data-nav="build"><i>5</i>建立合成树</a><a href="#adjust" data-nav="adjust"><i>6</i>调整合成树</a><a href="#sub" data-nav="sub"><i>7</i>拆出子合成树</a><a href="#maker" data-nav="maker"><i>8</i>做宠神器：算等级与材料</a><a href="#track" data-nav="track"><i>9</i>制作追踪：照顺序做</a><a href="#gp" data-nav="gp"><i>10</i>GP 计算器：算成本</a><a href="#compare" data-nav="compare"><i>11</i>公式比对：找最省的做法</a><a href="#save" data-nav="save"><i>12</i>存档与备份</a></nav>
+<main>
+<section id="home" hidden>
+<h2>按这个顺序做，就能做出想要的宠物</h2>
+<p>点任一步看说明与示范视频。只想查某个小功能，用右上角的“功能索引”。图上的红框编号对应图下方的说明；手机版画面排列和这里的电脑版略有不同。</p>
+<div class="cards"><a href="#start"><i>1</i><div><b>认识画面</b><span>左边切换功能，右上角是每一页都能用的工具。先认得这些位置，后面就不会迷路。</span></div></a><a href="#dex"><i>2</i><div><b>查宠物：宠物图鉴</b><span>先找到你想做的那只宠物，看它的能力、合成公式，以及能不能直接在地图上抓到。</span></div></a><a href="#map"><i>3</i><div><b>找材料：地图资讯</b><span>查每张地图有哪些怪、掉什么东西。合成材料要去哪里抓，就在这里查。</span></div></a><a href="#calc"><i>4</i><div><b>快速试算：宠物计算器</b><span>只想知道“手上这两只现在合得出来吗”，不必建立整棵树，用计算器最快。</span></div></a><a href="#build"><i>5</i><div><b>建立合成树</b><span>选一只想做的宠物，它需要的材料会一层一层长出来。这棵树是后面所有功能的基础。</span></div></a><a href="#adjust"><i>6</i><div><b>调整合成树</b><span>同一只宠物常有不只一种合法。换公式、调整展开深度、标记已完成，让树符合你的状况。</span></div></a><a href="#sub"><i>7</i><div><b>拆出子合成树</b><span>大的合成树可以把其中几个分支拆出去，一棵一棵慢慢看。子树和主树的数据是连在一起的。</span></div></a><a href="#maker"><i>8</i><div><b>做宠神器：算等级与材料</b><span>照着合成树，列出每一次合成要用哪两只、各要几级、还要准备哪些材料。</span></div></a><a href="#track"><i>9</i><div><b>制作追踪：照顺序做</b><span>只告诉你“现在先合哪一只”。合好按勾，下一步自动出现。</span></div></a><a href="#gp"><i>10</i><div><b>GP 计算器：算成本</b><span>填上材料的市价，算出做这只宠物总共要花多少。价格填一次就会记住。</span></div></a><a href="#compare"><i>11</i><div><b>公式比对：找最省的做法</b><span>把同一只宠物的每组公式算出成本排在一起，最便宜的排最上面。可以打开浮动合成树试着调整，不会改到原本的树。</span></div></a><a href="#save"><i>12</i><div><b>存档与备份</b><span>合成进度关掉网页就会消失！离开前一定要存档。存进度和存设置是两个不同的按钮。</span></div></a></div>
+</section>
+<section id="index" hidden>
+<h2>功能索引</h2>
+<input id="q" type="search" placeholder="输入关键字，例如：价格、别名、拖动">
+<div class="group"><h3>认识画面</h3><ul><li><a href="#start/s-start-1">画面配置</a></li><li><a href="#start/s-start-1">六大功能切换</a></li><li><a href="#start/s-start-1">切换语言</a></li><li><a href="#start/s-start-1">便利贴：随处可贴的笔记</a></li><li><a href="#start/s-start-1">宠物计算器：算某只宠物的合成公式</a></li><li><a href="#start/s-start-1">合成数据存取：保存／打开合成树存档</a></li><li><a href="#start/s-start-1">用户设置文件：导出／导入价格表、常用公式、别名等</a></li><li><a href="#start/s-start-1">动效强度：觉得卡就调低</a></li><li><a href="#start/s-start-1">Tip：看目前这页的提示</a></li><li><a href="#start/s-start-1">使用教学：就是这一页</a></li><li><a href="#start/s-start-2">便利贴</a></li><li><a href="#start/s-start-2">按一下新增一张；按右键看列表</a></li><li><a href="#start/s-start-2">拖标题栏移动、直接打字；在便利贴上按右键调大小、换颜色</a></li><li><a href="#start/s-start-2">便利贴：直接打字就自动保存；拖到合成树上会跟着那只宠物移动</a></li><li><a href="#start/s-start-4">Tip 使用说明</a></li><li><a href="#start/s-start-4">再按一次或按 Esc 关闭</a></li></ul></div>
+<div class="group"><h3>查宠物：宠物图鉴</h3><ul><li><a href="#dex/s-dex-1">找宠物</a></li><li><a href="#dex/s-dex-1">输入名称、ID 或别名</a></li><li><a href="#dex/s-dex-1">按种族筛选</a></li><li><a href="#dex/s-dex-1">只看地图上抓得到的</a></li><li><a href="#dex/s-dex-1">搜索框：打名称的一部分、ID 或别名，列表即时筛选</a></li><li><a href="#dex/s-dex-2">宠物卡片上的快捷方式</a></li><li><a href="#dex/s-dex-2">点卡片看详细数据</a></li><li><a href="#dex/s-dex-2">$：加入 GP 价格表</a></li><li><a href="#dex/s-dex-2">直接开一棵这只的合成树</a></li><li><a href="#dex/s-dex-2">绿色“可掉落”＝能在地图上抓到</a></li><li><a href="#dex/s-dex-3">宠物详细数据</a></li><li><a href="#dex/s-dex-3">帮宠物取别名，输入后按 Enter，以后用别名也搜得到</a></li><li><a href="#dex/s-dex-3">返回列表</a></li><li><a href="#dex/s-dex-3">能力、合成公式、掉落地图；里面的宠物和地图都能再点进去</a></li><li><a href="#dex/s-dex-3">别名：打字后按 Enter；一只可以加多个</a></li><li><a href="#dex/s-dex-3">名称片段叫法：例如 neo＝超、garugon＝卡龙，搜“超卡龙”就找得到 Neo Garugon</a></li><li><a href="#dex/s-dex-4">换页</a></li><li><a href="#dex/s-dex-4">换页；点页码可直接输入要去第几页</a></li><li><a href="#dex/s-dex-4">页码：点页码格子打数字，按 Enter 跳页</a></li></ul></div>
+<div class="group"><h3>找材料：地图资讯</h3><ul><li><a href="#map/s-map-1">三种看法与搜索</a></li><li><a href="#map/s-map-1">地图／掉落物／NPC 三种看法</a></li><li><a href="#map/s-map-1">限定搜索范围</a></li><li><a href="#map/s-map-1">地图、怪物、掉落物、NPC、别名都能搜</a></li><li><a href="#map/s-map-1">只看有可掉落宠物的地图</a></li><li><a href="#map/s-map-1">☆ 加入我的最爱</a></li><li><a href="#map/s-map-1">只看我的最爱</a></li><li><a href="#map/s-map-1">搜索框：打字即时筛选；左边菜单可限定只搜地图、怪物、掉落物或 NPC</a></li><li><a href="#map/s-map-2">可掉落宠物地图</a></li><li><a href="#map/s-map-2">打开后卡片会列出抓得到的宠物</a></li><li><a href="#map/s-map-2">按地图编号或宠物等级排序</a></li><li><a href="#map/s-map-3">地图内容</a></li><li><a href="#map/s-map-3">这张地图的 NPC、怪物和掉落物；点怪物看它的数据</a></li><li><a href="#map/s-map-3">帮地图取别名</a></li><li><a href="#map/s-map-3">返回列表</a></li><li><a href="#map/s-map-3">地图别名：打字后按 Enter</a></li><li><a href="#map/s-map-4">按掉落物查</a></li><li><a href="#map/s-map-4">切到掉落物</a></li><li><a href="#map/s-map-4">点一个东西，看哪些怪会掉；也能取别名</a></li><li><a href="#map/s-map-5">查 NPC</a></li><li><a href="#map/s-map-5">切到 NPC</a></li><li><a href="#map/s-map-5">看 NPC 在哪张地图、哪个坐标</a></li></ul></div>
+<div class="group"><h3>快速试算：宠物计算器</h3><ul><li><a href="#calc/s-calc-1">宠物计算器：选宠物</a></li><li><a href="#calc/s-calc-1">按类型筛选</a></li><li><a href="#calc/s-calc-1">用名称、ID 或别名搜索</a></li><li><a href="#calc/s-calc-1">左键点一下选取想合成的宠物</a></li><li><a href="#calc/s-calc-1">确认：带入计算器</a></li><li><a href="#calc/s-calc-1">取消</a></li><li><a href="#calc/s-calc-1">怎么打开：按“宠物计算器”→ 按“＋”</a></li><li><a href="#calc/s-calc-2">宠物计算器：填目前等级</a></li><li><a href="#calc/s-calc-2">点图标可换宠物</a></li><li><a href="#calc/s-calc-2">填主宠、副宠的目前等级</a></li><li><a href="#calc/s-calc-2">合成等级，以及合不合得出来</a></li><li><a href="#calc/s-calc-2">目前等级：直接打数字就会计算；超出范围的会改回范围内。每组公式分开填、分开算</a></li></ul></div>
+<div class="group"><h3>建立合成树</h3><ul><li><a href="#build/s-tree-1">建立合成树</a></li><li><a href="#build/s-tree-1">输入想做的宠物</a></li><li><a href="#build/s-tree-1">点一下就开新标签页长出合成树</a></li><li><a href="#build/s-tree-1">新增合成树：打名称或别名 → 从下拉列表点选（只打字不点不会建立）</a></li><li><a href="#build/s-tree-2">看懂合成树</a></li><li><a href="#build/s-tree-2">一个标签页一棵树；双击改名、× 关闭</a></li><li><a href="#build/s-tree-2">目标宠物。点头像：展开或收合下面的材料</a></li><li><a href="#build/s-tree-2">这一步要用的合成道具与阶级（1st／2nd／3rd）</a></li><li><a href="#build/s-tree-2">这棵树用到的所有宠物与数量；点一下跳到树上位置</a></li><li><a href="#build/s-tree-2">专注模式、小地图、信息卡</a></li><li><a href="#build/s-tree-enh">紫底＝强化宠物</a></li><li><a href="#build/s-tree-enh">紫底：整条分支都是为了做出这只强化宠物</a></li><li><a href="#build/s-tree-enh">倍数：(A) 需要本体 2 只＋强化石 1 颗；(B) 需要本体 4 只＋强化石 3 颗。下面的材料数量已经乘好</a></li><li><a href="#build/s-tree-enh">合成道具与阶级</a></li></ul></div>
+<div class="group"><h3>调整合成树</h3><ul><li><a href="#adjust/s-tree-btn">宠物上的小按钮</a></li><li><a href="#adjust/s-tree-btn">左键：展开／收合；已拆成子树的那一格，点了会前往子树</a></li><li><a href="#adjust/s-tree-btn">放大镜：到做宠神器找这只</a></li><li><a href="#adjust/s-tree-btn">锁头：固定这个分支的展开状态</a></li><li><a href="#adjust/s-tree-btn">✔：这只做好了</a></li><li><a href="#adjust/s-tree-3">工具列</a></li><li><a href="#adjust/s-tree-3">回到原本视角</a></li><li><a href="#adjust/s-tree-3">展开深度</a></li><li><a href="#adjust/s-tree-3">找某只宠物在树上的哪里</a></li><li><a href="#adjust/s-tree-3">逐一找还没完成的公式</a></li><li><a href="#adjust/s-tree-3">常用公式／常用路线</a></li><li><a href="#adjust/s-tree-3">子树管理器</a></li><li><a href="#adjust/s-tree-3">展开深度：左边菜单切“层数”或“等级”；按 − ＋，或直接打数字后按 Enter</a></li><li><a href="#adjust/s-tree-3">层数：往下展开几层（1～13）</a></li><li><a href="#adjust/s-tree-3">等级：主宠与副宠的初等都达到这个数字才继续展开</a></li><li><a href="#adjust/s-tree-find">搜索宠物位置</a></li><li><a href="#adjust/s-tree-find">打名称的一部分</a></li><li><a href="#adjust/s-tree-find">上一个／下一个位置</a></li><li><a href="#adjust/s-tree-find">搜索宠物位置：打几个字 → 从列表点一只 → 用右下角 ‹ › 一个一个看</a></li><li><a href="#adjust/s-tree-4">换公式</a></li><li><a href="#adjust/s-tree-4">选一组公式（☆ 设为常用）</a></li><li><a href="#adjust/s-tree-4">只换这一格</a></li><li><a href="#adjust/s-tree-4">树上同名宠物全部换</a></li></ul></div>
+<div class="group"><h3>拆出子合成树</h3><ul><li><a href="#sub/s-tree-6">拆出子合成树：选择宠物</a></li><li><a href="#sub/s-tree-6">在树上按右键：只选这一个位置（再按一次取消）</a></li><li><a href="#sub/s-tree-6">在宠物一览左键：选这种宠物的全部位置</a></li><li><a href="#sub/s-tree-6">只选最下层的位置</a></li><li><a href="#sub/s-tree-6">加入：只放进子树管理器，之后要用再生成</a></li><li><a href="#sub/s-tree-6">生成：一次建立选好的子树</a></li><li><a href="#sub/s-tree-6">结束选取</a></li><li><a href="#sub/s-tree-6">列表范围选取：在一览上右键点第一格，再右键点最后一格，中间全部选取</a></li><li><a href="#sub/s-tree-7">子树管理器</a></li><li><a href="#sub/s-tree-7">拖标题栏移动；— 收起</a></li><li><a href="#sub/s-tree-7">搜索子树</a></li><li><a href="#sub/s-tree-7">点一列，右边换成那棵；勾方块可一次改多棵</a></li><li><a href="#sub/s-tree-7">改错了可复原</a></li><li><a href="#sub/s-tree-7">右边的树用法和主画面一样，数据和主树连在一起</a></li><li><a href="#sub/s-tree-7">搜索子树：打宠物或上层宠物的名称</a></li><li><a href="#sub/s-tree-7">切换子树：点列表后按键盘 ↑ ↓</a></li><li><a href="#sub/s-tree-7">改名：在列上按右键</a></li></ul></div>
+<div class="group"><h3>做宠神器：算等级与材料</h3><ul><li><a href="#maker/s-maker-1">整页总览</a></li><li><a href="#maker/s-maker-1">每一格是一次合成：主宠＋副宠 → 结果</a></li><li><a href="#maker/s-maker-1">每只要几等；可改成实际等级后按 Enter</a></li><li><a href="#maker/s-maker-1">要准备的材料，准备好就打勾</a></li><li><a href="#maker/s-maker-1">只看目前这棵，或所有标签页合计</a></li><li><a href="#maker/s-maker-2">上方工具</a></li><li><a href="#maker/s-maker-2">要做几只目标</a></li><li><a href="#maker/s-maker-2">推荐等级：找整棵树都合得出来的目标等级</a></li><li><a href="#maker/s-maker-2">警示：红＝合不出来、黄＝要练等、橘＝公式数据有误</a></li><li><a href="#maker/s-maker-2">练等上限</a></li><li><a href="#maker/s-maker-2">跳到已完成区</a></li><li><a href="#maker/s-maker-2">× 只：打数字按 Enter，所有公式与材料一起乘</a></li><li><a href="#maker/s-maker-2">练等上限：你最多愿意练到几等，打数字按 Enter</a></li><li><a href="#maker/s-maker-2">搜索宠物位置：打名称 → 点列表 → ‹ › 切换</a></li><li><a href="#maker/s-maker-lv">改等级</a></li><li><a href="#maker/s-maker-lv">目标宠物等级</a></li><li><a href="#maker/s-maker-lv">某一只的等级</a></li><li><a href="#maker/s-maker-lv">找列表里的宠物</a></li><li><a href="#maker/s-maker-lv">等级栏：改成你实际的等级后按 Enter，整棵树重新计算</a></li><li><a href="#maker/s-maker-lv">橘框：代表是你自己填的；清空再按 Enter 就恢复自动</a></li><li><a href="#maker/s-maker-lv">灰字范围：旁边的数字范围是这只可用的等级</a></li><li><a href="#maker/s-maker-enh">紫底＝强化宠物</a></li><li><a href="#maker/s-maker-enh">紫底：强化宠物分支上的合成</a></li><li><a href="#maker/s-maker-enh">倍数：(A) 需要本体 ×2、(B) 需要本体 ×4</a></li><li><a href="#maker/s-maker-enh">要用的强化石数量</a></li><li><a href="#maker/s-maker-enh">合成道具阶级</a></li><li><a href="#maker/s-maker-enh">设定公母</a></li><li><a href="#maker/s-maker-3">打勾完成</a></li><li><a href="#maker/s-maker-3">✔：整格合好，用到的材料一起算完成；↩ 取消</a></li><li><a href="#maker/s-maker-3">只合好一部分时填数量</a></li><li><a href="#maker/s-maker-3">完成的公式移到下方“已完成”区</a></li><li><a href="#maker/s-maker-3">已完成 □／N：打已经合好几只，按 Enter</a></li></ul></div>
+<div class="group"><h3>制作追踪：照顺序做</h3><ul><li><a href="#track/s-track-1">照顺序做</a></li><li><a href="#track/s-track-1">选要追踪的合成树，或全部一起排</a></li><li><a href="#track/s-track-1">现在先做的；合好按 ✔</a></li><li><a href="#track/s-track-1">材料没齐：先做别的</a></li><li><a href="#track/s-track-1">整批都好了</a></li><li><a href="#track/s-track-1">按错了：撤销上一步</a></li><li><a href="#track/s-track-1">清除进度</a></li><li><a href="#track/s-track-1">Lv. 栏：改成实际练到的等级，按 Enter 重新计算</a></li><li><a href="#track/s-track-2">调整顺序：拖把手</a></li><li><a href="#track/s-track-2">先切到“接下来可以做”</a></li><li><a href="#track/s-track-2">按住这个把手（⋮⋮）上下拖</a></li><li><a href="#track/s-track-2">点一列：现在改做这个</a></li><li><a href="#track/s-track-3">拖曳中</a></li><li><a href="#track/s-track-3">拖到想要的位置放开</a></li><li><a href="#track/s-track-4">拖完之后</a></li><li><a href="#track/s-track-4">顺序已照你排的</a></li><li><a href="#track/s-track-4">恢复推荐顺序：改回原本的顺序</a></li><li><a href="#track/s-track-5">还要做什么</a></li><li><a href="#track/s-track-5">切到这里</a></li><li><a href="#track/s-track-5">每一层还剩几种、几只；点一层展开</a></li><li><a href="#track/s-track-6">还缺的材料</a></li><li><a href="#track/s-track-6">切到这里</a></li><li><a href="#track/s-track-6">还要准备的宠物与合成道具</a></li></ul></div>
+<div class="group"><h3>GP 计算器：算成本</h3><ul><li><a href="#gp/s-gp-1">清单与一键加入价格表</a></li><li><a href="#gp/s-gp-1">每棵合成树一个标签页；“空白清单”可自己加宠物</a></li><li><a href="#gp/s-gp-1">搜索宠物加入清单</a></li><li><a href="#gp/s-gp-1">还缺的材料与数量（可改）</a></li><li><a href="#gp/s-gp-1">把清单宠物一次加到价格表</a></li><li><a href="#gp/s-gp-1">加入清单：打名称 → 点下拉列表</a></li><li><a href="#gp/s-gp-1">数量：打数字后按 Enter 或点别处</a></li><li><a href="#gp/s-gp-2">填价格、看成本</a></li><li><a href="#gp/s-gp-2">价格表：填一次就记住。可打 1500000、1.5kk、300k、2coin</a></li><li><a href="#gp/s-gp-2">直接搜索宠物加入价格表</a></li><li><a href="#gp/s-gp-2">总成本</a></li><li><a href="#gp/s-gp-2">每项单价 × 数量</a></li><li><a href="#gp/s-gp-2">KK／Coin 显示方式</a></li><li><a href="#gp/s-gp-2">售价：1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk 都可以</a></li><li><a href="#gp/s-gp-2">套用：按 Enter 或离开栏位</a></li><li><a href="#gp/s-gp-2">键盘：Tab 切换 K／KK／KKK；↑ ↓ 换上下格</a></li><li><a href="#gp/s-gp-3">查未设置价格</a></li><li><a href="#gp/s-gp-3">再按一次回价格表</a></li><li><a href="#gp/s-gp-3">只看列表用到的，或全部宠物</a></li><li><a href="#gp/s-gp-3">搜索</a></li><li><a href="#gp/s-gp-3">搜索未设置：打名称、别名或等级</a></li></ul></div>
+<div class="group"><h3>公式比对：找最省的做法</h3><ul><li><a href="#compare/s-gp-4">公式比对</a></li><li><a href="#compare/s-gp-4">切到“公式比对”</a></li><li><a href="#compare/s-gp-4">比对哪一只</a></li><li><a href="#compare/s-gp-4">点一下展开材料明细；最便宜的排最上面</a></li><li><a href="#compare/s-gp-4">打开浮动合成树调整公式</a></li><li><a href="#compare/s-gp-4">把这组缺价的材料一次加入价格表</a></li><li><a href="#compare/s-gp-4">比对其他宠物：打名称 → 点下拉列表</a></li><li><a href="#compare/s-gp-5">浮动合成树：调整公式看价差</a></li><li><a href="#compare/s-gp-5">目前这组的总成本；层数一开始照合成树</a></li><li><a href="#compare/s-gp-5">工具列：层数、搜索位置、子树管理器</a></li><li><a href="#compare/s-gp-5">点头像：展开／收合</a></li><li><a href="#compare/s-gp-5">把缺价材料加入价格表、还原调整</a></li><li><a href="#compare/s-gp-5">关闭：回到公式比对</a></li><li><a href="#compare/s-gp-6">调整后的成本</a></li><li><a href="#compare/s-gp-6">成本自动重算，并显示和调整前的差额</a></li><li><a href="#compare/s-gp-6">还原成原本的树</a></li></ul></div>
+<div class="group"><h3>存档与备份</h3><ul><li><a href="#save/s-save-1">两个按钮在哪里</a></li><li><a href="#save/s-save-1">合成数据存取：存“进度”</a></li><li><a href="#save/s-save-1">用户设置文件：存“设置”</a></li><li><a href="#save/s-save-2">存进度：合成数据存取</a></li><li><a href="#save/s-save-2">保存文件：下一步选标签页与格式</a></li><li><a href="#save/s-save-2">打开存档：读回之前的 .json</a></li><li><a href="#save/s-save-3">存进度：选标签页、文件名、格式</a></li><li><a href="#save/s-save-3">勾选要存的合成树标签页</a></li><li><a href="#save/s-save-3">输入文件名（不用打扩展名）</a></li><li><a href="#save/s-save-3">.json：要用来还原进度就按这个</a></li><li><a href="#save/s-save-3">PDF：只供阅读，无法读回</a></li><li><a href="#save/s-save-4">存设置：用户设置文件</a></li><li><a href="#save/s-save-4">输入文件名</a></li><li><a href="#save/s-save-4">导出设置文件（下载 .json）</a></li><li><a href="#save/s-save-4">导入：选之前导出的设置文件，会取代目前设置</a></li></ul></div>
+</section>
+<section id="start" hidden>
+<h2><i>1</i>认识画面</h2>
+<p class="what">左边切换功能，右上角是每一页都能用的工具。先认得这些位置，后面就不会迷路。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/start.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/start.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-start-1"><h3>画面配置</h3>
+<a href="assets/guide/zh-CN/start-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/start-1.jpg?v=mya369nh" alt="画面配置" width="1280" height="800" loading="lazy"></a>
+<ol><li>六大功能切换</li><li>切换语言</li><li>便利贴：随处可贴的笔记</li><li>宠物计算器：算某只宠物的合成公式</li><li>合成数据存取：保存／打开合成树存档</li><li>用户设置文件：导出／导入价格表、常用公式、别名等</li><li>动效强度：觉得卡就调低</li><li>Tip：看目前这页的提示</li><li>使用教学：就是这一页</li></ol></article>
+<article id="s-start-2"><h3>便利贴</h3>
+<a href="assets/guide/zh-CN/start-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/start-2.jpg?v=mya369nh" alt="便利贴" width="1280" height="800" loading="lazy"></a>
+<ol><li>按一下新增一张；按右键看列表</li><li>拖标题栏移动、直接打字；在便利贴上按右键调大小、换颜色</li></ol><dl><dt>便利贴</dt><dd>直接打字就自动保存；拖到合成树上会跟着那只宠物移动</dd></dl></article>
+<article id="s-start-4"><h3>Tip 使用说明</h3>
+<a href="assets/guide/zh-CN/start-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/start-4.jpg?v=mya369nh" alt="Tip 使用说明" width="1280" height="800" loading="lazy"></a>
+<ol><li>再按一次或按 Esc 关闭</li></ol></article>
+<p class="flow">➜ 接着从“想做哪一只宠物”开始：到宠物图鉴找它。</p>
+<div class="pager"><span></span><a class="go" href="#dex">查宠物：宠物图鉴 ›</a></div>
+</section>
+<section id="dex" hidden>
+<h2><i>2</i>查宠物：宠物图鉴</h2>
+<p class="what">先找到你想做的那只宠物，看它的能力、合成公式，以及能不能直接在地图上抓到。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/dex.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/dex.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-dex-1"><h3>找宠物</h3>
+<a href="assets/guide/zh-CN/dex-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/dex-1.jpg?v=mya369nh" alt="找宠物" width="1280" height="800" loading="lazy"></a>
+<ol><li>输入名称、ID 或别名</li><li>按种族筛选</li><li>只看地图上抓得到的</li></ol><dl><dt>搜索框</dt><dd>打名称的一部分、ID 或别名，列表即时筛选</dd></dl></article>
+<article id="s-dex-2"><h3>宠物卡片上的快捷方式</h3>
+<a href="assets/guide/zh-CN/dex-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/dex-2.jpg?v=mya369nh" alt="宠物卡片上的快捷方式" width="1280" height="800" loading="lazy"></a>
+<ol><li>点卡片看详细数据</li><li>$：加入 GP 价格表</li><li>直接开一棵这只的合成树</li><li>绿色“可掉落”＝能在地图上抓到</li></ol></article>
+<article id="s-dex-3"><h3>宠物详细数据</h3>
+<a href="assets/guide/zh-CN/dex-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/dex-3.jpg?v=mya369nh" alt="宠物详细数据" width="1280" height="800" loading="lazy"></a>
+<ol><li>帮宠物取别名，输入后按 Enter，以后用别名也搜得到</li><li>返回列表</li><li>能力、合成公式、掉落地图；里面的宠物和地图都能再点进去</li></ol><dl><dt>别名</dt><dd>打字后按 Enter；一只可以加多个</dd><dt>名称片段叫法</dt><dd>例如 neo＝超、garugon＝卡龙，搜“超卡龙”就找得到 Neo Garugon</dd></dl></article>
+<article id="s-dex-4"><h3>换页</h3>
+<a href="assets/guide/zh-CN/dex-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/dex-4.jpg?v=mya369nh" alt="换页" width="1280" height="800" loading="lazy"></a>
+<ol><li>换页；点页码可直接输入要去第几页</li></ol><dl><dt>页码</dt><dd>点页码格子打数字，按 Enter 跳页</dd></dl></article>
+<p class="flow">➜ 抓得到的宠物不用合成：到地图资讯看它在哪里。要合成的宠物，之后用合成树展开。</p>
+<div class="pager"><a href="#start">‹ 认识画面</a><a class="go" href="#map">找材料：地图资讯 ›</a></div>
+</section>
+<section id="map" hidden>
+<h2><i>3</i>找材料：地图资讯</h2>
+<p class="what">查每张地图有哪些怪、掉什么东西。合成材料要去哪里抓，就在这里查。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/map.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/map.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-map-1"><h3>三种看法与搜索</h3>
+<a href="assets/guide/zh-CN/map-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/map-1.jpg?v=mya369nh" alt="三种看法与搜索" width="1280" height="800" loading="lazy"></a>
+<ol><li>地图／掉落物／NPC 三种看法</li><li>限定搜索范围</li><li>地图、怪物、掉落物、NPC、别名都能搜</li><li>只看有可掉落宠物的地图</li><li>☆ 加入我的最爱</li><li>只看我的最爱</li></ol><dl><dt>搜索框</dt><dd>打字即时筛选；左边菜单可限定只搜地图、怪物、掉落物或 NPC</dd></dl></article>
+<article id="s-map-2"><h3>可掉落宠物地图</h3>
+<a href="assets/guide/zh-CN/map-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/map-2.jpg?v=mya369nh" alt="可掉落宠物地图" width="1280" height="800" loading="lazy"></a>
+<ol><li>打开后卡片会列出抓得到的宠物</li><li>按地图编号或宠物等级排序</li></ol></article>
+<article id="s-map-3"><h3>地图内容</h3>
+<a href="assets/guide/zh-CN/map-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/map-3.jpg?v=mya369nh" alt="地图内容" width="1280" height="800" loading="lazy"></a>
+<ol><li>这张地图的 NPC、怪物和掉落物；点怪物看它的数据</li><li>帮地图取别名</li><li>返回列表</li></ol><dl><dt>地图别名</dt><dd>打字后按 Enter</dd></dl></article>
+<article id="s-map-4"><h3>按掉落物查</h3>
+<a href="assets/guide/zh-CN/map-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/map-4.jpg?v=mya369nh" alt="按掉落物查" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到掉落物</li><li>点一个东西，看哪些怪会掉；也能取别名</li></ol></article>
+<article id="s-map-5"><h3>查 NPC</h3>
+<a href="assets/guide/zh-CN/map-5.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/map-5.jpg?v=mya369nh" alt="查 NPC" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到 NPC</li><li>看 NPC 在哪张地图、哪个坐标</li></ol></article>
+<p class="flow">➜ 知道材料哪里抓以后，可以先用宠物计算器试算一次合成，或直接建立合成树。</p>
+<div class="pager"><a href="#dex">‹ 查宠物：宠物图鉴</a><a class="go" href="#calc">快速试算：宠物计算器 ›</a></div>
+</section>
+<section id="calc" hidden>
+<h2><i>4</i>快速试算：宠物计算器</h2>
+<p class="what">只想知道“手上这两只现在合得出来吗”，不必建立整棵树，用计算器最快。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/calc.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/calc.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-calc-1"><h3>宠物计算器：选宠物</h3>
+<a href="assets/guide/zh-CN/calc-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/calc-1.jpg?v=mya369nh" alt="宠物计算器：选宠物" width="1280" height="800" loading="lazy"></a>
+<ol><li>按类型筛选</li><li>用名称、ID 或别名搜索</li><li>左键点一下选取想合成的宠物</li><li>确认：带入计算器</li><li>取消</li></ol><dl><dt>怎么打开</dt><dd>按“宠物计算器”→ 按“＋”</dd></dl></article>
+<article id="s-calc-2"><h3>宠物计算器：填目前等级</h3><p class="note">每组合成公式都会列出来。最高等级自动带入，算法和做宠神器相同（含上限提升药水）。</p>
+<a href="assets/guide/zh-CN/calc-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/calc-2.jpg?v=mya369nh" alt="宠物计算器：填目前等级" width="1280" height="800" loading="lazy"></a>
+<ol><li>点图标可换宠物</li><li>填主宠、副宠的目前等级</li><li>合成等级，以及合不合得出来</li></ol><dl><dt>目前等级</dt><dd>直接打数字就会计算；超出范围的会改回范围内。每组公式分开填、分开算</dd></dl></article>
+<p class="flow">➜ 想一次看完整条合成路线，就建立合成树。</p>
+<div class="pager"><a href="#map">‹ 找材料：地图资讯</a><a class="go" href="#build">建立合成树 ›</a></div>
+</section>
+<section id="build" hidden>
+<h2><i>5</i>建立合成树</h2>
+<p class="what">选一只想做的宠物，它需要的材料会一层一层长出来。这棵树是后面所有功能的基础。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/build.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/build.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-tree-1"><h3>建立合成树</h3>
+<a href="assets/guide/zh-CN/tree-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-1.jpg?v=mya369nh" alt="建立合成树" width="1280" height="800" loading="lazy"></a>
+<ol><li>输入想做的宠物</li><li>点一下就开新标签页长出合成树</li></ol><dl><dt>新增合成树</dt><dd>打名称或别名 → 从下拉列表点选（只打字不点不会建立）</dd></dl></article>
+<article id="s-tree-2"><h3>看懂合成树</h3>
+<a href="assets/guide/zh-CN/tree-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-2.jpg?v=mya369nh" alt="看懂合成树" width="1280" height="800" loading="lazy"></a>
+<ol><li>一个标签页一棵树；双击改名、× 关闭</li><li>目标宠物。点头像：展开或收合下面的材料</li><li>这一步要用的合成道具与阶级（1st／2nd／3rd）</li><li>这棵树用到的所有宠物与数量；点一下跳到树上位置</li><li>专注模式、小地图、信息卡</li></ol></article>
+<article id="s-tree-enh"><h3>紫底＝强化宠物</h3><p class="note">名称后面有 (A)、(B) 的是强化宠物。紫底框住强化宠物，以及它底下整条合成分支。</p>
+<a href="assets/guide/zh-CN/tree-enh.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-enh.jpg?v=mya369nh" alt="紫底＝强化宠物" loading="lazy"></a>
+<ol><li>紫底：整条分支都是为了做出这只强化宠物</li><li>倍数：(A) 需要本体 2 只＋强化石 1 颗；(B) 需要本体 4 只＋强化石 3 颗。下面的材料数量已经乘好</li><li>合成道具与阶级</li></ol></article>
+<p class="flow">➜ 树长好以后，可以换公式、调整展开层数。</p>
+<div class="pager"><a href="#calc">‹ 快速试算：宠物计算器</a><a class="go" href="#adjust">调整合成树 ›</a></div>
+</section>
+<section id="adjust" hidden>
+<h2><i>6</i>调整合成树</h2>
+<p class="what">同一只宠物常有不只一种合法。换公式、调整展开深度、标记已完成，让树符合你的状况。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/adjust.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/adjust.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-tree-btn"><h3>宠物上的小按钮</h3><p class="note">把鼠标移到宠物上，按钮才会出现。</p>
+<a href="assets/guide/zh-CN/tree-btn.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-btn.jpg?v=mya369nh" alt="宠物上的小按钮" loading="lazy"></a>
+<ol><li>左键：展开／收合；已拆成子树的那一格，点了会前往子树</li><li>放大镜：到做宠神器找这只</li><li>锁头：固定这个分支的展开状态</li><li>✔：这只做好了</li></ol></article>
+<article id="s-tree-3"><h3>工具列</h3>
+<a href="assets/guide/zh-CN/tree-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-3.jpg?v=mya369nh" alt="工具列" width="1280" height="800" loading="lazy"></a>
+<ol><li>回到原本视角</li><li>展开深度</li><li>找某只宠物在树上的哪里</li><li>逐一找还没完成的公式</li><li>常用公式／常用路线</li><li>子树管理器</li></ol><dl><dt>展开深度</dt><dd>左边菜单切“层数”或“等级”；按 − ＋，或直接打数字后按 Enter</dd><dt>层数</dt><dd>往下展开几层（1～13）</dd><dt>等级</dt><dd>主宠与副宠的初等都达到这个数字才继续展开</dd></dl></article>
+<article id="s-tree-find"><h3>搜索宠物位置</h3>
+<a href="assets/guide/zh-CN/tree-find.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-find.jpg?v=mya369nh" alt="搜索宠物位置" width="1280" height="800" loading="lazy"></a>
+<ol><li>打名称的一部分</li><li>上一个／下一个位置</li></ol><dl><dt>搜索宠物位置</dt><dd>打几个字 → 从列表点一只 → 用右下角 ‹ › 一个一个看</dd></dl></article>
+<article id="s-tree-4"><h3>换公式</h3><p class="note">头像上方有“⇄”的宠物有两组以上公式。</p>
+<a href="assets/guide/zh-CN/tree-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-4.jpg?v=mya369nh" alt="换公式" width="1280" height="800" loading="lazy"></a>
+<ol><li>选一组公式（☆ 设为常用）</li><li>只换这一格</li><li>树上同名宠物全部换</li></ol></article>
+<p class="flow">➜ 树太大看不清楚时，把分支拆成子树。做宠神器和制作追踪都会照你调整后的树来算。</p>
+<div class="pager"><a href="#build">‹ 建立合成树</a><a class="go" href="#sub">拆出子合成树 ›</a></div>
+</section>
+<section id="sub" hidden>
+<h2><i>7</i>拆出子合成树</h2>
+<p class="what">大的合成树可以把其中几个分支拆出去，一棵一棵慢慢看。子树和主树的数据是连在一起的。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/sub.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/sub.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-tree-6"><h3>拆出子合成树：选择宠物</h3><p class="note">把太大的分支拆成子树：打开“子树管理器”按“选择宠物”。管理器会先让开，合成树与宠物一览都可以点。</p>
+<a href="assets/guide/zh-CN/tree-6.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-6.jpg?v=mya369nh" alt="拆出子合成树：选择宠物" width="1280" height="800" loading="lazy"></a>
+<ol><li>在树上按右键：只选这一个位置（再按一次取消）</li><li>在宠物一览左键：选这种宠物的全部位置</li><li>只选最下层的位置</li><li>加入：只放进子树管理器，之后要用再生成</li><li>生成：一次建立选好的子树</li><li>结束选取</li></ol><dl><dt>列表范围选取</dt><dd>在一览上右键点第一格，再右键点最后一格，中间全部选取</dd></dl></article>
+<article id="s-tree-7"><h3>子树管理器</h3>
+<a href="assets/guide/zh-CN/tree-7.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/tree-7.jpg?v=mya369nh" alt="子树管理器" width="1280" height="800" loading="lazy"></a>
+<ol><li>拖标题栏移动；— 收起</li><li>搜索子树</li><li>点一列，右边换成那棵；勾方块可一次改多棵</li><li>改错了可复原</li><li>右边的树用法和主画面一样，数据和主树连在一起</li></ol><dl><dt>搜索子树</dt><dd>打宠物或上层宠物的名称</dd><dt>切换子树</dt><dd>点列表后按键盘 ↑ ↓</dd><dt>改名</dt><dd>在列上按右键</dd></dl></article>
+<p class="flow">➜ 整理好以后，到做宠神器看每只宠物要几级。</p>
+<div class="pager"><a href="#adjust">‹ 调整合成树</a><a class="go" href="#maker">做宠神器：算等级与材料 ›</a></div>
+</section>
+<section id="maker" hidden>
+<h2><i>8</i>做宠神器：算等级与材料</h2>
+<p class="what">照着合成树，列出每一次合成要用哪两只、各要几级、还要准备哪些材料。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/maker.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/maker.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-maker-1"><h3>整页总览</h3>
+<a href="assets/guide/zh-CN/maker-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/maker-1.jpg?v=mya369nh" alt="整页总览" width="1280" height="800" loading="lazy"></a>
+<ol><li>每一格是一次合成：主宠＋副宠 → 结果</li><li>每只要几等；可改成实际等级后按 Enter</li><li>要准备的材料，准备好就打勾</li><li>只看目前这棵，或所有标签页合计</li></ol></article>
+<article id="s-maker-2"><h3>上方工具</h3>
+<a href="assets/guide/zh-CN/maker-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/maker-2.jpg?v=mya369nh" alt="上方工具" width="1280" height="800" loading="lazy"></a>
+<ol><li>要做几只目标</li><li>推荐等级：找整棵树都合得出来的目标等级</li><li>警示：红＝合不出来、黄＝要练等、橘＝公式数据有误</li><li>练等上限</li><li>跳到已完成区</li></ol><dl><dt>× 只</dt><dd>打数字按 Enter，所有公式与材料一起乘</dd><dt>练等上限</dt><dd>你最多愿意练到几等，打数字按 Enter</dd><dt>搜索宠物位置</dt><dd>打名称 → 点列表 → ‹ › 切换</dd></dl></article>
+<article id="s-maker-lv"><h3>改等级</h3>
+<a href="assets/guide/zh-CN/maker-lv.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/maker-lv.jpg?v=mya369nh" alt="改等级" width="1280" height="800" loading="lazy"></a>
+<ol><li>目标宠物等级</li><li>某一只的等级</li><li>找列表里的宠物</li></ol><dl><dt>等级栏</dt><dd>改成你实际的等级后按 Enter，整棵树重新计算</dd><dt>橘框</dt><dd>代表是你自己填的；清空再按 Enter 就恢复自动</dd><dt>灰字范围</dt><dd>旁边的数字范围是这只可用的等级</dd></dl></article>
+<article id="s-maker-enh"><h3>紫底＝强化宠物</h3><p class="note">紫底的公式，是为了做出 (A)／(B) 强化宠物的那条分支。</p>
+<a href="assets/guide/zh-CN/maker-enh.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/maker-enh.jpg?v=mya369nh" alt="紫底＝强化宠物" loading="lazy"></a>
+<ol><li>紫底：强化宠物分支上的合成</li><li>倍数：(A) 需要本体 ×2、(B) 需要本体 ×4</li><li>要用的强化石数量</li><li>合成道具阶级</li><li>设定公母</li></ol></article>
+<article id="s-maker-3"><h3>打勾完成</h3>
+<a href="assets/guide/zh-CN/maker-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/maker-3.jpg?v=mya369nh" alt="打勾完成" width="1280" height="800" loading="lazy"></a>
+<ol><li>✔：整格合好，用到的材料一起算完成；↩ 取消</li><li>只合好一部分时填数量</li><li>完成的公式移到下方“已完成”区</li></ol><dl><dt>已完成 □／N</dt><dd>打已经合好几只，按 Enter</dd></dl></article>
+<p class="flow">➜ 清单确认好以后，用制作追踪一步一步照着做。</p>
+<div class="pager"><a href="#sub">‹ 拆出子合成树</a><a class="go" href="#track">制作追踪：照顺序做 ›</a></div>
+</section>
+<section id="track" hidden>
+<h2><i>9</i>制作追踪：照顺序做</h2>
+<p class="what">只告诉你“现在先合哪一只”。合好按勾，下一步自动出现。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/track.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/track.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-track-1"><h3>照顺序做</h3>
+<a href="assets/guide/zh-CN/track-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-1.jpg?v=mya369nh" alt="照顺序做" width="1280" height="800" loading="lazy"></a>
+<ol><li>选要追踪的合成树，或全部一起排</li><li>现在先做的；合好按 ✔</li><li>材料没齐：先做别的</li><li>整批都好了</li><li>按错了：撤销上一步</li><li>清除进度</li></ol><dl><dt>Lv. 栏</dt><dd>改成实际练到的等级，按 Enter 重新计算</dd></dl></article>
+<article id="s-track-2"><h3>调整顺序：拖把手</h3><p class="note">顺序调整在右边“接下来可以做”分页。</p>
+<a href="assets/guide/zh-CN/track-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-2.jpg?v=mya369nh" alt="调整顺序：拖把手" width="1280" height="800" loading="lazy"></a>
+<ol><li>先切到“接下来可以做”</li><li>按住这个把手（⋮⋮）上下拖</li><li>点一列：现在改做这个</li></ol></article>
+<article id="s-track-3"><h3>拖曳中</h3>
+<a href="assets/guide/zh-CN/track-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-3.jpg?v=mya369nh" alt="拖曳中" width="1280" height="800" loading="lazy"></a>
+<ol><li>拖到想要的位置放开</li></ol></article>
+<article id="s-track-4"><h3>拖完之后</h3>
+<a href="assets/guide/zh-CN/track-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-4.jpg?v=mya369nh" alt="拖完之后" width="1280" height="800" loading="lazy"></a>
+<ol><li>顺序已照你排的</li><li>恢复推荐顺序：改回原本的顺序</li></ol></article>
+<article id="s-track-5"><h3>还要做什么</h3>
+<a href="assets/guide/zh-CN/track-5.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-5.jpg?v=mya369nh" alt="还要做什么" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到这里</li><li>每一层还剩几种、几只；点一层展开</li></ol></article>
+<article id="s-track-6"><h3>还缺的材料</h3>
+<a href="assets/guide/zh-CN/track-6.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/track-6.jpg?v=mya369nh" alt="还缺的材料" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到这里</li><li>还要准备的宠物与合成道具</li></ol></article>
+<p class="flow">➜ 想知道整棵树总共要花多少钱，用 GP 计算器。</p>
+<div class="pager"><a href="#maker">‹ 做宠神器：算等级与材料</a><a class="go" href="#gp">GP 计算器：算成本 ›</a></div>
+</section>
+<section id="gp" hidden>
+<h2><i>10</i>GP 计算器：算成本</h2>
+<p class="what">填上材料的市价，算出做这只宠物总共要花多少。价格填一次就会记住。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/gp.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/gp.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-gp-1"><h3>清单与一键加入价格表</h3>
+<a href="assets/guide/zh-CN/gp-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-1.jpg?v=mya369nh" alt="清单与一键加入价格表" width="1280" height="800" loading="lazy"></a>
+<ol><li>每棵合成树一个标签页；“空白清单”可自己加宠物</li><li>搜索宠物加入清单</li><li>还缺的材料与数量（可改）</li><li>把清单宠物一次加到价格表</li></ol><dl><dt>加入清单</dt><dd>打名称 → 点下拉列表</dd><dt>数量</dt><dd>打数字后按 Enter 或点别处</dd></dl></article>
+<article id="s-gp-2"><h3>填价格、看成本</h3>
+<a href="assets/guide/zh-CN/gp-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-2.jpg?v=mya369nh" alt="填价格、看成本" width="1280" height="800" loading="lazy"></a>
+<ol><li>价格表：填一次就记住。可打 1500000、1.5kk、300k、2coin</li><li>直接搜索宠物加入价格表</li><li>总成本</li><li>每项单价 × 数量</li><li>KK／Coin 显示方式</li></ol><dl><dt>售价</dt><dd>1500000、1,500,000、1.5kk、300k、2coin、2coin+350kk 都可以</dd><dt>套用</dt><dd>按 Enter 或离开栏位</dd><dt>键盘</dt><dd>Tab 切换 K／KK／KKK；↑ ↓ 换上下格</dd></dl></article>
+<article id="s-gp-3"><h3>查未设置价格</h3>
+<a href="assets/guide/zh-CN/gp-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-3.jpg?v=mya369nh" alt="查未设置价格" width="1280" height="800" loading="lazy"></a>
+<ol><li>再按一次回价格表</li><li>只看列表用到的，或全部宠物</li><li>搜索</li></ol><dl><dt>搜索未设置</dt><dd>打名称、别名或等级</dd></dl></article>
+<p class="flow">➜ 同一只宠物有好几组公式时，用公式比对找最省的。</p>
+<div class="pager"><a href="#track">‹ 制作追踪：照顺序做</a><a class="go" href="#compare">公式比对：找最省的做法 ›</a></div>
+</section>
+<section id="compare" hidden>
+<h2><i>11</i>公式比对：找最省的做法</h2>
+<p class="what">把同一只宠物的每组公式算出成本排在一起，最便宜的排最上面。可以打开浮动合成树试着调整，不会改到原本的树。</p>
+
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/compare.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/compare.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-gp-4"><h3>公式比对</h3>
+<a href="assets/guide/zh-CN/gp-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-4.jpg?v=mya369nh" alt="公式比对" width="1280" height="800" loading="lazy"></a>
+<ol><li>切到“公式比对”</li><li>比对哪一只</li><li>点一下展开材料明细；最便宜的排最上面</li><li>打开浮动合成树调整公式</li><li>把这组缺价的材料一次加入价格表</li></ol><dl><dt>比对其他宠物</dt><dd>打名称 → 点下拉列表</dd></dl></article>
+<article id="s-gp-5"><h3>浮动合成树：调整公式看价差</h3><p class="note">操作和“宠物合成树”页完全相同：展开收合、换公式、层数、子合成树、子树管理器。这里的改动只用在公式比对，不会改到你原本的合成树。</p>
+<a href="assets/guide/zh-CN/gp-5.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-5.jpg?v=mya369nh" alt="浮动合成树：调整公式看价差" width="1280" height="800" loading="lazy"></a>
+<ol><li>目前这组的总成本；层数一开始照合成树</li><li>工具列：层数、搜索位置、子树管理器</li><li>点头像：展开／收合</li><li>把缺价材料加入价格表、还原调整</li><li>关闭：回到公式比对</li></ol></article>
+<article id="s-gp-6"><h3>调整后的成本</h3>
+<a href="assets/guide/zh-CN/gp-6.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/gp-6.jpg?v=mya369nh" alt="调整后的成本" width="1280" height="800" loading="lazy"></a>
+<ol><li>成本自动重算，并显示和调整前的差额</li><li>还原成原本的树</li></ol></article>
+<p class="flow">➜ 最后记得把进度和设置存起来。</p>
+<div class="pager"><a href="#gp">‹ GP 计算器：算成本</a><a class="go" href="#save">存档与备份 ›</a></div>
+</section>
+<section id="save" hidden>
+<h2><i>12</i>存档与备份（很重要）</h2>
+<p class="what">合成进度关掉网页就会消失！离开前一定要存档。存进度和存设置是两个不同的按钮。</p>
+<table><tr><th></th><th>合成数据存取（磁盘图标）</th><th>用户设置文件（齿轮图标）</th></tr>
+<tr><th>存什么</th><td>合成树、做宠神器与制作追踪的进度</td><td>价格表、常用公式与路线、宠物／地图／物品别名、便利贴、窗口位置、动效与界面偏好、语言</td></tr>
+<tr><th>关掉网页后</th><td class="warn">不会保留！没存档就消失</td><td>自动留在这个浏览器（换浏览器或清除浏览器数据会消失）</td></tr>
+<tr><th>什么时候存</th><td>每次离开前</td><td>偶尔备份、换电脑或换浏览器前</td></tr>
+<tr><th>怎么读回</th><td>合成数据存取 → 打开存档</td><td>用户设置文件 → 选择设置文件…</td></tr></table>
+<p class="note">两边的文件都是 .json，但不能互相读。建议文件名保留默认的前缀，才分得出来。GP 的自建清单、清单上改的数量、公式比对里的调整，关掉网页后不保留。</p>
+<h3 class="sub">▶ 示范操作</h3><video src="assets/guide/zh-CN/video/save.mp4?v=mya369nh" poster="assets/guide/zh-CN/video/save.jpg?v=mya369nh" controls muted loop playsinline preload="none"></video>
+<h3 class="sub">🔍 画面重点</h3>
+<article id="s-save-1"><h3>两个按钮在哪里</h3>
+<a href="assets/guide/zh-CN/save-1.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/save-1.jpg?v=mya369nh" alt="两个按钮在哪里" width="1280" height="800" loading="lazy"></a>
+<ol><li>合成数据存取：存“进度”</li><li>用户设置文件：存“设置”</li></ol></article>
+<article id="s-save-2"><h3>存进度：合成数据存取</h3>
+<a href="assets/guide/zh-CN/save-2.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/save-2.jpg?v=mya369nh" alt="存进度：合成数据存取" width="1280" height="800" loading="lazy"></a>
+<ol><li>保存文件：下一步选标签页与格式</li><li>打开存档：读回之前的 .json</li></ol></article>
+<article id="s-save-3"><h3>存进度：选标签页、文件名、格式</h3>
+<a href="assets/guide/zh-CN/save-3.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/save-3.jpg?v=mya369nh" alt="存进度：选标签页、文件名、格式" width="1280" height="800" loading="lazy"></a>
+<ol><li>勾选要存的合成树标签页</li><li>输入文件名（不用打扩展名）</li><li>.json：要用来还原进度就按这个</li><li>PDF：只供阅读，无法读回</li></ol></article>
+<article id="s-save-4"><h3>存设置：用户设置文件</h3>
+<a href="assets/guide/zh-CN/save-4.jpg?v=mya369nh" target="_blank"><img src="assets/guide/zh-CN/save-4.jpg?v=mya369nh" alt="存设置：用户设置文件" width="1280" height="800" loading="lazy"></a>
+<ol><li>输入文件名</li><li>导出设置文件（下载 .json）</li><li>导入：选之前导出的设置文件，会取代目前设置</li></ol></article>
+<p class="flow">➜ 下次开网页时，用“打开存档”读回来，就能接着做。</p>
+<div class="pager"><a href="#compare">‹ 公式比对：找最省的做法</a><a class="go" href="#home">回到总览</a></div>
+</section>
+</main>
+</div>
+<script>
+(() => {
+  const show = () => {
+    const [id, step] = location.hash.slice(1).split('/');
+    const cur = document.getElementById(id) && id ? id : 'home';
+    for (const s of document.querySelectorAll('main > section')) {
+      s.hidden = s.id !== cur;
+      const v = s.querySelector('video');
+      if (v) { if (s.hidden) v.pause(); else if (!step) v.play().catch(() => {}); }
+    }
+    for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', a.dataset.nav === cur);
+    document.querySelector('[data-nav].on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.querySelector('article.hit')?.classList.remove('hit');
+    const target = step && document.getElementById(step);
+    if (target) { target.classList.add('hit'); target.scrollIntoView(); }
+    else scrollTo(0, 0);
+  };
+  // 切換章節不增加瀏覽紀錄：分頁只有一筆紀錄時，瀏覽器才允許用按鈕關閉它
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    location.replace(a.getAttribute('href'));
+    show();
+  });
+  addEventListener('hashchange', show);
+  document.querySelector('button.close').addEventListener('click', () => {
+    window.close();
+    setTimeout(() => { location.href = 'index.html'; }, 300); // 瀏覽器不讓關（例如直接打網址進來）就回網站
+  });
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const g of document.querySelectorAll('.group')) {
+      let any = false;
+      for (const li of g.querySelectorAll('li')) { li.hidden = !li.textContent.toLowerCase().includes(q); any ||= !li.hidden; }
+      g.hidden = !any;
+    }
+  });
+  show();
+})();
+</script>
+</body>
+</html>
